@@ -14,40 +14,17 @@ import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import FilterBar from "../../../shared/components/FilterBar/index.jsx";
 import MobileFilterBar from "../../../shared/components/MobileFilterBar/index.jsx";
+import Input from "../../../shared/components/Input";
+import Button from "../../../shared/components/Button";
 
 function formatCurrency(value, currency) {
   return formatMoney(value, currency);
 }
 
-function monthLabel(date = new Date()) {
-  return date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-}
 
-function yearLabel(date = new Date()) {
-  return `${date.getFullYear()} YTD`;
-}
 
-function toISODate(d) {
-  if (!d) return "";
-  const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return "";
-  return dt.toISOString().slice(0, 10);
-}
 
-function dateRangeFromPreset(preset) {
-  const now = new Date();
-  if (preset === "this_month") {
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    return { dateFrom: toISODate(start), dateTo: toISODate(end) };
-  }
-  if (preset === "this_year") {
-    const start = new Date(now.getFullYear(), 0, 1);
-    const end = new Date(now.getFullYear(), 11, 31);
-    return { dateFrom: toISODate(start), dateTo: toISODate(end) };
-  }
-  return { dateFrom: "", dateTo: "" };
-}
+
 
 function DateRangePopover({ valueFrom, valueTo, onApply, onClear }) {
   const [open, setOpen] = useState(false);
@@ -62,10 +39,10 @@ function DateRangePopover({ valueFrom, valueTo, onApply, onClear }) {
 
   return (
     <div className="relative">
-      <button
+      <Button variant="secondary" size="lg"
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
+        className="cck-allow-icons justify-between gap-3"
       >
         <span className="inline-flex items-center gap-2">
           <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
@@ -82,7 +59,7 @@ function DateRangePopover({ valueFrom, valueTo, onApply, onClear }) {
         <span className="text-gray-500 text-xs">
           {valueFrom || valueTo ? "Filtered" : "All"}
         </span>
-      </button>
+      </Button>
 
       {open ? (
         <div className="absolute right-0 z-50 mt-2 w-80 rounded-xl border border-gray-200 bg-white shadow-lg">
@@ -91,44 +68,42 @@ function DateRangePopover({ valueFrom, valueTo, onApply, onClear }) {
             <div className="space-y-3">
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">From</label>
-                <input
+                <Input
                   value={draftFrom}
                   onChange={(e) => setDraftFrom(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-1 md:h-12"
                   type="date"
-                />
+                 />
               </div>
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">To</label>
-                <input
+                <Input
                   value={draftTo}
                   onChange={(e) => setDraftTo(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-1 md:h-12"
                   type="date"
-                />
+                 />
               </div>
             </div>
             <div className="mt-4 flex items-center justify-end gap-3">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => {
                   setOpen(false);
                   onClear?.();
                 }}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs"
               >
                 Clear
-              </button>
-              <button
+              </Button>
+              <Button variant="primary"
                 type="button"
                 onClick={() => {
                   setOpen(false);
                   onApply?.({ dateFrom: draftFrom, dateTo: draftTo });
                 }}
-                className="rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-xs"
               >
                 Apply
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -240,20 +215,20 @@ function ConfirmModal({ open, onCancel, onConfirm }) {
         </div>
 
         <div className="flex items-center justify-end gap-3 pb-6 px-4 md:px-6">
-          <button
+          <Button variant="secondary" size="lg"
             type="button"
             onClick={onCancel}
-            className="h-11 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 shadow-sm hover:bg-gray-50 md:h-12 text-sm px-4 md:px-6"
+            className="md:h-12 md:px-6"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="danger" size="lg"
             type="button"
             onClick={onConfirm}
-            className="h-11 rounded-lg bg-red-600 px-8 font-semibold text-white shadow-sm hover:bg-red-700 md:h-12 text-sm"
+            className="px-8 md:h-12"
           >
             Switch Mode
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -388,8 +363,6 @@ function ModeSwitchCards({ currentMode, onPick }) {
 function TithePageInner() {
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
-  const { can } = useContext(PermissionContext) || {};
-  const canRead = useMemo(() => (typeof can === "function" ? can("tithe", "read") : true), [can]);
   const store = useContext(TitheContext);
   const guarded = useGuardedAction();
 
@@ -507,11 +480,6 @@ function TithePageInner() {
     await applyFilters({ dateFrom: nextFrom, dateTo: nextTo, page: 1 });
   };
 
-  const clearDateRange = async () => {
-    setDateFrom("");
-    setDateTo("");
-    await applyFilters({ dateFrom: "", dateTo: "", page: 1 });
-  };
 
   const kpiThisMonth = kpi?.thisMonth || 0;
   const kpiThisYear = kpi?.thisYear || 0;
@@ -577,25 +545,25 @@ function TithePageInner() {
 
             <div className="flex items-center gap-3">
               {mode === "individual" ? (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => openCreateIndividual(), "tithe", "create")}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 md:px-5 lg:px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm"
+                  className="md:px-5 lg:px-6"
                 >
                   <span className="leading-none text-lg">+</span>
                   Record Tithe
-                </button>
+                </Button>
               ) : null}
 
               {mode === "aggregate" ? (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => openCreateAggregate(), "tithe", "create")}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 md:px-5 lg:px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm"
+                  className="md:px-5 lg:px-6"
                 >
                   <span className="leading-none text-lg">+</span>
                   Record Tithe
-                </button>
+                </Button>
               ) : null}
             </div>
           </div>

@@ -1,6 +1,6 @@
 import axios from "axios";
 import NProgress from "nprogress";
-import { showError, showSuccess } from "../../utils/toast.js";
+import { showError, showSuccess } from "../../shared/utils/toast.js";
 
 let pendingRequests = 0;
 let pendingRoutes = 0;
@@ -87,10 +87,14 @@ function getClientLocation() {
   }
 }
 
-// Resolve the user's real location once per session.
+let geoStarted = false;
+
+// Resolve the user's real location once per session — only after login.
 // Prefers browser geolocation (GPS/WiFi — the user's actual position). When only an
 // IP-derived value is cached, geolocation is still attempted to upgrade accuracy.
-if (typeof window !== "undefined") {
+function startGeoResolution() {
+  if (typeof window === "undefined" || geoStarted) return;
+  geoStarted = true;
   try {
     const save = (value, src) => {
       if (!value) return;
@@ -150,6 +154,12 @@ if (typeof window !== "undefined") {
   }
 }
 
+// Kick it off on load only when a session already exists — anonymous
+// visitors on public pages never trigger GPS prompts or geo lookups.
+if (typeof window !== "undefined" && getStoredAuthToken()) {
+  startGeoResolution();
+}
+
 // Request interceptor: attach activeChurch if exists
 api.interceptors.request.use(
   async (config) => {
@@ -165,6 +175,8 @@ api.interceptors.request.use(
     const token = getStoredAuthToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      // First authenticated request after login starts geo resolution.
+      startGeoResolution();
     }
 
     const clientLocation = getClientLocation();
@@ -270,6 +282,20 @@ api.interceptors.response.use(
       const msg = String(data?.message || "").toLowerCase();
       if (msg.includes("csrf")) {
         csrfToken = "";
+      }
+      // Stale church context (e.g. a branch from a previous session on this
+      // browser) can 403 otherwise-valid requests — drop it so retries heal.
+      if (msg.includes("branch")) {
+        localStorage.removeItem("activeChurch");
+        const method = String(error.config?.method || "get").toLowerCase();
+        // Safe to retry idempotent reads once without the header: they fall
+        // back to the user's home church context instead of hard-failing.
+        // Never retry mutations — re-scoping a write could hit the wrong church.
+        if (method === "get" && !error.config?._branchRetried) {
+          error.config._branchRetried = true;
+          delete error.config.headers["x-active-church"];
+          return api.request(error.config);
+        }
       }
     }
 

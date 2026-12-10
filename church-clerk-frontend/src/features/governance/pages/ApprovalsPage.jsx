@@ -1,4 +1,4 @@
-import { useState, useCallback, useContext } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApprovals, approveRequest, rejectRequest } from "../services/governance.api.js";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
@@ -6,6 +6,9 @@ import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import ChurchContext from "../../church/church.store.js";
 import PermissionContext from "../../permissions/permission.store.js";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
+import Button from "../../../shared/components/Button";
 
 const STATUS_LABELS = {
   PENDING_APPROVAL: { label: "Pending", className: "bg-amber-100 text-amber-700" },
@@ -35,21 +38,19 @@ function ApproveModal({ open, onClose, onConfirm, loading }) {
         <div className="mb-1 font-semibold text-gray-900 text-base">Approve Request</div>
         <div className="mb-4 text-sm text-gray-500">Are you sure you want to approve this request? This action cannot be undone.</div>
         <div className="mt-4 flex justify-end gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
           >
             {loading ? "Approving..." : "Approve"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -69,28 +70,26 @@ function RejectModal({ open, onClose, onConfirm, loading }) {
       <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-1 font-semibold text-gray-900 text-base">Reject Request</div>
         <div className="mb-4 text-sm text-gray-500">Provide a reason for rejection (optional).</div>
-        <textarea
-          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-200 min-h-[80px]"
+        <Textarea
+          className="min-h-[80px]"
           placeholder="Reason for this decision..."
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-        />
+         />
         <div className="mt-4 flex justify-end gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => { setReason(""); onClose(); }}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="danger"
             type="button"
             onClick={handleConfirm}
             disabled={loading}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
           >
             {loading ? "Rejecting..." : "Reject"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -133,7 +132,7 @@ function PayloadPreview({ payload, actionType }) {
     );
     return (
       <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs">
-        <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-blue-500">
+        <div className="mb-2 text-2xs font-semibold uppercase tracking-wide text-blue-500">
           New record — a new entry will be created with the backdated date below. No existing record is modified.
         </div>
         <div className="space-y-1">
@@ -159,14 +158,14 @@ function PayloadPreview({ payload, actionType }) {
     if (!keys.length) return null;
     return (
       <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs">
-        <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-amber-600">
+        <div className="mb-2 text-2xs font-semibold uppercase tracking-wide text-amber-600">
           Field correction — changes to an existing record. Review each field below before approving.
         </div>
         <div className="space-y-0">
           <div className="grid grid-cols-3 gap-x-3 pb-1 mb-1 border-b border-amber-200">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Field</div>
-            <div className="text-[10px] font-bold uppercase tracking-wide text-red-400">Before</div>
-            <div className="text-[10px] font-bold uppercase tracking-wide text-green-600">After</div>
+            <div className="text-2xs font-bold uppercase tracking-wide text-gray-400">Field</div>
+            <div className="text-2xs font-bold uppercase tracking-wide text-red-400">Before</div>
+            <div className="text-2xs font-bold uppercase tracking-wide text-green-600">After</div>
           </div>
           {keys.map((k) => {
             const before = formatValue(original[k]);
@@ -203,10 +202,6 @@ function PayloadPreview({ payload, actionType }) {
 export default function ApprovalsPage() {
   const queryClient = useQueryClient();
   const guarded = useGuardedAction();
-  const churchCtx = useContext(ChurchContext);
-  const canEditChurch = churchCtx?.activeChurch?._id ? churchCtx?.activeChurch?.canEdit !== false : true;
-  const { can } = useContext(PermissionContext) || {};
-  const canApprove = typeof can === "function" ? can("financeGovernance", "approve") : false;
   const [statusFilter, setStatusFilter] = useState("PENDING_APPROVAL");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -252,16 +247,16 @@ export default function ApprovalsPage() {
     <div className="w-full max-w-5xl">
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="font-semibold text-gray-900 text-xl md:text-2xl lg:text-4xl">Approval Requests</h2>
-        <select
+        <Select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-11"
+          className="md:h-11"
         >
           <option value="PENDING_APPROVAL">Pending</option>
           <option value="APPROVED">Approved</option>
           <option value="REJECTED">Rejected</option>
           <option value="">All</option>
-        </select>
+        </Select>
       </div>
 
       {approvalsQuery.isLoading ? (
@@ -316,22 +311,20 @@ export default function ApprovalsPage() {
 
                   {row.status === "PENDING_APPROVAL" ? (
                     <div className="flex shrink-0 gap-2">
-                      <button
+                      <Button variant="primary"
                         type="button"
                         onClick={() => guarded(() => setApproveTarget(row._id), "financeGovernance", "approve")}
                         disabled={isActing || approveMutation.isPending}
-                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                       >
                         {isActing ? "Approving..." : "Approve"}
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => guarded(() => setRejectTarget(row._id), "financeGovernance", "approve")}
                         disabled={isActing || rejectMutation.isPending}
-                        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                       >
                         Reject
-                      </button>
+                      </Button>
                     </div>
                   ) : null}
                 </div>

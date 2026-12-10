@@ -11,7 +11,7 @@ function AuthCard({ children, title, subtitle, footer }) {
             <path d="M9 21V12H15V21" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
           </svg>
         </div>
-        <span className="text-[15px] font-bold tracking-tight text-slate-900">ChurchClerk</span>
+        <span className="text-base font-bold tracking-tight text-slate-900">ChurchClerk</span>
       </div>
 
       {title && (

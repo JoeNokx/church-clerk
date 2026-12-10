@@ -6,7 +6,7 @@ import Plan from "../models/billingModel/planModel.js";
 import Church from "../models/churchModel.js";
 import { FEATURE_ROUTE_MAP, isFeatureEnabledInPlan } from "../utils/featureUsageChecker.js";
 import { isSystemRole } from "../utils/resolvePermissions.js";
-import { releaseExpiredTrialForChurch, applyPendingPlanChange } from "../controller/billingController/subscriptionService.js";
+import { releaseExpiredTrialForChurch, applyPendingPlanChange } from "../services/billing/subscriptionService.js";
 
 
 
@@ -79,6 +79,15 @@ const protectWithCookie = (cookieNames, options = {}) => async (req, res, next) 
 
     if (!req.user) {
       return res.status(401).json({ message: "User no longer exists" });
+    }
+
+    // Token revocation: the token's `tv` claim must match the user's current
+    // tokenVersion. Tokens issued before this field existed have no tv — they
+    // compare as 0, so they stay valid until the user's first version bump.
+    const issuedTv = Number(decoded?.tv ?? 0);
+    const currentTv = Number(req.user?.tokenVersion ?? 0);
+    if (issuedTv !== currentTv) {
+      return res.status(401).json({ message: "Session expired. Please log in again." });
     }
 
     const isWrite = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);

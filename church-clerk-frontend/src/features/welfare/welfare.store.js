@@ -126,8 +126,7 @@ export function WelfareProvider({ children }) {
         setContributions([]);
         setContributionPagination(emptyPagination);
       } finally {
-        if (requestId !== contributionRequestIdRef.current) return;
-        setLoading(false);
+        if (requestId === contributionRequestIdRef.current)setLoading(false);
       }
     },
     []
@@ -174,8 +173,7 @@ export function WelfareProvider({ children }) {
         setDisbursements([]);
         setDisbursementPagination(emptyPagination);
       } finally {
-        if (requestId !== disbursementRequestIdRef.current) return;
-        setLoading(false);
+        if (requestId === disbursementRequestIdRef.current)setLoading(false);
       }
     },
     []

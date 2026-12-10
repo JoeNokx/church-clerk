@@ -10,6 +10,7 @@ import Card from "../../../shared/components/Card/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { resolveEmptyReason, buildRecoveryActions } from "../../../shared/utils/emptyState.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
 
 function formatDate(value) {
   if (!value) return "";
@@ -36,14 +37,6 @@ function formatTimeRange(from, to, legacy) {
   return String(legacy);
 }
 
-function truncateTitle(title) {
-  if (!title || title === "-") return title;
-  const words = title.trim().split(/\s+/);
-  if (title.length > 20 && words.length > 2) {
-    return `${words[0]} ${words[1]}\u2026`;
-  }
-  return title;
-}
 
 function ProgramsTable({ status, onEdit, onCreate }) {
   const store = useContext(ProgramContext);
@@ -56,9 +49,7 @@ function ProgramsTable({ status, onEdit, onCreate }) {
   const [confirmRow, setConfirmRow] = useState(null);
 
   const canView = useMemo(() => (typeof can === "function" ? can("programs", "read") : false), [can]);
-  const canEdit = useMemo(() => (typeof can === "function" ? can("programs", "update") : false), [can]);
   const canDelete = useMemo(() => (typeof can === "function" ? can("programs", "delete") : false), [can]);
-  const canCreate = useMemo(() => (typeof can === "function" ? can("programs", "create") : false), [can]);
 
   const clearSearch = () => {
     store?.setFilters?.({ search: "", page: 1 });
@@ -229,7 +220,7 @@ function ProgramsTable({ status, onEdit, onCreate }) {
               />
               <Card.Meta items={[metaItems[0]]} />
               {metaItems[1] ? (
-                <div className="flex items-center gap-1 text-[11px] text-gray-400">
+                <div className="flex items-center gap-1 text-caption text-gray-400">
                   {metaItems[1].icon}
                   {metaItems[1].label}
                 </div>
@@ -254,20 +245,18 @@ function ProgramsTable({ status, onEdit, onCreate }) {
             </div>
             <div className="px-4 md:px-5 lg:px-6 py-4 text-gray-700 text-sm">Are you sure you want to delete this record?</div>
             <div className="flex items-center justify-end gap-3 px-4 md:px-5 lg:px-6 py-4">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={closeConfirmDelete}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button variant="danger"
                 type="button"
                 onClick={confirmDelete}
-                className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-red-700 text-sm"
               >
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
         </div>

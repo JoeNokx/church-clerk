@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   getVisitorFollowUps,
   createVisitorFollowUp,
@@ -12,6 +12,11 @@ import TableKebabMenu from "../../../shared/components/TableKebabMenu/index.jsx"
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { FollowUpDetailsModal } from "../../memberCare/components/FollowUpsTab.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 const INP = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500";
 const SEL = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500 bg-white";
@@ -42,7 +47,7 @@ function fmtDate(v) {
 function StatusBadge({ status }) {
   const cls = STATUS_STYLES[status] || "bg-gray-100 text-gray-600";
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${cls}`}>
+    <span className={`inline-flex rounded-full px-2 py-0.5 text-caption font-semibold capitalize ${cls}`}>
       {String(status || "").replace(/-/g, " ") || "—"}
     </span>
   );
@@ -108,27 +113,27 @@ export function VisitorFollowUpForm({ visitor, followUp = null, onClose, onSaved
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Scheduled Date <span className="text-red-500">*</span></label>
-              <input type="date" value={form.scheduledDate} onChange={(e) => set("scheduledDate", e.target.value)} className={INP} />
+              <Input type="date" value={form.scheduledDate} onChange={(e) => set("scheduledDate", e.target.value)} className={INP}  />
             </div>
             <div>
               <label className={LBL}>Method</label>
-              <select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
+              <Select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
                 {Object.entries(METHOD_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Status</label>
-              <select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
+              <Select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
                 {["pending", "contacted", "no-response", "rescheduled", "completed", "not-interested", "connected-to-church"].map((s) => (
                   <option key={s} value={s} className="capitalize">{s.replace(/-/g, " ")}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Next Follow-Up</label>
-              <input type="date" value={form.nextFollowUpDate} onChange={(e) => set("nextFollowUpDate", e.target.value)} className={INP} />
+              <Input type="date" value={form.nextFollowUpDate} onChange={(e) => set("nextFollowUpDate", e.target.value)} className={INP}  />
             </div>
           </div>
           <div>
@@ -137,15 +142,15 @@ export function VisitorFollowUpForm({ visitor, followUp = null, onClose, onSaved
           </div>
           <div>
             <label className={LBL}>Notes / Outcome</label>
-            <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} placeholder="e.g. Called to check on her — recovering well" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} placeholder="e.g. Called to check on her — recovering well" className="text-gray-800 resize-none"  />
           </div>
           {formError ? <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{formError}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg bg-blue-700 px-6 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+          <Button variant="secondary" size="lg" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" onClick={handleSubmit} disabled={saving} className="px-6">
             {saving ? "Saving…" : editing ? "Update" : "Schedule"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -216,37 +221,35 @@ export default function VisitorFollowUps({ visitorId }) {
         />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-gray-200">
-          <table className="min-w-full">
-            <thead className="bg-slate-100">
-              <tr className="text-left font-semibold text-gray-500 text-xs">
-                <th className="py-2 whitespace-nowrap px-3">Date</th>
-                <th className="py-2 whitespace-nowrap px-3">Method</th>
-                <th className="py-2 whitespace-nowrap px-3">Status</th>
-                <th className="py-2 whitespace-nowrap px-3">Assigned To</th>
-                <th className="py-2 text-right whitespace-nowrap px-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
+          <Table>
+            <THead>
+                <Th className="px-3">Date</Th>
+                <Th className="px-3">Method</Th>
+                <Th className="px-3">Status</Th>
+                <Th className="px-3">Assigned To</Th>
+                <Th className="text-right px-3">Actions</Th>
+          </THead>
+            <TBody className="divide-y divide-gray-100">
               {followUps.map((fu) => (
                 <tr key={fu._id} className={`text-gray-700 text-sm ${isOverdue(fu) ? "bg-red-50/40" : ""}`}>
-                  <td className="py-2 whitespace-nowrap px-3">{fmtDate(fu.scheduledDate)}</td>
-                  <td className="py-2 whitespace-nowrap px-3">{METHOD_LABELS[fu.type] || fu.type || "—"}</td>
-                  <td className="py-2 whitespace-nowrap px-3"><StatusBadge status={fu.status} /></td>
-                  <td className="py-2 whitespace-nowrap px-3" title={assigneeNames(fu) || "—"}>
+                  <Td className="py-2 px-3">{fmtDate(fu.scheduledDate)}</Td>
+                  <Td className="py-2 px-3">{METHOD_LABELS[fu.type] || fu.type || "—"}</Td>
+                  <Td className="py-2 px-3"><StatusBadge status={fu.status} /></Td>
+                  <Td className="py-2 px-3" title={assigneeNames(fu) || "—"}>
                     <span className="sm:hidden">{truncateMobileName(assigneeNames(fu) || "—")}</span>
                     <span className="hidden sm:inline">{truncateDesktopName(assigneeNames(fu) || "—")}</span>
-                  </td>
-                  <td className="py-2 text-right whitespace-nowrap px-3">
+                  </Td>
+                  <Td className="py-2 text-right px-3">
                     <TableKebabMenu items={[
                       { label: "View", onClick: () => setViewing(fu) },
                       { label: "Edit", onClick: () => guarded(() => setEditing(fu), "visitors", "update") },
                       fu.canDelete !== false && { label: "Delete", onClick: () => guarded(() => handleDelete(fu), "visitors", "delete"), danger: true },
                     ]} />
-                  </td>
+                  </Td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
         </div>
       )}
 

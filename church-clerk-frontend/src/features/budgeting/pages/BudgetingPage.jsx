@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 
 import PermissionContext from "../../permissions/permission.store.js";
 import BudgetingContext, { BudgetingProvider } from "../budgeting.store.js";
@@ -6,15 +6,14 @@ import BudgetingFilters from "../components/BudgetingFilters.jsx";
 import BudgetingForm from "../components/BudgetingForm.jsx";
 import BudgetingTable from "../components/BudgetingTable.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
 
 function BudgetingPageInner() {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(BudgetingContext);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const canCreate = useMemo(() => (typeof can === "function" ? can("budgeting", "create") : false), [can]);
   const guarded = useGuardedAction();
 
   const load = useCallback(async () => {
@@ -50,14 +49,13 @@ function BudgetingPageInner() {
         </div>
 
         <div className="flex items-center gap-3">
-          {(<button
+          {(<Button variant="primary"
               type="button"
               onClick={() => guarded(openCreate, "budgeting", "create")}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
             >
               <span className="leading-none text-lg">+</span>
               New Budget
-            </button>)}
+            </Button>)}
         </div>
       </div>
 

@@ -6,6 +6,9 @@ import ChurchContext from "../../church/church.store.js";
 import Button from "../../../shared/components/Button/index.jsx";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
 
 function formatDate(v) {
   if (!v) return "—";
@@ -111,7 +114,6 @@ function StarRating({ value, onChange }) {
 }
 
 function TicketDetailView({ ticket, onBack, onUpdate }) {
-  const [confirming, setConfirming] = useState(false);
   const [confirmMsg, setConfirmMsg] = useState("");
   const [rating, setRating] = useState(0);
   const [ratingFeedback, setRatingFeedback] = useState("");
@@ -200,13 +202,13 @@ function TicketDetailView({ ticket, onBack, onUpdate }) {
             <div className="text-xs font-medium text-gray-700 mb-1">Rate your experience <span className="text-red-500">*</span></div>
             <StarRating value={rating} onChange={setRating} />
           </div>
-          <textarea
+          <Textarea
             value={ratingFeedback}
             onChange={(e) => setRatingFeedback(e.target.value)}
             placeholder="e.g. Great support, thank you"
             rows={2}
-            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-200"
-          />
+            className="mt-1 focus:ring-green-200"
+           />
           {confirmMsg && <div className="mt-2 text-sm text-red-600">{confirmMsg}</div>}
           <div className="mt-3 flex items-center gap-2 flex-wrap">
             <button
@@ -217,14 +219,13 @@ function TicketDetailView({ ticket, onBack, onUpdate }) {
             >
               {submitting ? "Closing…" : "Yes, Close Request"}
             </button>
-            <button
+            <Button variant="secondary"
               type="button"
               disabled={submitting}
               onClick={handleNo}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
             >
               No, Still Need Help
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -233,13 +234,13 @@ function TicketDetailView({ ticket, onBack, onUpdate }) {
         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
           <div className="font-semibold text-amber-800 text-sm mb-1">What still needs help?</div>
           <div className="text-xs text-amber-700 mb-2">Describe what wasn't resolved. Your original ticket will be reopened.</div>
-          <textarea
+          <Textarea
             value={reopenNote}
             onChange={(e) => setReopenNote(e.target.value)}
             placeholder="e.g. Still cannot log in on mobile"
             rows={3}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-amber-200"
-          />
+            className="focus:ring-amber-200"
+           />
           {confirmMsg && <div className="mt-2 text-sm text-red-600">{confirmMsg}</div>}
           <div className="mt-3 flex items-center gap-2">
             <button
@@ -250,14 +251,13 @@ function TicketDetailView({ ticket, onBack, onUpdate }) {
             >
               {submitting ? "Reopening…" : "Reopen Request"}
             </button>
-            <button
+            <Button variant="secondary"
               type="button"
               disabled={submitting}
               onClick={() => { setShowReopenForm(false); setReopenNote(""); setConfirmMsg(""); }}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -417,17 +417,16 @@ function MyTicketsTab({ onViewTicket, focusTicketId }) {
           <div className="font-semibold text-gray-900 text-sm">My Support Tickets</div>
           <div className="text-xs text-gray-500">{pagination.totalResult} ticket{pagination.totalResult !== 1 ? "s" : ""}</div>
         </div>
-        <select
+        <Select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); load({ page: 1, status: e.target.value }); }}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-200"
         >
           <option value="">All statuses</option>
           <option value="open">Open</option>
           <option value="in_progress">In Progress</option>
           <option value="resolved">Resolved</option>
           <option value="closed">Closed</option>
-        </select>
+        </Select>
       </div>
 
       {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 text-sm">{error}</div>}
@@ -446,11 +445,11 @@ function MyTicketsTab({ onViewTicket, focusTicketId }) {
       ) : (
         <div className="space-y-2">
           {tickets.map((t) => (
-            <button
+            <Button variant="secondary"
               key={t._id}
               type="button"
               onClick={() => onViewTicket(t)}
-              className="cck-allow-icons w-full text-left rounded-xl border border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-200 px-4 py-3 transition-colors"
+              className="cck-allow-icons text-left hover:border-blue-200"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -463,7 +462,7 @@ function MyTicketsTab({ onViewTicket, focusTicketId }) {
                 </div>
                 <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4 text-gray-400 shrink-0 mt-1"><path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -551,10 +550,10 @@ function SupportHelpPage() {
     }));
   }, [autoName, autoChurchName]);
 
-  const [submitting, setSubmitting] = useState(false);
+  const [, setSubmitting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
-  const [submittedTicketNumber, setSubmittedTicketNumber] = useState("");
+  const [, setSubmittedTicketNumber] = useState("");
   const [openFaq, setOpenFaq] = useState(null);
 
   const toggleFaq = useCallback((idx) => {
@@ -871,47 +870,47 @@ function SupportHelpPage() {
                 <label className="block font-medium text-gray-700 text-sm">
                   Subject <span className="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   value={form.subject}
                   onChange={(e) => setField("subject", e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200 text-sm"
+                  className="mt-1"
                   placeholder="e.g. Cannot export report"
-                />
+                 />
               </div>
 
               <div>
                 <label className="block font-medium text-gray-700 text-sm">Category</label>
-                <select
+                <Select
                   value={form.category}
                   onChange={(e) => setField("category", e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200 text-sm"
+                  className="mt-1"
                 >
                   {categories.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-gray-700 text-sm">Church Name</label>
-                  <input
+                  <Input
                     value={form.churchName}
                     disabled
                     readOnly
-                    className="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600 cursor-not-allowed"
-                  />
+                    className="mt-1 cursor-not-allowed"
+                   />
                 </div>
                 <div>
                   <label className="block font-medium text-gray-700 text-sm">Name</label>
-                  <input
+                  <Input
                     value={form.name}
                     disabled
                     readOnly
-                    className="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600 cursor-not-allowed"
-                  />
+                    className="mt-1 cursor-not-allowed"
+                   />
                 </div>
               </div>
 
@@ -919,13 +918,13 @@ function SupportHelpPage() {
                 <label className="block font-medium text-gray-700 text-sm">
                   Description <span className="text-red-500">*</span>
                 </label>
-                <textarea
+                <Textarea
                   value={form.description}
                   onChange={(e) => setField("description", e.target.value)}
                   rows={5}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200 text-sm"
+                  className="mt-1"
                   placeholder="e.g. Export button does nothing on the reports page"
-                />
+                 />
               </div>
 
               {submitMessage ? (

@@ -15,7 +15,8 @@ async function initiatePasswordReset(email) {
   }
 
   const resetToken = crypto.randomBytes(32).toString("hex");
-  user.passwordResetToken = resetToken;
+  // Store only the hash — a readable database must not yield usable reset tokens.
+  user.passwordResetToken = crypto.createHash("sha256").update(resetToken).digest("hex");
   user.passwordResetExpires = new Date(Date.now() + 60 * 60 * 1000);
   await user.save();
 
@@ -48,8 +49,9 @@ async function resetPasswordWithToken(token, newPassword) {
     throw new Error("New password is required");
   }
 
+  const hashedToken = crypto.createHash("sha256").update(t).digest("hex");
   const user = await User.findOne({
-    passwordResetToken: t,
+    passwordResetToken: hashedToken,
     passwordResetExpires: { $gt: new Date() }
   }).select("+password");
 
@@ -60,6 +62,7 @@ async function resetPasswordWithToken(token, newPassword) {
   user.password = newPassword;
   user.passwordResetToken = null;
   user.passwordResetExpires = null;
+  user.tokenVersion = Number(user.tokenVersion || 0) + 1; // revoke issued sessions
   await user.save();
 
   return { success: true, message: "Password reset successfully" };
@@ -85,6 +88,7 @@ async function updatePassword(userId, oldPassword, newPassword, confirmPassword)
   }
 
   user.password = newPassword;
+  user.tokenVersion = Number(user.tokenVersion || 0) + 1; // revoke other sessions
   await user.save();
 
   user.password = undefined;

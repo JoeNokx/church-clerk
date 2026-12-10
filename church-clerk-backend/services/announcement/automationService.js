@@ -3,7 +3,7 @@ import AnnouncementMessage from "../../models/announcementMessageModel.js";
 import AnnouncementMessageDelivery from "../../models/announcementMessageDeliveryModel.js";
 import Member from "../../models/memberModel.js";
 import Church from "../../models/churchModel.js";
-import { getSystemSettingsSnapshot } from "../../controller/systemSettingsController.js";
+import { getSystemSettingsSnapshot } from "../../controllers/systemSettingsController.js";
 import { resolveAudienceRecipients } from "./audienceService.js";
 import { sendSmsAndUpdateDeliveries } from "./smsService.js";
 import { sendBulkSms } from "../africasTalkingSmsService.js";

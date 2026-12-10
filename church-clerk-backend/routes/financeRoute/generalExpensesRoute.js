@@ -1,7 +1,7 @@
 import express from "express";
 const router = express.Router();
 
-import {getAllGeneralExpenses, createGeneralExpenses, updateGeneralExpenses, deleteGeneralExpenses, getGeneralExpensesKPI, downloadGeneralExpenseReceipt } from "../../controller/generalExpensesController.js"
+import {getAllGeneralExpenses, createGeneralExpenses, updateGeneralExpenses, deleteGeneralExpenses, getGeneralExpensesKPI, downloadGeneralExpenseReceipt } from "../../controllers/generalExpensesController.js"
 import { protect } from "../../middleware/authMiddleware.js";
 import {setActiveChurch} from "../../middleware/activeChurchMiddleware.js";
 import {attachBillingBanner} from "../../middleware/expiryWarningMiddleware.js";

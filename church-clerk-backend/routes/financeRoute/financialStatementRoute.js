@@ -6,8 +6,8 @@ import {
   getQuarterlyFinancialStatement,
   exportFinancialStatement,
   getStatementBreakdownDetails
-} from "../../controller/financeController/financialStatementController.js";
-import { getOpeningBalances, createOpeningBalance, updateOpeningBalance } from "../../controller/financeController/openingBalanceController.js";
+} from "../../controllers/financeController/financialStatementController.js";
+import { getOpeningBalances, createOpeningBalance, updateOpeningBalance } from "../../controllers/financeController/openingBalanceController.js";
 import { protect } from "../../middleware/authMiddleware.js";
 import { setActiveChurch } from "../../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../../middleware/readOnlyBranchesMiddleware.js";

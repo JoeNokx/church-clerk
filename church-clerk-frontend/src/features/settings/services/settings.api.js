@@ -46,15 +46,6 @@ export const deleteChurchCustomRole = async (id) => {
   return await http.delete(`/user/custom-roles/${id}`);
 };
 
-// Financial governance flags
-export const getGovernanceFlagsSnapshot = async () => {
-  return await http.get("/system-admin/governance/flags/snapshot");
-};
-
-export const toggleGovernanceFlags = async (payload) => {
-  return await http.post("/system-admin/governance/flags/toggle", payload);
-};
-
 // System settings (admin)
 export const getSystemSettingsAdmin = async () => {
   return await http.get("/system-admin/settings");

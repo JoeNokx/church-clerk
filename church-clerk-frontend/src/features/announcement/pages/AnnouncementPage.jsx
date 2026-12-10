@@ -41,6 +41,11 @@ import {
 } from "../services/communication.api.js";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction, useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 /**
  * Client-side pagination for announcement tables — these endpoints return the
@@ -112,11 +117,6 @@ function InfoTooltip({ text }) {
   );
 }
 
-function formatMoneyGhs(amount) {
-  const n = Number(amount || 0);
-  const safe = Number.isFinite(n) ? n : 0;
-  return safe.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
 
 function formatMoneyUsd(amount) {
   const n = Number(amount || 0);
@@ -151,14 +151,13 @@ function SenderIdWarningModal({
               You can still send with the default sender ID (CHURCHCLERK), or request approval for your custom Sender ID.
             </div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="px-4 md:px-5 lg:px-6 py-4">
@@ -193,14 +192,13 @@ function SenderIdWarningModal({
             >
               {loading ? "Requesting..." : status === "pending" ? "Resubmit Request" : "Request Sender ID"}
             </button>
-            <button
+            <Button variant="primary"
               type="button"
               onClick={onContinue}
               disabled={loading}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
             >
               Continue with Default Sender (CHURCHCLERK)
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -208,7 +206,7 @@ function SenderIdWarningModal({
   );
 }
 
-function TemplatesAndDraftsTab({ open, onUseTemplate, onUseDraft, onOpenDeliveryReport, onWalletUpdated }) {
+function TemplatesAndDraftsTab({ open, onUseTemplate, onUseDraft, onWalletUpdated }) {
   const [subTab, setSubTab] = useState("templates");
 
   useEffect(() => {
@@ -249,11 +247,6 @@ function creditsToGhs(credits) {
   return Number(credits || 0) / 100;
 }
 
-function ghsToCredits(ghs) {
-  const n = Number(ghs || 0);
-  if (!Number.isFinite(n)) return 0;
-  return Math.round(n * 100);
-}
 
 function toScheduleParts(dateValue) {
   if (!dateValue) return { scheduledDate: "", scheduledTime: "" };
@@ -268,10 +261,8 @@ function toScheduleParts(dateValue) {
 }
 
 
-function WalletCard({ wallet, allowance, onFund, onViewHistory, isGhana, usdToGhs }) {
+function WalletCard({ wallet, allowance, onFund }) {
   const balanceCredits = Number(wallet?.balanceCredits || 0);
-  const balanceGhs = creditsToGhs(balanceCredits);
-  const balanceUsd = (!isGhana && usdToGhs) ? balanceGhs / Number(usdToGhs) : null;
 
   const includedRemaining = Number(allowance?.remainingIncludedCredits || 0);
   const includedGranted = Number(allowance?.grantedCredits || 0);
@@ -291,13 +282,12 @@ function WalletCard({ wallet, allowance, onFund, onViewHistory, isGhana, usdToGh
 
         {onFund ? (
         <div className="flex items-center gap-2">
-          <button
+          <Button variant="primary"
             type="button"
             onClick={onFund}
-            className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm"
           >
             Fund Wallet
-          </button>
+          </Button>
         </div>
         ) : null}
       </div>
@@ -371,14 +361,13 @@ function FundWalletModal({ open, onClose, onFund, loading, error, isGhana, usdTo
             <div className="font-semibold text-gray-900 text-sm">Fund Wallet</div>
             <div className="mt-1 text-gray-500 text-xs">Payment processed in GHS via Paystack</div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="px-4 md:px-5 lg:px-6 py-4">
@@ -401,13 +390,13 @@ function FundWalletModal({ open, onClose, onFund, loading, error, isGhana, usdTo
             ))}
             <div className="flex items-center gap-2">
               <div className="font-semibold text-gray-700 text-sm">Custom:</div>
-              <input
+              <Input
                 value={String(amount ?? "")}
                 onChange={(e) => setAmount(e.target.value)}
-                className="h-11 w-28 rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="w-28 md:h-12"
                 placeholder={useUsd ? "USD" : "GHS"}
                 inputMode="decimal"
-              />
+               />
             </div>
           </div>
 
@@ -417,22 +406,20 @@ function FundWalletModal({ open, onClose, onFund, loading, error, isGhana, usdTo
           {!amountOk ? <div className="mt-2 font-semibold text-red-600 text-xs">Enter at least {useUsd ? formatMoneyUsd(minAmount) : `₵${minAmount}`} to proceed.</div> : null}
 
           <div className="mt-5 flex items-center justify-end gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="button"
               onClick={() => onFund(useUsd ? amountNum * usdRate : amountNum)}
               disabled={loading || !amountOk}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
             >
               {loading ? "Processing..." : "Proceed to Pay"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -464,14 +451,13 @@ function WalletHistoryTab({ open, transactions, loading, error, onReload, isGhan
           <div className="font-semibold text-gray-900 text-sm">Wallet History</div>
           <div className="mt-1 text-gray-500 text-xs">All wallet transactions and credit deductions.</div>
         </div>
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={onReload}
           disabled={loading}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
         >
           Refresh
-        </button>
+        </Button>
       </div>
 
       {error ? (
@@ -483,44 +469,40 @@ function WalletHistoryTab({ open, transactions, loading, error, onReload, isGhan
       {!loading && !txList.length ? (
         <EmptyState illustration="wallet" title="No wallet transactions yet" description="Top up your wallet to start sending announcements." />
       ) : (
-        <div className="overflow-x-auto overscroll-x-contain">
-          <table className="min-w-full">
-            <thead className="bg-slate-100">
-              <tr className="text-left font-semibold text-gray-500 text-xs">
-                <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Transaction Date</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Balance After</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
+        <Table>
+            <THead>
+                <Th sticky>Transaction Date</Th>
+                <Th>Type</Th>
+                <Th>Amount</Th>
+                <Th>Balance After</Th>
+          </THead>
+            <TBody className="divide-y divide-gray-200">
               {loading ? (
                 <SkeletonTableRows rows={4} widths={["w-32", "w-20", "w-20", "w-24"]} />
               ) : (
                 pagedTransactions.map((t, idx) => (
                   <tr key={t?._id || `tx-${idx}`} className="max-md:text-xs text-gray-700 text-sm cursor-pointer hover:bg-gray-50" onClick={() => setViewTx(t)}>
-                    <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{t?.createdAt ? new Date(t.createdAt).toLocaleString() : "—"}</td>
-                    <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatTxType(t?.type)}</td>
-                    <td className="max-md:px-4 py-1.5 font-semibold whitespace-nowrap px-4 md:px-6">
+                    <Td className="text-gray-600" sticky>{t?.createdAt ? new Date(t.createdAt).toLocaleString() : "—"}</Td>
+                    <Td>{formatTxType(t?.type)}</Td>
+                    <Td className="font-semibold">
                       {typeof t?.amountCredits === "number" ? (
                         !isGhana && usdToGhs
                           ? `${t.amountCredits >= 0 ? "+" : ""}${formatMoneyUsd(creditsToGhs(t.amountCredits) / Number(usdToGhs))}`
                           : `${t.amountCredits >= 0 ? "+" : "-"}${Math.abs(t.amountCredits)} credits`
                       ) : "—"}
-                    </td>
-                    <td className="max-md:px-4 py-1.5 font-semibold text-gray-900 whitespace-nowrap px-4 md:px-6">
+                    </Td>
+                    <Td className="font-semibold text-gray-900">
                       {typeof t?.balanceAfterCredits === "number" ? (
                         !isGhana && usdToGhs
                           ? formatMoneyUsd(creditsToGhs(t.balanceAfterCredits) / Number(usdToGhs))
                           : `${t.balanceAfterCredits} credits`
                       ) : "—"}
-                    </td>
+                    </Td>
                   </tr>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </TBody>
+          </Table>
       )}
       {!loading && txList.length ? (
         <Pagination
@@ -603,7 +585,7 @@ function TemplatesTab({ open, onUseTemplate }) {
 
   const [editId, setEditId] = useState("");
   const [name, setName] = useState("");
-  const [channel, setChannel] = useState("sms");
+  const [, setChannel] = useState("sms");
   const [message, setMessage] = useState("");
   const [viewRow, setViewRow] = useState(null);
 
@@ -691,91 +673,84 @@ function TemplatesTab({ open, onUseTemplate }) {
         {error ? <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 text-sm">{error}</div> : null}
 
         <fieldset disabled={isLocked} className="m-0 mt-4 grid min-w-0 grid-cols-1 gap-3 border-0 p-0">
-          <input
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Weekly service reminder"
             disabled={loading}
-            className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-          />
+            className="md:h-12"
+           />
 
-          <textarea
+          <Textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="e.g. Dear {firstName}, service holds this Sunday at 9am."
             disabled={loading}
-            className="min-h-[120px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
-          />
+            className="min-h-[120px]"
+           />
         </fieldset>
 
         {(<div className="mt-3 flex items-center justify-end gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => guarded(resetForm, "announcements", "create")}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Clear
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={() => guarded(onSave, "announcements", "create")}
             disabled={loading}
-            className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
           >
             {loading ? "Saving..." : editId ? "Update Template" : "Create Template"}
-          </button>
+          </Button>
         </div>)}
       </div>
 
       <div className="mt-4 rounded-xl border border-gray-200 bg-white overflow-hidden">
         <div className="border-b border-gray-200 bg-gray-50 px-4 md:px-5 lg:px-6 py-4 flex items-center justify-between">
           <div className="font-semibold text-gray-900 text-sm">Saved Templates</div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={load}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Refresh
-          </button>
+          </Button>
         </div>
         {!loading && !rows.length ? (
           <EmptyState illustration="templates" title="No templates found" description="Save reusable message templates to speed up announcements." />
         ) : (
-        <div className="overflow-x-auto overscroll-x-contain">
-          <table className="min-w-full">
-            <thead className="bg-slate-100">
-              <tr className="text-left font-semibold text-gray-500 text-xs">
-                <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Template Name</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Message</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
+        <Table>
+            <THead>
+                <Th sticky>Template Name</Th>
+                <Th>Message</Th>
+                <Th>Actions</Th>
+          </THead>
+            <TBody className="divide-y divide-gray-200">
               {loading ? (
                 <SkeletonTableRows rows={4} widths={["w-32", "w-64", "w-16"]} />
               ) : (
                 pagedRows.map((t, idx) => (
                   <tr key={t?._id || `tpl-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                    <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 font-semibold text-gray-900 whitespace-nowrap px-4 md:px-6">{t?.name || "—"}</td>
-                    <td className="max-md:px-4 py-1.5 text-gray-600 px-4 md:px-6" title={t?.message || ""}>
+                    <Td className="font-semibold text-gray-900" sticky>{t?.name || "—"}</Td>
+                    <Td className="text-gray-600" title={t?.message || ""}>
                       <span className="block max-w-xs truncate">{t?.message || "—"}</span>
-                    </td>
-                    <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                    </Td>
+                    <Td>
                       <TableKebabMenu items={[
                         { label: "View", onClick: () => setViewRow(t) },
                         { label: "Use", onClick: () => guarded(() => onUseTemplate?.(t), "announcements", "create"), desktopClassName: "rounded-md border border-gray-200 bg-white px-3 py-1 font-semibold text-blue-700 hover:bg-gray-50 text-xs" },
                         { label: "Edit", onClick: () => guarded(() => onEdit(t), "announcements", "create") },
                         { label: "Delete", onClick: () => guarded(() => onDelete(t?._id), "announcements", "create"), danger: true }
                       ]} />
-                    </td>
+                    </Td>
                   </tr>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </TBody>
+          </Table>
         )}
         {!loading && rows.length ? (
           <Pagination
@@ -869,8 +844,6 @@ function DraftsTable({ open, onUseDraft, onWalletUpdated }) {
   const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
 
-  const { can } = useContext(PermissionContext) || {};
-  const canDelete = useMemo(() => (typeof can === "function" ? can("announcements", "delete") : true), [can]);
 
   const [actionLoadingId, setActionLoadingId] = useState(null);
 
@@ -926,55 +899,50 @@ function DraftsTable({ open, onUseDraft, onWalletUpdated }) {
           <div className="font-semibold text-gray-900 text-sm">Draft Messages</div>
           {error ? <div className="mt-1 text-red-700 text-xs">{error}</div> : null}
         </div>
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={load}
           disabled={loading}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
         >
           Refresh
-        </button>
+        </Button>
       </div>
 
       {!loading && !rows.length ? (
         <EmptyState illustration="announcements" title="No drafts found" description="Save a message as a draft to continue editing later." />
       ) : (
-      <div className="overflow-x-auto overscroll-x-contain">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left font-semibold text-gray-500 text-xs">
-              <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Title</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Audience / Recipients</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Created Date</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Last Updated</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+      <Table>
+          <THead>
+              <Th sticky>Title</Th>
+              <Th>Audience / Recipients</Th>
+              <Th>Created Date</Th>
+              <Th>Last Updated</Th>
+              <Th>Actions</Th>
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {loading ? (
               <SkeletonTableRows rows={4} widths={["w-32", "w-28", "w-32", "w-32", "w-16"]} />
             ) : (
               pagedRows.map((m, idx) => (
                 <tr key={m?._id || `d-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                  <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 font-semibold text-gray-900 whitespace-nowrap px-4 md:px-6" title={m?.title || ""}>
+                  <Td className="font-semibold text-gray-900" title={m?.title || ""} sticky>
                     <span className="sm:hidden">{truncateMobileName(m?.title)}</span>
                     <span className="hidden sm:inline">{truncateDesktopName(m?.title)}</span>
-                  </td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{formatAudienceLabel(m?.audience)}</td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{m?.createdAt ? new Date(m.createdAt).toLocaleString() : "—"}</td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{m?.updatedAt ? new Date(m.updatedAt).toLocaleString() : "—"}</td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="text-gray-600">{formatAudienceLabel(m?.audience)}</Td>
+                  <Td className="text-gray-600">{m?.createdAt ? new Date(m.createdAt).toLocaleString() : "—"}</Td>
+                  <Td className="text-gray-600">{m?.updatedAt ? new Date(m.updatedAt).toLocaleString() : "—"}</Td>
+                  <Td>
                     <TableKebabMenu items={[
                       { label: "Continue Editing", onClick: () => onUseDraft?.(m), desktopClassName: "rounded-md border border-gray-200 bg-white px-3 py-1 font-semibold text-blue-700 hover:bg-gray-50 text-xs" },
                       m?.canDelete !== false && { label: "Delete", onClick: () => guarded(() => onDeleteRow(m), "announcements", "delete"), danger: true, disabled: actionLoadingId === m?._id }
                     ]} />
-                  </td>
+                  </Td>
                 </tr>
               ))
             )}
-          </tbody>
-        </table>
-      </div>
+          </TBody>
+        </Table>
       )}
       {!loading && rows.length ? (
         <Pagination
@@ -1013,9 +981,8 @@ function MessagesTable({ title, open, query, onOpenDeliveryReport, onWalletUpdat
 
   const { can } = useContext(PermissionContext) || {};
   const canView = useMemo(() => (typeof can === "function" ? can("announcements", "read") : false), [can]);
-  const canUpdate = useMemo(() => (typeof can === "function" ? can("announcements", "update") : true), [can]);
 
-  const [menuId, setMenuId] = useState(null);
+  const [, setMenuId] = useState(null);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
   const [editRow, setEditRow] = useState(null);
@@ -1117,42 +1084,38 @@ function MessagesTable({ title, open, query, onOpenDeliveryReport, onWalletUpdat
           <div className="font-semibold text-gray-900 text-sm">{title}</div>
           {error ? <div className="mt-1 text-red-700 text-xs">{error}</div> : null}
         </div>
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={load}
           disabled={loading}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
         >
           Refresh
-        </button>
+        </Button>
       </div>
 
       {!loading && !rows.length ? (
         <EmptyState illustration="announcements" title="No messages found" description={isScheduledVariant ? "Scheduled messages will appear here." : "Sent announcements will appear here."} />
       ) : (
-      <div className="overflow-x-auto overscroll-x-contain">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left font-semibold text-gray-500 text-xs">
-              <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Title</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Recipients</th>
+      <Table>
+          <THead>
+              <Th sticky>Title</Th>
+              <Th>Recipients</Th>
               {isScheduledVariant ? (
                 <>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Scheduled Date/Time</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
+                  <Th>Scheduled Date/Time</Th>
+                  <Th>Status</Th>
                 </>
               ) : (
                 <>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Delivered</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Pending</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Failed</th>
+                  <Th>Delivered</Th>
+                  <Th>Pending</Th>
+                  <Th>Failed</Th>
                 </>
               )}
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Created Date</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+              <Th>Created Date</Th>
+              <Th>Actions</Th>
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {loading ? (
               <SkeletonTableRows rows={4} widths={["w-32", "w-16", "w-20", "w-32", "w-16"]} />
             ) : (
@@ -1161,40 +1124,39 @@ function MessagesTable({ title, open, query, onOpenDeliveryReport, onWalletUpdat
 
                 return (
                   <tr key={m?._id || `m-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                    <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 font-semibold text-gray-900 whitespace-nowrap px-4 md:px-6" title={m?.title || ""}>
+                    <Td className="font-semibold text-gray-900" title={m?.title || ""} sticky>
                       <span className="sm:hidden">{truncateMobileName(m?.title)}</span>
                       <span className="hidden sm:inline">{truncateDesktopName(m?.title)}</span>
-                    </td>
-                    <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{typeof m?.recipientCount === "number" ? m.recipientCount : "—"}</td>
+                    </Td>
+                    <Td className="text-gray-600">{typeof m?.recipientCount === "number" ? m.recipientCount : "—"}</Td>
                     {isScheduledVariant ? (
                       <>
-                        <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">
+                        <Td className="text-gray-600">
                           {m?.scheduledAt ? new Date(m.scheduledAt).toLocaleString() : "—"}
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{statusBadge(status)}</td>
+                        </Td>
+                        <Td>{statusBadge(status)}</Td>
                       </>
                     ) : (
                       <>
-                        <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{typeof m?.deliveredCount === "number" ? m.deliveredCount : "—"}</td>
-                        <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{typeof m?.pendingCount === "number" ? m.pendingCount : "—"}</td>
-                        <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{typeof m?.failedCount === "number" ? m.failedCount : "—"}</td>
+                        <Td className="text-gray-600">{typeof m?.deliveredCount === "number" ? m.deliveredCount : "—"}</Td>
+                        <Td className="text-gray-600">{typeof m?.pendingCount === "number" ? m.pendingCount : "—"}</Td>
+                        <Td className="text-gray-600">{typeof m?.failedCount === "number" ? m.failedCount : "—"}</Td>
                       </>
                     )}
-                    <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{m?.createdAt ? new Date(m.createdAt).toLocaleString() : "—"}</td>
-                    <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                    <Td className="text-gray-600">{m?.createdAt ? new Date(m.createdAt).toLocaleString() : "—"}</Td>
+                    <Td>
                       <TableKebabMenu items={[
                         canView && { label: "View", onClick: () => onOpenDeliveryReport(m), desktopClassName: "rounded-md border border-gray-200 bg-white px-3 py-1 font-semibold text-blue-700 hover:bg-gray-50 text-xs" },
                         { label: "Edit", onClick: () => guarded(() => openEdit(m), "announcements", "update"), disabled: actionLoadingId === m?._id },
                         { label: "Cancel", onClick: () => guarded(() => onCancelRow(m), "announcements", "update"), danger: true, disabled: actionLoadingId === m?._id }
                       ]} />
-                    </td>
+                    </Td>
                   </tr>
                 );
               })
             )}
-          </tbody>
-        </table>
-      </div>
+          </TBody>
+        </Table>
       )}
       {!loading && rows.length ? (
         <Pagination
@@ -1231,22 +1193,20 @@ function MessagesTable({ title, open, query, onOpenDeliveryReport, onWalletUpdat
               </div>
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-gray-200 px-5 py-4">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => { if (!cancelLoading) { setCancelRow(null); setCancelError(""); } }}
                 disabled={cancelLoading}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
               >
                 Keep Scheduled
-              </button>
-              <button
+              </Button>
+              <Button variant="danger"
                 type="button"
                 onClick={confirmCancel}
                 disabled={cancelLoading}
-                className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60 text-sm"
               >
                 {cancelLoading ? "Cancelling..." : "Yes, Cancel Message"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1307,14 +1267,13 @@ function EditScheduledMessageModal({ open, onClose, message, onSave, loading }) 
             <div className="font-semibold text-gray-900 text-sm">{isScheduled ? "Edit Scheduled Message" : "Edit Draft Message"}</div>
             <div className="mt-1 text-gray-500 text-xs">{isScheduled ? "This will update the message before it is sent." : "This will update the saved draft."}</div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="p-4 md:p-6 lg:p-8">
@@ -1323,71 +1282,69 @@ function EditScheduledMessageModal({ open, onClose, message, onSave, loading }) 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <label className="font-semibold text-gray-600 text-xs">Title</label>
-              <input
+              <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 disabled={loading}
-                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-60 text-sm"
+                className="mt-1"
                 placeholder="e.g. Sunday Service Reminder"
-              />
+               />
             </div>
 
             <div className="md:col-span-2">
               <label className="font-semibold text-gray-600 text-xs">Message</label>
-              <textarea
+              <Textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 disabled={loading}
                 rows={5}
-                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-60 text-sm"
+                className="mt-1"
                 placeholder="e.g. Dear {firstName}, service holds this Sunday at 9am."
-              />
+               />
             </div>
 
             {isScheduled ? (
               <>
                 <div>
                   <label className="font-semibold text-gray-600 text-xs">Scheduled Date</label>
-                  <input
+                  <Input
                     type="date"
                     value={scheduledDate}
                     onChange={(e) => setScheduledDate(e.target.value)}
                     disabled={loading}
-                    className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-60 text-sm"
-                  />
+                    className="mt-1"
+                   />
                 </div>
 
                 <div>
                   <label className="font-semibold text-gray-600 text-xs">Scheduled Time</label>
-                  <input
+                  <Input
                     type="time"
                     value={scheduledTime}
                     onChange={(e) => setScheduledTime(e.target.value)}
                     disabled={loading}
-                    className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-60 text-sm"
-                  />
+                    className="mt-1"
+                   />
                 </div>
               </>
             ) : null}
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="button"
               onClick={submit}
               disabled={loading}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
             >
               Save Changes
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1397,8 +1354,6 @@ function EditScheduledMessageModal({ open, onClose, message, onSave, loading }) 
 
 function DeliveryReportModal({ open, onClose, message }) {
   const guarded = useGuardedAction();
-  const { can } = useContext(PermissionContext) || {};
-  const canResend = useMemo(() => (typeof can === "function" ? can("announcements", "create") : true), [can]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
@@ -1428,8 +1383,7 @@ function DeliveryReportModal({ open, onClose, message }) {
         setStats(null);
         setError(e?.response?.data?.message || e?.message || "Failed to load delivery report");
       } finally {
-        if (cancelled) return;
-        setLoading(false);
+        if (!(cancelled))setLoading(false);
       }
     };
 
@@ -1498,13 +1452,12 @@ function DeliveryReportModal({ open, onClose, message }) {
             <div className="font-semibold text-gray-900 text-sm">Delivery Report</div>
             <div className="mt-1 text-gray-500 text-xs">{message?.title || "—"}</div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
           >
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="p-4 overflow-y-auto md:p-6 lg:p-8">
@@ -1573,17 +1526,15 @@ function DeliveryReportModal({ open, onClose, message }) {
             <EmptyState illustration="announcements" title="No delivery records" description="Delivery reports for this message will appear here." />
           ) : (
           <div className="mt-4 overflow-x-auto overscroll-x-contain">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Time</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <Table>
+              <THead>
+                  <Th sticky>Member</Th>
+                  <Th>Phone</Th>
+                  <Th>Status</Th>
+                  <Th>Time</Th>
+                  <Th>Action</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {loading ? (
                   <SkeletonTableRows rows={4} widths={["w-28", "w-24", "w-16", "w-24", "w-16"]} />
                 ) : (
@@ -1595,8 +1546,8 @@ function DeliveryReportModal({ open, onClose, message }) {
                     const hasMultipleAttempts = g.all.length > 1;
                     return (
                       <Fragment key={recipientKey || `g-${idx}`}>
-                        <tr className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 font-semibold text-gray-900 whitespace-nowrap px-4 md:px-6">
+                        <Tr>
+                          <Td className="font-semibold text-gray-900" sticky>
                             {hasMultipleAttempts ? (
                               <button
                                 type="button"
@@ -1607,9 +1558,9 @@ function DeliveryReportModal({ open, onClose, message }) {
                               </button>
                             ) : null}
                             {d?.memberName || "—"}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{d?.phone || "—"}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td className="text-gray-600">{d?.phone || "—"}</Td>
+                          <Td>
                             <div className="flex items-center gap-1.5">
                               <span className="font-semibold text-gray-700">{d?.status || "—"}</span>
                               {isFailed && d?.errorMessage ? (
@@ -1619,9 +1570,9 @@ function DeliveryReportModal({ open, onClose, message }) {
                                 <span className="text-gray-400 text-xs">({g.all.length} attempts)</span>
                               ) : null}
                             </div>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{d?.updatedAt ? new Date(d.updatedAt).toLocaleString() : d?.createdAt ? new Date(d.createdAt).toLocaleString() : "—"}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td className="text-gray-600">{d?.updatedAt ? new Date(d.updatedAt).toLocaleString() : d?.createdAt ? new Date(d.createdAt).toLocaleString() : "—"}</Td>
+                          <Td>
                             {isFailed ? (
                               <button
                                 type="button"
@@ -1632,11 +1583,11 @@ function DeliveryReportModal({ open, onClose, message }) {
                                 {resendingId === d?._id ? "Sending..." : "Resend"}
                               </button>
                             ) : "—"}
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                         {isExpanded && hasMultipleAttempts ? (
-                          <tr className="bg-gray-50">
-                            <td colSpan={5} className="px-8 py-3">
+                          <Tr className="bg-gray-50">
+                            <Td colSpan={5} className="px-8 py-3">
                               <div className="text-xs font-semibold text-gray-500 mb-2">Attempt History</div>
                               <div className="space-y-1.5">
                                 {g.all.map((a, aIdx) => (
@@ -1652,15 +1603,15 @@ function DeliveryReportModal({ open, onClose, message }) {
                                   </div>
                                 ))}
                               </div>
-                            </td>
-                          </tr>
+                            </Td>
+                          </Tr>
                         ) : null}
                       </Fragment>
                     );
                   })
                 )}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
           )}
           {!loading && groupedRows.length ? (
@@ -1735,13 +1686,13 @@ function AudienceMultiSelect({ label, options, values, onChange, placeholder }) 
         ) : null}
       </div>
       <div ref={boxRef} className="relative">
-        <input
+        <Input
           value={query}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           placeholder={placeholder || "Type to search..."}
-          className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
+          className="mt-2"
           autoComplete="off"
-        />
+         />
         {open && q ? (
           <div className="absolute z-30 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
             {matches.length ? (
@@ -1925,15 +1876,15 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
   const [scheduleDate, setScheduleDate] = useState("");
   const [scheduleTime, setScheduleTime] = useState("");
 
-  const [estimateLoading, setEstimateLoading] = useState(false);
+  const [, setEstimateLoading] = useState(false);
   const [estimateError, setEstimateError] = useState("");
   const [estimatedRecipients, setEstimatedRecipients] = useState(0);
   const [estimatedCostPerRecipient, setEstimatedCostPerRecipient] = useState(0);
   const [estimatedTotalCostServer, setEstimatedTotalCostServer] = useState(0);
   const [estimatedSegments, setEstimatedSegments] = useState(0);
-  const [estimatedAvailableCredits, setEstimatedAvailableCredits] = useState(0);
-  const [estimatedIncludedCredits, setEstimatedIncludedCredits] = useState(0);
-  const [estimatedWalletCredits, setEstimatedWalletCredits] = useState(0);
+  const [, setEstimatedAvailableCredits] = useState(0);
+  const [, setEstimatedIncludedCredits] = useState(0);
+  const [, setEstimatedWalletCredits] = useState(0);
 
   const totalRecipientsPreview = useMemo(() => {
     if (audienceType === "members") return memberIds.length;
@@ -1946,6 +1897,7 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
     const len = String(content || "").length;
     if (!len) return 0;
     // Approximate: assume GSM-7 unless content has non-ASCII chars.
+    // eslint-disable-next-line no-control-regex
     const isAscii = /^[\x00-\x7F]*$/.test(String(content || ""));
     const single = isAscii ? 160 : 70;
     const multi = isAscii ? 153 : 67;
@@ -2107,8 +2059,7 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
         setEstimatedWalletCredits(0);
         setEstimateError(e?.response?.data?.message || e?.message || "Failed to estimate message cost");
       } finally {
-        if (cancelled) return;
-        setEstimateLoading(false);
+        if (!(cancelled))setEstimateLoading(false);
       }
     };
 
@@ -2207,8 +2158,7 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
         if (cancelled) return;
         setMemberResults([]);
       } finally {
-        if (cancelled) return;
-        setMemberSearchLoading(false);
+        if (!(cancelled))setMemberSearchLoading(false);
       }
     }, 50);
 
@@ -2537,20 +2487,20 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
 
         <fieldset disabled={isLocked} className="m-0 min-w-0 border-0 p-0">
         <div className="mt-4 grid grid-cols-1 gap-3">
-          <input
+          <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Sunday Service Reminder"
-            className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-          />
+            className="md:h-12"
+           />
 
           <div>
-            <textarea
+            <Textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="e.g. Dear {firstName}, service holds this Sunday at 9am."
-              className="min-h-[140px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
-            />
+              className="min-h-[140px]"
+             />
             <div className="mt-1 text-gray-500 text-xs">Characters: {messageCharCount}</div>
             <div className="mt-1 text-gray-400 text-xs">Use {"{firstName}"}, {"{lastName}"} or {"{fullName}"} to personalise each message. Only this content is delivered — the message title is for your records.</div>
           </div>
@@ -2598,12 +2548,12 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
           {audienceType === "visitors" ? (
             <div className="mt-4">
               <div className="mb-2 text-gray-500 text-xs">Search and select the visitors who should receive the message.</div>
-              <input
+              <Input
                 value={visitorSearch}
                 onChange={(e) => setVisitorSearch(e.target.value)}
                 placeholder="Search visitors by name..."
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-              />
+                className="md:h-12"
+               />
 
               {String(visitorSearch || "").trim().length >= 1 ? (
                 <div className="mt-1 text-gray-500 text-xs">
@@ -2639,14 +2589,14 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
                   <div className="font-semibold text-gray-600 text-xs">Selected Visitors</div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {visitorIds.map((id) => (
-                      <button
+                      <Button variant="secondary"
                         key={id}
                         type="button"
                         onClick={() => removeVisitor(id)}
-                        className="rounded-full border border-gray-200 bg-white px-3 py-1 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
+                        className="rounded-full"
                       >
                         {visitorNameById?.[id] || id.slice(-6)}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   <div className="mt-2 text-gray-500 text-xs">Click a chip to remove.</div>
@@ -2714,12 +2664,12 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
 
           {audienceType === "members" ? (
             <div className="mt-4">
-              <input
+              <Input
                 value={memberSearch}
                 onChange={(e) => setMemberSearch(e.target.value)}
                 placeholder="Search members by name..."
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-              />
+                className="md:h-12"
+               />
 
               {String(memberSearch || "").trim().length >= 1 ? (
                 <div className="mt-1 text-gray-500 text-xs">
@@ -2755,14 +2705,14 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
                   <div className="font-semibold text-gray-600 text-xs">Selected Members</div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {memberIds.map((id) => (
-                      <button
+                      <Button variant="secondary"
                         key={id}
                         type="button"
                         onClick={() => removeMember(id)}
-                        className="rounded-full border border-gray-200 bg-white px-3 py-1 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
+                        className="rounded-full"
                       >
                         {memberNameById?.[id] || id.slice(-6)}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   <div className="mt-2 text-gray-500 text-xs">Click a chip to remove.</div>
@@ -2842,21 +2792,21 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
             <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Send Date</label>
-                <input
+                <Input
                   type="date"
                   value={scheduleDate}
                   onChange={(e) => setScheduleDate(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="mt-2 md:h-12"
+                 />
               </div>
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Send Time</label>
-                <input
+                <Input
                   type="time"
                   value={scheduleTime}
                   onChange={(e) => setScheduleTime(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="mt-2 md:h-12"
+                 />
               </div>
             </div>
           ) : null}
@@ -2864,30 +2814,27 @@ function CommunicationTab({ open, wallet, allowance, onSent, prefill, prefillKey
           </fieldset>
 
         {(<div className="mt-6 flex items-center justify-end gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => guarded(resetForm, "announcements", "create")}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="secondary"
             type="button"
             onClick={() => guarded(() => onSend({ draft: true }), "announcements", "create")}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             {loading && submitAction === "draft" ? "Saving..." : "Save as Draft"}
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={() => guarded(() => onSend({ draft: false }), "announcements", "create")}
             disabled={loading || (!hasEnoughCredits && estimatedTotalCost > 0)}
-            className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
           >
             {loading && submitAction === "send" ? "Sending..." : "Send Announcement"}
-          </button>
+          </Button>
         </div>)}
       </div>
     </div>
@@ -3125,15 +3072,15 @@ function AutomationAudiencePicker({ value, onChange }) {
   return (
     <div>
       <div className="font-semibold text-gray-500 text-xs">Audience</div>
-      <select
+      <Select
         value={type}
         onChange={(e) => set({ type: e.target.value })}
-        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
+        className="mt-2"
       >
         {AUDIENCE_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
-      </select>
+      </Select>
       <div className="mt-1 text-gray-400 text-xs">{AUDIENCE_OPTIONS.find((o) => o.value === type)?.hint}</div>
 
       {type === "groups" ? (
@@ -3196,13 +3143,12 @@ function AutomationAudiencePicker({ value, onChange }) {
 
       {type === "members" ? (
         <div className="mt-3">
-          <input
+          <Input
             value={memberSearch}
             onChange={(e) => setMemberSearch(e.target.value)}
             placeholder="Search members by name..."
-            className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
             autoComplete="off"
-          />
+           />
           {memberSearch.trim() && memberResults.length ? (
             <div className="mt-1.5 max-h-44 overflow-y-auto rounded-lg border border-gray-200">
               {memberResults.filter((m) => !memberIds.includes(String(m._id))).map((m) => (
@@ -3228,13 +3174,12 @@ function AutomationAudiencePicker({ value, onChange }) {
 
       {type === "visitors" ? (
         <div className="mt-3">
-          <input
+          <Input
             value={visitorSearch}
             onChange={(e) => setVisitorSearch(e.target.value)}
             placeholder="Search visitors by name..."
-            className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
             autoComplete="off"
-          />
+           />
           {visitorSearch.trim() && visitorResults.length ? (
             <div className="mt-1.5 max-h-44 overflow-y-auto rounded-lg border border-gray-200">
               {visitorResults.filter((v) => !visitorIds.includes(String(v._id))).map((v) => (
@@ -3361,14 +3306,13 @@ function AutomationFormModal({ open, initial, onClose, onSaved }) {
             <div className="font-semibold text-gray-900 text-sm">{isEdit ? "Edit Automation" : "New Automation"}</div>
             <div className="mt-1 text-gray-500 text-xs">Set up a message that sends itself on a schedule.</div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="px-4 md:px-5 lg:px-6 py-4 max-h-[70vh] overflow-y-auto">
@@ -3376,12 +3320,12 @@ function AutomationFormModal({ open, initial, onClose, onSaved }) {
 
           <div>
             <div className="font-semibold text-gray-500 text-xs">Automation Name</div>
-            <input
+            <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={type === "birthday" ? "e.g. Birthday wishes" : "e.g. Sunday service reminder"}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-            />
+              className="mt-2"
+             />
           </div>
 
           <div className="mt-4">
@@ -3414,13 +3358,13 @@ function AutomationFormModal({ open, initial, onClose, onSaved }) {
           {type === "one_time" ? (
             <div className="mt-4">
               <div className="font-semibold text-gray-500 text-xs">Send On</div>
-              <input
+              <Input
                 type="date"
                 value={runDate}
                 min={new Date().toISOString().slice(0, 10)}
                 onChange={(e) => setRunDate(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-              />
+                className="mt-2"
+               />
             </div>
           ) : null}
 
@@ -3450,27 +3394,27 @@ function AutomationFormModal({ open, initial, onClose, onSaved }) {
           {type === "monthly" ? (
             <div className="mt-4">
               <div className="font-semibold text-gray-500 text-xs">Send On — Day of Month</div>
-              <select
+              <Select
                 value={dayOfMonth}
                 onChange={(e) => setDayOfMonth(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
+                className="mt-2"
               >
                 <option value="">Select a day…</option>
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>{d}{d === 31 ? " (last day in shorter months)" : ""}</option>
                 ))}
-              </select>
+              </Select>
             </div>
           ) : null}
 
           <div className="mt-4">
             <div className="font-semibold text-gray-500 text-xs">Send Time</div>
-            <input
+            <Input
               type="time"
               value={sendTime}
               onChange={(e) => setSendTime(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-            />
+              className="mt-2"
+             />
           </div>
 
           {type === "birthday" ? (
@@ -3491,23 +3435,23 @@ function AutomationFormModal({ open, initial, onClose, onSaved }) {
 
           <div className="mt-4">
             <div className="font-semibold text-gray-500 text-xs">Message Title</div>
-            <input
+            <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Happy Birthday!"
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-            />
+              className="mt-2"
+             />
           </div>
 
           <div className="mt-4">
             <div className="font-semibold text-gray-500 text-xs">Message</div>
-            <textarea
+            <Textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               rows={4}
               placeholder={type === "birthday" ? "Happy birthday {firstName}! Wishing you a wonderful year ahead." : "Dear {firstName}, reminder that service holds this Sunday. See you there!"}
-              className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-gray-700 text-sm"
-            />
+              className="mt-2"
+             />
             <div className="mt-1 text-gray-400 text-xs">Use {"{firstName}"}, {"{lastName}"} or {"{fullName}"} to personalise each message. Note: only this message content is delivered to recipients — the Automation Name and Message Title are for your records.</div>
           </div>
 
@@ -3522,22 +3466,20 @@ function AutomationFormModal({ open, initial, onClose, onSaved }) {
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="button"
               onClick={submit}
               disabled={saving}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
             >
               {saving ? "Saving..." : isEdit ? "Save Changes" : "Create Automation"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -3570,13 +3512,12 @@ function AutomationViewModal({ automation, onClose }) {
               </span>
             </div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
           >
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="px-4 md:px-5 lg:px-6 py-4 max-h-[70vh] overflow-y-auto">
@@ -3618,10 +3559,6 @@ function AutomationViewModal({ automation, onClose }) {
 
 function AutomatedTab({ open }) {
   const guarded = useGuardedAction();
-  const { can } = useContext(PermissionContext) || {};
-  const canUpdate = useMemo(() => (typeof can === "function" ? can("announcements", "update") : true), [can]);
-  const canDelete = useMemo(() => (typeof can === "function" ? can("announcements", "delete") : true), [can]);
-  const canWrite = useMemo(() => (typeof can === "function" ? can("announcements", "create") : true), [can]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -3705,95 +3642,85 @@ function AutomatedTab({ open }) {
           {error ? <div className="mt-1 text-red-700 text-xs">{error}</div> : null}
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={load}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Refresh
-          </button>
-          {(<button
+          </Button>
+          {(<Button variant="primary"
               type="button"
               onClick={() => guarded(openCreate, "announcements", "create")}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm"
             >
               New Automation
-            </button>)}
+            </Button>)}
         </div>
       </div>
 
       {!loading && !rows.length ? (
         <EmptyState illustration="announcements" title="No automations yet" description="Create an automation to send messages automatically — like birthday wishes or weekly service reminders." />
       ) : (
-      <div className="overflow-x-auto overscroll-x-contain">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left font-semibold text-gray-500 text-xs">
-              <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Name</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Schedule</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Audience</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Next Run</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Last Run</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Enabled</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+      <Table>
+          <THead>
+              <Th sticky>Name</Th>
+              <Th>Type</Th>
+              <Th>Schedule</Th>
+              <Th>Audience</Th>
+              <Th>Next Run</Th>
+              <Th>Last Run</Th>
+              <Th>Enabled</Th>
+              <Th>Actions</Th>
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {loading ? (
               <SkeletonTableRows rows={3} widths={["w-32", "w-24", "w-28", "w-20", "w-28", "w-24", "w-12", "w-10"]} />
             ) : (
               pagedRows.map((a) => (
-                <tr key={a?._id} className="max-md:text-xs text-gray-700 text-sm">
-                  <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 font-semibold text-gray-900 whitespace-nowrap px-4 md:px-6" title={a?.name || ""}>
+                <Tr key={a?._id}>
+                  <Td className="font-semibold text-gray-900" title={a?.name || ""} sticky>
                     <span className="sm:hidden">{truncateMobileName(a?.name)}</span>
                     <span className="hidden sm:inline">{truncateDesktopName(a?.name)}</span>
-                  </td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td>
                     {(() => {
                       const badge = AUTOMATION_TYPE_BADGES[String(a?.type)] || { cls: "bg-gray-100 text-gray-600", label: String(a?.type || "—") };
                       return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${badge.cls}`}>{badge.label}</span>;
                     })()}
-                  </td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{describeAutomationSchedule(a)}</td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="text-gray-600">{describeAutomationSchedule(a)}</Td>
+                  <Td className="text-gray-600">
                     {String(a?.type) === "birthday" ? "Members celebrating their birthday" : formatAudienceLabel(a?.audience)}
-                  </td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{a?.nextRunAt ? new Date(a.nextRunAt).toLocaleString() : "—"}</td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="text-gray-600">{a?.nextRunAt ? new Date(a.nextRunAt).toLocaleString() : "—"}</Td>
+                  <Td>
                     <div>{a?.lastRunAt ? new Date(a.lastRunAt).toLocaleString() : "—"}</div>
                     {a?.lastRunStatus ? <div className="mt-0.5">{automationRunBadge(a.lastRunStatus)}</div> : null}
                     {a?.lastRunError ? <div className="mt-0.5 text-red-600 text-xs max-w-[200px] whitespace-normal">{a.lastRunError}</div> : null}
-                  </td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
-                    {true ? (
-                      <button
-                        type="button"
-                        onClick={() => guarded(() => onToggle(a), "announcements", "update")}
-                        disabled={actionLoadingId === a?._id}
-                        aria-label={a?.enabled ? "Disable automation" : "Enable automation"}
-                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition disabled:opacity-60 ${a?.enabled ? "bg-blue-600" : "bg-gray-300"}`}
-                      >
-                        <span className={`inline-block h-4 w-4 rounded-full bg-white transition ${a?.enabled ? "translate-x-4" : "translate-x-0.5"}`} />
-                      </button>
-                    ) : (
-                      <span className="text-gray-400 text-xs">{a?.enabled ? "On" : "Off"}</span>
-                    )}
-                  </td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td>
+                    <button
+                      type="button"
+                      onClick={() => guarded(() => onToggle(a), "announcements", "update")}
+                      disabled={actionLoadingId === a?._id}
+                      aria-label={a?.enabled ? "Disable automation" : "Enable automation"}
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition disabled:opacity-60 ${a?.enabled ? "bg-blue-600" : "bg-gray-300"}`}
+                    >
+                      <span className={`inline-block h-4 w-4 rounded-full bg-white transition ${a?.enabled ? "translate-x-4" : "translate-x-0.5"}`} />
+                    </button>
+                  </Td>
+                  <Td>
                     <TableKebabMenu items={[
                       { label: "View", onClick: () => setViewRow(a), desktopClassName: "rounded-md border border-gray-200 bg-white px-3 py-1 font-semibold text-blue-700 hover:bg-gray-50 text-xs" },
                       { label: "Edit", onClick: () => guarded(() => openEdit(a), "announcements", "update") },
                       { label: "Delete", onClick: () => guarded(() => onDelete(a), "announcements", "delete"), danger: true, disabled: actionLoadingId === a?._id }
                     ]} />
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))
             )}
-          </tbody>
-        </table>
-      </div>
+          </TBody>
+        </Table>
       )}
       {!loading && rows.length ? (
         <Pagination
@@ -3827,7 +3754,6 @@ function AnnouncementPage() {
   const { user } = useAuth();
   const guarded = useGuardedAction();
   const canRead = useMemo(() => (typeof can === "function" ? can("announcements", "read") : true), [can]);
-  const canWrite = useMemo(() => (typeof can === "function" ? can("announcements", "create") : true), [can]);
   const churchCtx = useContext(ChurchContext);
   const activeChurch = churchCtx?.activeChurch;
   const isGhana = String(activeChurch?.country || "").trim().toLowerCase() === "ghana";
@@ -3931,14 +3857,17 @@ function AnnouncementPage() {
         return;
       }
 
-      const key =
-        import.meta.env.VITE_TEST_PUBLIC_KEY ||
-        import.meta.env.TEST_PUBLIC_KEY ||
-        import.meta.env.VITE_PAYSTACK_PUBLIC_KEY ||
-        "";
+      const key = import.meta.env.PROD
+        ? import.meta.env.VITE_LIVE_PUBLIC_KEY || import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || ""
+        : import.meta.env.VITE_TEST_PUBLIC_KEY ||
+          import.meta.env.TEST_PUBLIC_KEY ||
+          import.meta.env.VITE_PAYSTACK_PUBLIC_KEY ||
+          "";
       if (!key) {
         setFundError(
-          "Paystack public key is not configured. Set VITE_TEST_PUBLIC_KEY=pk_test_... in frontend .env, then restart the frontend."
+          import.meta.env.PROD
+            ? "Paystack public key is not configured. Set VITE_LIVE_PUBLIC_KEY=pk_live_... in frontend .env, then rebuild."
+            : "Paystack public key is not configured. Set VITE_TEST_PUBLIC_KEY=pk_test_... in frontend .env, then restart the frontend."
         );
         return;
       }

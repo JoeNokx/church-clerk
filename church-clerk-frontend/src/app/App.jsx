@@ -9,6 +9,8 @@ import ErrorBoundary from "../shared/components/ErrorBoundary.jsx";
 import OfflineBanner from "../shared/components/OfflineBanner.jsx";
 import { SubscriptionLockProvider } from "../shared/context/SubscriptionLockContext.jsx";
 import AccountLockedModal from "../shared/components/AccountLockedModal.jsx";
+import Textarea from "../shared/components/Textarea";
+import Button from "../shared/components/Button";
 
 function RouteProgress() {
   const location = useLocation();
@@ -54,13 +56,13 @@ function SubscriptionLockedModal() {
         </div>
         <div className="font-semibold text-gray-900 mb-2 text-base">{modal.title}</div>
         <div className="text-gray-500 mb-6 text-sm">{modal.message}</div>
-        <button
+        <Button variant="primary"
           type="button"
           onClick={() => setModal(null)}
-          className="rounded-lg bg-blue-700 py-2 font-semibold text-white hover:bg-blue-800 text-sm px-4 md:px-6"
+          className="md:px-6"
         >
           OK
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -124,12 +126,12 @@ function AdjustmentRequestModal() {
             </div>
             <div className="font-semibold text-gray-900 mb-1 text-base">Correction Required</div>
             <div className="text-gray-500 mb-4 text-sm">{event.message || "Direct edits are locked. Submit a correction request with a reason for admin review."}</div>
-            <textarea
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-200 min-h-[80px]"
+            <Textarea
+              className="min-h-[80px]"
               placeholder="Reason for correction..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-            />
+             />
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={close} className="flex-1 rounded-lg border border-gray-200 bg-white py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm">
                 Cancel
@@ -203,8 +205,10 @@ function DelegateSessionBanner() {
     // Try to close this tab (opened via window.open from the admin app).
     // If the browser blocks window.close(), fall back to redirecting
     // this tab back to the admin churches page.
-    const adminUrl = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174";
-    const fallback = `${adminUrl}/admin/churches`;
+    // VITE_ADMIN_URL must be set in production — without it there's no
+    // sensible place to send the user, so just stay on the app.
+    const adminUrl = String(import.meta.env.VITE_ADMIN_URL || "").trim();
+    const fallback = adminUrl ? `${adminUrl}/admin/churches` : "/dashboard";
     try {
       window.close();
     } catch {
@@ -230,13 +234,13 @@ function DelegateSessionBanner() {
           <span className="hidden sm:inline">— You are viewing this church as a system admin. Actions you take here affect this church.</span>
           <span className="sm:hidden">Viewing as system admin.</span>
         </div>
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={() => setConfirmExit(true)}
-          className="rounded-md bg-white/20 px-3 py-1 text-xs font-semibold hover:bg-white/30"
+          className="bg-white/20 hover:bg-white/30"
         >
           Exit Session
-        </button>
+        </Button>
       </div>
 
       {confirmExit && (
@@ -257,10 +261,9 @@ function DelegateSessionBanner() {
                 This will end your delegated session and close this tab. You will return to the System Admin churches list. Any unsaved changes will be lost.
               </div>
               <div className="mt-5 flex justify-end gap-3">
-                <button type="button" onClick={() => setConfirmExit(false)}
-                  className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                <Button variant="secondary" type="button" onClick={() => setConfirmExit(false)}>
                   Stay
-                </button>
+                </Button>
                 <button type="button"
                   onClick={performExit}
                   className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">

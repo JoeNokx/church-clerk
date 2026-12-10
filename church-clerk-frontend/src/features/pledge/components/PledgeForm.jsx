@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import Button from "../../../shared/components/Button/index.jsx";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import AddLookupValueButton from "../../lookups/components/AddLookupValueButton.jsx";
 import { useLookupValues } from "../../lookups/hooks/useLookupValues.js";
 import { createPledge } from "../services/pledge.api.js";
 import { getMembers } from "../../member/services/member.api.js";
 import { getVisitors } from "../../attendance/services/attendance.api.js";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -241,23 +243,22 @@ function PledgeForm({ scope, disabled, onDone, onCancel }) {
                 {`${selectedPerson?._source === "visitor" ? "Visitor" : "Member"}${selectedPerson?.phoneNumber || selectedPerson?.email ? ` • ${selectedPerson?.phoneNumber || selectedPerson?.email}` : ""}`}
               </div>
             </div>
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={clearPerson}
-              className="shrink-0 rounded-lg border border-blue-200 bg-white px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50 text-xs"
             >
               Change
-            </button>
+            </Button>
           </div>
         ) : (
           <>
-            <input
+            <Input
               value={personQuery}
               onChange={(e) => setPersonQuery(e.target.value)}
               type="text"
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="Search members or visitors by name, phone, or email"
-            />
+             />
             {String(personQuery || "").trim() ? (
               <div className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-gray-200">
                 {personSearching ? (
@@ -299,12 +300,12 @@ function PledgeForm({ scope, disabled, onDone, onCancel }) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Name</label>
-          <input
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. John Doe"
-          />
+           />
         </div>
 
         <div>
@@ -327,59 +328,59 @@ function PledgeForm({ scope, disabled, onDone, onCancel }) {
               }}
             />
           </div>
-          <select
+          <Select
             value={serviceType}
             onChange={(e) => setServiceType(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
           >
             <option value="">Select service type</option>
             {serviceTypeOptions.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
-          </select>
+          </Select>
         </div>
         ) : null}
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-          <input
+          <Input
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             type="number"
             placeholder="0.00"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Date Pledged</label>
-          <input
+          <Input
             value={pledgeDate}
             onChange={(e) => setPledgeDate(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             type="date"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Pledge Deadline</label>
-          <input
+          <Input
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             type="date"
-          />
+           />
         </div>
 
         <div className="md:col-span-2">
           <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-          <input
+          <Input
             value={note}
             onChange={(e) => setNote(e.target.value.slice(0, 500))}
             maxLength={500}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. Promise to pay in full by December"
-          />
+           />
           <div className="mt-1 text-right text-gray-400 text-xs">{note.length}/500</div>
         </div>
       </div>
@@ -426,21 +427,19 @@ function PledgeForm({ scope, disabled, onDone, onCancel }) {
       ) : null}
 
       <div className="flex items-center justify-end gap-3 pt-2">
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button variant="secondary"
           type="button"
           onClick={addAnother}
           disabled={isSubmitting}
-          className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-60 text-sm"
         >
           Add Another
-        </button>
+        </Button>
         <Button
           type="submit"
           variant="primary"

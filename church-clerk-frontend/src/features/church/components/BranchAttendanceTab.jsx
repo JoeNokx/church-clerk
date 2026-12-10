@@ -7,6 +7,8 @@ import FilterBar from "../../../shared/components/FilterBar/index.jsx";
 import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import { getBranchAttendance } from "../services/church.api.js";
+import Input from "../../../shared/components/Input";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function fmtDate(d) {
   if (!d) return "—";
@@ -17,7 +19,7 @@ function fmtDate(d) {
 
 function HqBadge() {
   return (
-    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-[10px]">
+    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-2xs">
       HQ
     </span>
   );
@@ -169,34 +171,29 @@ function BranchAttendanceTab() {
 
             {/* Mobile filters */}
             <div className="flex flex-col gap-2 md:hidden">
-              <input
+              <Input
                 value={searchValue}
                 onChange={(e) => {
                   setSearchValue(e.target.value);
                   debouncedSearch(e.target.value);
                 }}
                 placeholder="Search branch..."
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-              />
+               />
             </div>
           </div>
         </div>
 
         {loading ? (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left">
+          <Table>
+              <THead>
                   {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <th key={i} className="px-4 py-2 md:px-6"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
+                    <Th key={i}><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 <SkeletonTableRows rows={5} widths={["w-28", "w-14", "w-16", "w-20", "w-16", "w-16"]} cellClass="px-4 py-2.5 md:px-6" />
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         ) : !rows.length ? (
           <EmptyState
             illustration={filtering ? "search" : "attendance"}
@@ -208,35 +205,31 @@ function BranchAttendanceTab() {
             onAction={filtering ? clearFilters : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left font-semibold text-gray-500 text-xs">
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Branch</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">This Sunday</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Visitors This Month</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Converted Visitors This Month</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">People Reached This Month</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Follow Up This Month</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead>
+                  <Th>Branch</Th>
+                  <Th>This Sunday</Th>
+                  <Th>Visitors This Month</Th>
+                  <Th>Converted Visitors This Month</Th>
+                  <Th>People Reached This Month</Th>
+                  <Th>Follow Up This Month</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {rows.map((r) => (
-                  <tr key={r._id} className="text-gray-700 text-sm">
-                    <td className="px-4 py-2 font-medium text-gray-900 whitespace-nowrap md:px-6">
+                  <Tr key={r._id}>
+                    <Td className="py-2 font-medium text-gray-900">
                       {r.name || "—"}
                       {r.isHeadquarters ? <HqBadge /> : null}
-                    </td>
-                    <td className="px-4 py-2 font-semibold text-blue-700 whitespace-nowrap md:px-6">{Number(r.thisSunday || 0).toLocaleString()}</td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">{Number(r.visitorsThisMonth || 0).toLocaleString()}</td>
-                    <td className="px-4 py-2 font-semibold text-green-700 whitespace-nowrap md:px-6">{Number(r.convertedVisitorsThisMonth || 0).toLocaleString()}</td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">{Number(r.outreachThisMonth || 0).toLocaleString()}</td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">{Number(r.followUpsThisMonth || 0).toLocaleString()}</td>
-                  </tr>
+                    </Td>
+                    <Td className="py-2 font-semibold text-blue-700">{Number(r.thisSunday || 0).toLocaleString()}</Td>
+                    <Td className="py-2">{Number(r.visitorsThisMonth || 0).toLocaleString()}</Td>
+                    <Td className="py-2 font-semibold text-green-700">{Number(r.convertedVisitorsThisMonth || 0).toLocaleString()}</Td>
+                    <Td className="py-2">{Number(r.outreachThisMonth || 0).toLocaleString()}</Td>
+                    <Td className="py-2">{Number(r.followUpsThisMonth || 0).toLocaleString()}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         )}
 
         <Pagination

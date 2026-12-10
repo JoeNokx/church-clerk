@@ -6,6 +6,7 @@ import {
   getActiveInAppAnnouncements,
   markInAppAnnouncementSeen
 } from "../services/inAppAnnouncements.api.js";
+import Button from "../../../shared/components/Button";
 
 function pickTop(rows, predicate) {
   const items = (Array.isArray(rows) ? rows : []).filter(predicate);
@@ -170,13 +171,12 @@ function InAppAnnouncementsHost() {
                 </button>
               ) : (
                 <>
-                  <button
+                  <Button variant="secondary" size="sm"
                     type="button"
                     onClick={() => onDismiss(banner._id, "banner")}
-                    className="inline-flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
                   >
                     Dismiss
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -221,20 +221,19 @@ function InAppAnnouncementsHost() {
                   </button>
                 ) : (
                   <>
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => onDismiss(modal._id, "modal")}
-                      className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
                     >
                       Dismiss
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="primary"
                       type="button"
                       onClick={() => onDismiss(modal._id, "modal")}
-                      className="rounded-lg bg-blue-700 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm px-4 md:px-6"
+                      className="md:px-6"
                     >
                       OK
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>

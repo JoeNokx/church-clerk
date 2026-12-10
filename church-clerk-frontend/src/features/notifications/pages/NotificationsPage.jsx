@@ -7,6 +7,7 @@ import {
 } from "../services/notifications.api.js";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
+import Button from "../../../shared/components/Button";
 
 function formatDateTime(value) {
   if (!value) return "";
@@ -123,7 +124,7 @@ function NotificationsPage() {
             {unreadOnly ? `Unread only (${unreadCountLocal})` : "Show unread only"}
           </button>
 
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={async () => {
               try {
@@ -134,10 +135,9 @@ function NotificationsPage() {
                 void 0;
               }
             }}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
           >
             Mark all as read
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ function NotificationsPage() {
                   </div>
 
                   <div className="shrink-0">
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       disabled={!!n?.readStatus}
                       onClick={async () => {
@@ -179,10 +179,9 @@ function NotificationsPage() {
                           void 0;
                         }
                       }}
-                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
                     >
                       Mark read
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

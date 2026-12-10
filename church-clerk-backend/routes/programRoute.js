@@ -1,13 +1,13 @@
 import express from "express";
 const router = express.Router();
-import {getPrograms, getProgramStats, getUpcomingPrograms, getOngoingPrograms, getPastPrograms} from "../controller/programController/getAllPrograms.js"
+import {getPrograms, getProgramStats, getUpcomingPrograms, getOngoingPrograms, getPastPrograms} from "../controllers/programController/getAllPrograms.js"
 
-import createProgram from "../controller/programController/createProgram.js"
-import getSingleProgram from "../controller/programController/getSingleProgram.js"
-import updateProgram from "../controller/programController/updateProgram.js"
-import deleteProgram from "../controller/programController/deleteProgram.js"
+import createProgram from "../controllers/programController/createProgram.js"
+import getSingleProgram from "../controllers/programController/getSingleProgram.js"
+import updateProgram from "../controllers/programController/updateProgram.js"
+import deleteProgram from "../controllers/programController/deleteProgram.js"
 
-import {createProgramAttendee, getProgramAttendees, updateProgramAttendee, deleteProgramAttendee, advanceRegLink, advanceRegQr, checkInLink, checkInQr, ensureGuestVisitor, searchProgramGuests} from "../controller/programController/programAttendee.js"
+import {createProgramAttendee, getProgramAttendees, updateProgramAttendee, deleteProgramAttendee, advanceRegLink, advanceRegQr, checkInLink, checkInQr, ensureGuestVisitor, searchProgramGuests} from "../controllers/programController/programAttendee.js"
 
 
 import {
@@ -16,16 +16,16 @@ import {
   updateProgramAttendanceFile,
   downloadProgramAttendanceFile,
   deleteProgramAttendanceFile
-} from "../controller/programController/programAttendanceFiles.js";
+} from "../controllers/programController/programAttendanceFiles.js";
 
 import {
   createProgramOffering,
   getProgramOfferings,
   updateProgramOffering,
   deleteProgramOffering
-} from "../controller/programController/programOfferingController.js";
+} from "../controllers/programController/programOfferingController.js";
 
-import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../controller/scopedExpensesController.js";
+import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../controllers/scopedExpensesController.js";
 
 import { uploadMemoryFile } from "../middleware/uploadMemoryFile.js";
 import { uploadReceiptFile } from "../middleware/uploadReceiptFile.js";

@@ -4,12 +4,15 @@ import PermissionContext from "../../permissions/permission.store.js";
 import MemberCareContext from "../memberCare.store.js";
 import { MemberSelect, MemberMultiSelect } from "./MemberSelect.jsx";
 import Button from "../../../shared/components/Button/index.jsx";
-import { showError } from "../../../utils/toast.js";
+import { showError } from "../../../shared/utils/toast.js";
 import { CASE_CATEGORIES, CASE_PRIORITIES, CASE_STATUSES, CASE_SOURCES, VISIT_TYPES, memberName } from "../constants.js";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
 
 const inputClass =
-  "mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm";
+  "mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm";
 const labelClass = "block font-semibold text-gray-500 text-xs";
 
 function CareCaseForm({ open, mode, initialData, onClose, onSuccess }) {
@@ -173,7 +176,7 @@ function CareCaseForm({ open, mode, initialData, onClose, onSuccess }) {
             <div className="md:col-span-2">
               <label className={labelClass}>Member</label>
               {mode === "edit" ? (
-                <div className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-gray-50 px-3 text-[14px] text-gray-700 flex items-center md:h-12 lg:h-11 lg:text-sm">
+                <div className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700 flex items-center md:h-12 lg:h-11 lg:text-sm">
                   {memberName(member)}
                 </div>
               ) : (
@@ -185,54 +188,54 @@ function CareCaseForm({ open, mode, initialData, onClose, onSuccess }) {
 
             <div className="md:col-span-2">
               <label className={labelClass}>Case Title</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder="e.g. Hospital visit after surgery" />
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder="e.g. Hospital visit after surgery"  />
             </div>
 
             <div>
               <label className={labelClass}>Category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+              <Select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
                 {CASE_CATEGORIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className={labelClass}>Priority</label>
-              <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputClass}>
+              <Select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputClass}>
                 {CASE_PRIORITIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className={labelClass}>Source</label>
-              <select value={source} onChange={(e) => setSource(e.target.value)} className={inputClass}>
+              <Select value={source} onChange={(e) => setSource(e.target.value)} className={inputClass}>
                 {CASE_SOURCES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
 
             {mode === "edit" ? (
               <div>
                 <label className={labelClass}>Status</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
+                <Select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
                   {CASE_STATUSES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
+                </Select>
               </div>
             ) : (
               <div>
                 <label className={labelClass}>Date Opened</label>
-                <input type="date" value={dateOpened} onChange={(e) => setDateOpened(e.target.value)} className={inputClass} />
+                <Input type="date" value={dateOpened} onChange={(e) => setDateOpened(e.target.value)} className={inputClass}  />
               </div>
             )}
 
             {mode === "edit" ? (
               <div>
                 <label className={labelClass}>Date Opened</label>
-                <input type="date" value={dateOpened} onChange={(e) => setDateOpened(e.target.value)} className={inputClass} />
+                <Input type="date" value={dateOpened} onChange={(e) => setDateOpened(e.target.value)} className={inputClass}  />
               </div>
             ) : null}
 
             <div>
               <label className={labelClass}>Next Follow-up</label>
-              <input type="date" value={nextFollowUpDate} onChange={(e) => setNextFollowUpDate(e.target.value)} className={inputClass} />
+              <Input type="date" value={nextFollowUpDate} onChange={(e) => setNextFollowUpDate(e.target.value)} className={inputClass}  />
             </div>
 
             {mode !== "edit" ? (
@@ -241,13 +244,13 @@ function CareCaseForm({ open, mode, initialData, onClose, onSuccess }) {
                 <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
                   <div>
                     <label className={labelClass}>Visit Type</label>
-                    <select value={firstVisitType} onChange={(e) => setFirstVisitType(e.target.value)} className={inputClass}>
+                    <Select value={firstVisitType} onChange={(e) => setFirstVisitType(e.target.value)} className={inputClass}>
                       {VISIT_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label className={labelClass}>Visit Date</label>
-                    <input type="date" value={firstVisitDate} onChange={(e) => setFirstVisitDate(e.target.value)} className={inputClass} />
+                    <Input type="date" value={firstVisitDate} onChange={(e) => setFirstVisitDate(e.target.value)} className={inputClass}  />
                   </div>
                 </div>
                 <div className="mt-2 text-xs text-gray-400">Set a visit date to record the visit that prompted this case.</div>
@@ -263,13 +266,13 @@ function CareCaseForm({ open, mode, initialData, onClose, onSuccess }) {
 
             <div className="md:col-span-2">
               <label className={labelClass}>Notes</label>
-              <textarea
+              <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="mt-2 w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 py-2 text-[14px] text-gray-700 lg:text-sm"
+                className="mt-2 md:rounded-lg lg:text-sm"
                 placeholder="e.g. Recovering from surgery, needs weekly visits"
-              />
+               />
             </div>
 
             <div className="md:col-span-2 rounded-lg border border-gray-200 px-4 py-3">
@@ -288,7 +291,7 @@ function CareCaseForm({ open, mode, initialData, onClose, onSuccess }) {
               {addToFollowUp ? (
                 <div className="mt-3">
                   <label className={labelClass}>Scheduled Date</label>
-                  <input type="date" value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} className={inputClass} />
+                  <Input type="date" value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} className={inputClass}  />
                 </div>
               ) : null}
             </div>
@@ -308,13 +311,12 @@ function CareCaseForm({ open, mode, initialData, onClose, onSuccess }) {
           </div>
 
           <div className="mt-6 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
             <Button type="submit" disabled={isSubmitting || (mode === "edit" ? !canEdit : !canCreate)}>
               {isSubmitting ? "Saving..." : mode === "edit" ? "Save Changes" : "Create Case"}
             </Button>

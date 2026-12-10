@@ -11,6 +11,7 @@ import { kpiTrendText } from "../../../shared/utils/kpiTrendText.js";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import Chip from "./Chip.jsx";
 import { formatDate, labelFor, memberName, CASE_STATUSES, APPOINTMENT_TYPES } from "../constants.js";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 function fmtDate(v) {
   if (!v) return "Not Specified";
@@ -82,7 +83,7 @@ export default function OverviewTab({ goTab }) {
     <button
       type="button"
       onClick={() => goTab?.(tab)}
-      className="cck-allow-icons inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-[11px]"
+      className="cck-allow-icons inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-caption"
     >
       View All
       <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" stroke="currentColor" strokeWidth="2"><path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -213,34 +214,30 @@ export default function OverviewTab({ goTab }) {
           </div>
           <div className="pb-2">
             {overdueList.length ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Person</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Scheduled</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th>Person</Th>
+                      <Th>Type</Th>
+                      <Th>Scheduled</Th>
+                      <Th>Status</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {overdueList.slice(0, 5).map((fu, idx) => {
                       const name = subjectName(fu);
                       return (
                         <tr key={fu?._id || `fu-${idx}`} className="max-md:text-xs text-gray-700 text-sm cursor-pointer" onClick={() => goTab?.("followup")}>
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}>
+                          <Td className="text-gray-900" title={name}>
                             <span className="font-semibold text-xs text-gray-900 sm:hidden">{truncateMobileName(name)}</span>
                             <span className="font-semibold text-xs text-gray-900 hidden sm:inline">{truncateDesktopName(name)}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6"><SubjectTag fu={fu} /></td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{fmtDate(fu?.scheduledDate)}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6"><StatusBadge status={fu?.status} /></td>
+                          </Td>
+                          <Td><SubjectTag fu={fu} /></Td>
+                          <Td className="text-gray-700">{fmtDate(fu?.scheduledDate)}</Td>
+                          <Td className="text-gray-700"><StatusBadge status={fu?.status} /></Td>
                         </tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             ) : (
               <EmptyState compact illustration="followUps" title="No overdue follow-ups" description="You're all caught up." />
             )}
@@ -258,32 +255,28 @@ export default function OverviewTab({ goTab }) {
           </div>
           <div className="pb-2">
             {appts.length ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Person</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">When</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th>Person</Th>
+                      <Th>Type</Th>
+                      <Th>When</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {appts.slice(0, 5).map((a, idx) => {
                       const name = a?.member ? memberName(a.member) : a?.attendeeName || "Not Specified";
                       return (
                         <tr key={a?._id || `appt-${idx}`} className="max-md:text-xs text-gray-700 text-sm cursor-pointer" onClick={() => goTab?.("pastoral")}>
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}>
+                          <Td className="text-gray-900" title={name}>
                             <span className="font-semibold text-xs text-gray-900 sm:hidden">{truncateMobileName(name)}</span>
                             <span className="font-semibold text-xs text-gray-900 hidden sm:inline">{truncateDesktopName(name)}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{labelFor(APPOINTMENT_TYPES, a?.type)}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{fmtDate(a?.appointmentDate)}</td>
+                          </Td>
+                          <Td className="text-gray-700">{labelFor(APPOINTMENT_TYPES, a?.type)}</Td>
+                          <Td className="text-gray-700">{fmtDate(a?.appointmentDate)}</Td>
                         </tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             ) : (
               <EmptyState compact illustration="memberCare" title="No upcoming appointments" description="Schedule counseling sessions and pastoral appointments." />
             )}
@@ -301,34 +294,30 @@ export default function OverviewTab({ goTab }) {
           </div>
           <div className="pb-2">
             {openCases.length ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Case</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Next Follow-Up</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th>Member</Th>
+                      <Th>Case</Th>
+                      <Th>Status</Th>
+                      <Th>Next Follow-Up</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {openCases.map((row, idx) => {
                       const name = memberName(row?.member);
                       return (
                         <tr key={row?._id || `case-${idx}`} className="max-md:text-xs text-gray-700 text-sm cursor-pointer" onClick={() => goTab?.("cases")}>
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}>
+                          <Td className="text-gray-900" title={name}>
                             <span className="font-semibold text-xs text-gray-900 sm:hidden">{truncateMobileName(name)}</span>
                             <span className="font-semibold text-xs text-gray-900 hidden sm:inline">{truncateDesktopName(name)}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{row?.title || "—"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6"><Chip value={row?.status} label={labelFor(CASE_STATUSES, row?.status)} /></td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{formatDate(row?.nextFollowUpDate) || <span className="text-gray-300 text-xs">—</span>}</td>
+                          </Td>
+                          <Td className="text-gray-700">{row?.title || "—"}</Td>
+                          <Td className="text-gray-700"><Chip value={row?.status} label={labelFor(CASE_STATUSES, row?.status)} /></Td>
+                          <Td className="text-gray-700">{formatDate(row?.nextFollowUpDate) || <span className="text-gray-300 text-xs">—</span>}</Td>
                         </tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             ) : (
               <EmptyState compact illustration="memberCare" title="No open care cases" description="Open a care case to start tracking pastoral care for members." />
             )}

@@ -3,11 +3,11 @@ import AnnouncementWalletTransaction from "../../models/announcementWalletTransa
 import SmsAllowance from "../../models/billingModel/smsAllowanceModel.js";
 import { getOrCreateAllowance, remainingIncluded } from "./allowanceService.js";
 
-async function getOrCreateWallet({ churchId }) {
+async function getOrCreateWallet({ churchId, session }) {
   const wallet = await AnnouncementWallet.findOneAndUpdate(
     { church: churchId },
     { $setOnInsert: { balanceCredits: 0 } },
-    { new: true, upsert: true }
+    { new: true, upsert: true, session }
   );
   return wallet;
 }

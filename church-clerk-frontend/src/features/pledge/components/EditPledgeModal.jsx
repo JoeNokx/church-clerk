@@ -1,9 +1,11 @@
 import { useState } from "react";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import AddLookupValueButton from "../../lookups/components/AddLookupValueButton.jsx";
 import { useLookupValues } from "../../lookups/hooks/useLookupValues.js";
 import Button from "../../../shared/components/Button/index.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
 
 const SERVICE_TYPES = [
   "Sunday Service",
@@ -131,12 +133,12 @@ function EditPledgeModal({ open, initialData, onClose, onSubmit }) {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Name</label>
-                <input
+                <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                   placeholder="e.g. John Doe"
-                />
+                 />
               </div>
 
               <div>
@@ -159,71 +161,70 @@ function EditPledgeModal({ open, initialData, onClose, onSubmit }) {
                     }}
                   />
                 </div>
-                <select
+                <Select
                   value={serviceType}
                   onChange={(e) => setServiceType(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                 >
                   <option value="">Select service type</option>
                   {serviceTypeOptions.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
-                </select>
+                </Select>
               </div>
               ) : null}
 
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-                <input
+                <Input
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                   type="number"
                   placeholder="0.00"
-                />
+                 />
               </div>
 
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Date Pledged</label>
-                <input
+                <Input
                   value={pledgeDate}
                   onChange={(e) => setPledgeDate(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                   type="date"
-                />
+                 />
               </div>
 
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Pledge Deadline (optional)</label>
-                <input
+                <Input
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                   type="date"
-                />
+                 />
               </div>
 
               <div className="md:col-span-2">
                 <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-                <input
+                <Input
                   value={note}
                   onChange={(e) => setNote(e.target.value.slice(0, 500))}
                   maxLength={500}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                   placeholder="e.g. Promise to pay in full by December"
-                />
+                 />
                 <div className="mt-1 text-right text-gray-400 text-xs">{note.length}/500</div>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-2">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
+              </Button>
               <Button
                 type="submit"
                 variant="primary"

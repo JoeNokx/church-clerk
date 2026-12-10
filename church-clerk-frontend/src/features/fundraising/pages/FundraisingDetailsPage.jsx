@@ -39,6 +39,9 @@ import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import BackButton from "../../../shared/components/BackButton/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -171,16 +174,16 @@ function DateRangePopover({ dateFrom, dateTo, onChangeFrom, onChangeTo, onClear 
 
   return (
     <div className="relative" ref={wrapperRef}>
-      <button
+      <Button variant="secondary"
         type="button"
         onClick={toggleOpen}
-        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
+        className="cck-allow-icons"
       >
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
           <path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         {dateFrom || dateTo ? "Filter" : "Date"}
-      </button>
+      </Button>
       {open && (
         <div
           className={`rounded-xl border border-gray-200 bg-white shadow-lg${panelStyle ? "" : " absolute right-0 z-50 mt-2 w-80"}`}
@@ -191,38 +194,36 @@ function DateRangePopover({ dateFrom, dateTo, onChangeFrom, onChangeTo, onClear 
             <div className="space-y-3">
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">From</label>
-                <input
+                <Input
                   value={dateFrom}
                   onChange={(e) => onChangeFrom(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-1 md:h-12"
                   type="date"
-                />
+                 />
               </div>
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">To</label>
-                <input
+                <Input
                   value={dateTo}
                   onChange={(e) => onChangeTo(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-1 md:h-12"
                   type="date"
-                />
+                 />
               </div>
             </div>
             <div className="mt-4 flex items-center justify-end gap-3">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => { setOpen(false); onClear?.(); }}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs"
               >
                 Clear
-              </button>
-              <button
+              </Button>
+              <Button variant="primary"
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-xs"
               >
                 Apply
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -308,55 +309,54 @@ function ContributionFormModal({ open, mode, initialData, projectName, disabled,
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Contributor</label>
-          <input
+          <Input
             value={contributorName}
             onChange={(e) => setContributorName(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. John Mensah"
-          />
+           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-            <input
+            <Input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="number"
               placeholder="0.00"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-            <input
+            <Input
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Notes (optional)</label>
-          <input
+          <Input
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. Part payment of pledge"
             maxLength={500}
-          />
+           />
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -465,12 +465,12 @@ function ExpenseFormModal({ open, mode, initialData, projectName, disabled, onCl
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Spent On</label>
-            <input
+            <Input
               value={spentOn}
               onChange={(e) => setSpentOn(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. Foundation materials"
-            />
+             />
           </div>
           <div>
             <div className="flex items-center justify-between">
@@ -486,50 +486,50 @@ function ExpenseFormModal({ open, mode, initialData, projectName, disabled, onCl
                 />
               ) : null}
             </div>
-            <select
+            <Select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
             >
               <option value="">Select category</option>
               {categoryOptions.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-            <input
+            <Input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="number"
               placeholder="0.00"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Date Spent</label>
-            <input
+            <Input
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-          <input
+          <Input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. Cement and blocks for foundation"
             maxLength={2000}
-          />
+           />
         </div>
 
         <ReceiptPicker
@@ -553,13 +553,12 @@ function ExpenseFormModal({ open, mode, initialData, projectName, disabled, onCl
         />
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -897,14 +896,13 @@ function FundraisingDetailsPage() {
                 dateTo={contribDateTo}
                 onDateApply={(from, to) => { setContribDateFrom(from); setContribDateTo(to); setContribPage(1); }}
               >
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(openCreateContribution)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10"
                 >
                   <span className="leading-none text-lg">+</span>
                   Add Contributor
-                </button>
+                </Button>
               </FilterBar>
               <MobileFilterBar
                 searchValue={contribSearch}
@@ -961,14 +959,13 @@ function FundraisingDetailsPage() {
                 dateTo={expenseDateTo}
                 onDateApply={(from, to) => { setExpenseDateFrom(from); setExpenseDateTo(to); setExpensePage(1); }}
               >
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(openCreateExpense)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10"
                 >
                   <span className="leading-none text-lg">+</span>
                   Record Expense
-                </button>
+                </Button>
               </FilterBar>
               <MobileFilterBar
                 searchValue={expenseSearch}
@@ -1013,13 +1010,11 @@ function FundraisingDetailsPage() {
         {tab === "contributions" ? (
           <div>
             {contribLoading ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <TBody className="divide-y divide-gray-200">
                     <SkeletonTableRows rows={5} widths={["w-28", "w-16", "w-24", "w-20", "w-24", "w-16", "w-12"]} cellClass="py-1.5 px-4 md:px-6" />
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             ) : null}
             {contribError ? (
               <div className="p-4 md:p-6 lg:p-8">
@@ -1029,27 +1024,24 @@ function FundraisingDetailsPage() {
 
             {!contribLoading && !contribError ? (
               contribRows.length ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Contributor</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount (pledged/paid)</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Recorded By</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                        <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Contributor</Th>
+                        <Th>Type</Th>
+                        <Th>Amount (pledged/paid)</Th>
+                        <Th>Date</Th>
+                        <Th>Recorded By</Th>
+                        <Th>Ref ID</Th>
+                        <Th className="text-right">Actions</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {contribRows.map((row, idx) => {
                         const isPledge = row?.kind === "pledge";
                         const name = row?.displayName || row?.contributorName || row?.name || "—";
                         return (
                         <tr key={row?._id ?? `c-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}><span className="sm:hidden">{truncateMobileName(name)}</span><span className="hidden sm:inline">{truncateDesktopName(name)}</span></td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          <Td className="text-gray-900" title={name} sticky><span className="sm:hidden">{truncateMobileName(name)}</span><span className="hidden sm:inline">{truncateDesktopName(name)}</span></Td>
+                          <Td>
                             {isPledge ? (
                               <span className="inline-flex items-center gap-1.5">
                                 <span className="inline-flex items-center rounded-full bg-purple-100 text-purple-700 px-2 py-0.5 font-semibold text-xs">Pledge</span>
@@ -1060,16 +1052,16 @@ function FundraisingDetailsPage() {
                             ) : (
                               <span className="inline-flex items-center rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 font-semibold text-xs">Instant Pay</span>
                             )}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-green-700 whitespace-nowrap px-4 md:px-6">{formatCurrency(row?.amount || 0, currency)}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.displayDate || row?.date)}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6" title={row?.createdBy?.fullName || "—"}><span className="sm:hidden">{truncateMobileName(row?.createdBy?.fullName || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.createdBy?.fullName || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td className="text-green-700">{formatCurrency(row?.amount || 0, currency)}</Td>
+                          <Td>{formatDate(row?.displayDate || row?.date)}</Td>
+                          <Td title={row?.createdBy?.fullName || "—"}><span className="sm:hidden">{truncateMobileName(row?.createdBy?.fullName || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.createdBy?.fullName || "—")}</span></Td>
+                          <Td>
                             {row?.referenceId ? (
                               <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{row.referenceId}</span>
                             ) : <span className="text-gray-300 text-xs">—</span>}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td>
                             <TableKebabMenu items={isPledge ? [
                               { label: "View", onClick: () => setPledgeModal({ id: row._id, view: "details" }), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" },
                               { label: "Pay", onClick: () => guarded(() => setPayPledge(row), "fundraising", "update"), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" },
@@ -1078,13 +1070,12 @@ function FundraisingDetailsPage() {
                               { label: "View", onClick: () => setViewRow(row), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" },
                               { label: "Edit", onClick: () => guarded(() => openEditContribution(row), "fundraising", "update"), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" }
                             ]} />
-                          </td>
+                          </Td>
                         </tr>
                         );
                       })}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
               ) : (
                 <EmptyState compact illustration="contributions" title="No contributions yet" description="Instant pay and pledges for this fundraising will appear here." />
               )
@@ -1103,13 +1094,11 @@ function FundraisingDetailsPage() {
         ) : (
           <div>
             {expenseLoading ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <TBody className="divide-y divide-gray-200">
                     <SkeletonTableRows rows={5} widths={["w-32", "w-20", "w-20", "w-20", "w-24", "w-12"]} cellClass="py-1.5 px-4 md:px-6" />
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             ) : null}
             {expenseError ? (
               <div className="p-4 md:p-6 lg:p-8">
@@ -1119,47 +1108,43 @@ function FundraisingDetailsPage() {
 
             {!expenseLoading && !expenseError ? (
               expenseRows.length ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Spent On</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Category</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date Spent</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Recorded By</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                        <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Spent On</Th>
+                        <Th>Category</Th>
+                        <Th>Amount</Th>
+                        <Th>Date Spent</Th>
+                        <Th>Recorded By</Th>
+                        <Th>Ref ID</Th>
+                        <Th className="text-right">Actions</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {expenseRows.map((row, idx) => (
                         <tr key={row?._id ?? `e-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={row?.spentOn || "—"}><span className="sm:hidden">{truncateMobileName(row?.spentOn || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.spentOn || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          <Td className="text-gray-900" title={row?.spentOn || "—"} sticky><span className="sm:hidden">{truncateMobileName(row?.spentOn || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.spentOn || "—")}</span></Td>
+                          <Td>
                             {row?.category ? (
                               <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600 text-xs">{row.category}</span>
                             ) : <span className="text-gray-300 text-xs">—</span>}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-orange-600 whitespace-nowrap px-4 md:px-6">{formatCurrency(row?.amount || 0, currency)}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.date)}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6" title={row?.createdBy?.fullName || "—"}><span className="sm:hidden">{truncateMobileName(row?.createdBy?.fullName || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.createdBy?.fullName || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td className="text-orange-600">{formatCurrency(row?.amount || 0, currency)}</Td>
+                          <Td>{formatDate(row?.date)}</Td>
+                          <Td title={row?.createdBy?.fullName || "—"}><span className="sm:hidden">{truncateMobileName(row?.createdBy?.fullName || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.createdBy?.fullName || "—")}</span></Td>
+                          <Td>
                             {row?.referenceId ? (
                               <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{row.referenceId}</span>
                             ) : <span className="text-gray-300 text-xs">—</span>}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td>
                             <TableKebabMenu items={[
                               { label: "View", onClick: () => { setExpenseViewRow(row); setExpenseViewOpen(true); }, desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" },
                               { label: "Edit", onClick: () => guarded(() => openEditExpense(row), "fundraising", "update"), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" }
                             ]} />
-                          </td>
+                          </Td>
                         </tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
               ) : (
                 <EmptyState compact illustration="expenses" title="No expenses yet" description="Expenses for this fundraising will appear here." />
               )
@@ -1233,7 +1218,7 @@ function FundraisingDetailsPage() {
               ) : null}
             </div>
             <div className="flex justify-end px-4 md:px-5 lg:px-6 py-4 border-t border-gray-200">
-              <button type="button" onClick={() => { setExpenseViewOpen(false); setExpenseViewRow(null); }} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm">Close</button>
+              <Button variant="secondary" type="button" onClick={() => { setExpenseViewOpen(false); setExpenseViewRow(null); }}>Close</Button>
             </div>
           </div>
         </div>
@@ -1280,7 +1265,7 @@ function FundraisingDetailsPage() {
               ) : null}
             </div>
             <div className="flex justify-end px-5 py-4 border-t border-gray-200">
-              <button type="button" onClick={() => setViewRow(null)} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm">Close</button>
+              <Button variant="secondary" type="button" onClick={() => setViewRow(null)}>Close</Button>
             </div>
           </div>
         </div>

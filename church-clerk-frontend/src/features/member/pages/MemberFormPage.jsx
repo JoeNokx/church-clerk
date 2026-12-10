@@ -6,11 +6,11 @@ import PermissionContext from "../../permissions/permission.store.js";
 import ChurchContext from "../../church/church.store.js";
 import MemberContext, { MemberProvider } from "../member.store.js";
 import { getMember as apiGetMember, createMember as apiCreateMember, uploadMemberPhoto } from "../services/member.api.js";
-import { getCells, createCell as apiCreateCell } from "../../cell/services/cell.api.js";
-import { getDepartments, createDepartment as apiCreateDepartment } from "../../department/services/department.api.js";
+import { getCells } from "../../cell/services/cell.api.js";
+import { getDepartments } from "../../department/services/department.api.js";
 import { getGroups, createGroup as apiCreateGroup } from "../../group/services/group.api.js";
 import { getMinistries } from "../../ministry/services/ministry.api.js";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import Select from "react-select";
 import { Country, State } from "country-state-city";
@@ -22,6 +22,8 @@ import {
   MEMBER_GENDER_OPTIONS,
   MEMBER_MARITAL_STATUS_OPTIONS
 } from "../memberFields.js";
+import Input from "../../../shared/components/Input";
+import Textarea from "../../../shared/components/Textarea";
 
 const STATUS_OPTIONS = MEMBER_STATUS_OPTIONS;
 const AGE_GROUP_OPTIONS = MEMBER_AGE_GROUP_OPTIONS;
@@ -217,15 +219,9 @@ function MemberFormPageInner() {
 
   const [ministryLoading, setMinistryLoading] = useState(false);
 
-  const [addCellOpen, setAddCellOpen] = useState(false);
-  const [addCellName, setAddCellName] = useState("");
-  const [addCellError, setAddCellError] = useState(null);
 
-  const [addDepartmentOpen, setAddDepartmentOpen] = useState(false);
-  const [addDepartmentName, setAddDepartmentName] = useState("");
-  const [addDepartmentError, setAddDepartmentError] = useState(null);
 
-  const [addGroupOpen, setAddGroupOpen] = useState(false);
+  const [, setAddGroupOpen] = useState(false);
   const [addGroupName, setAddGroupName] = useState("");
   const [addGroupDescription, setAddGroupDescription] = useState("");
   const [addGroupMeetingDay, setAddGroupMeetingDay] = useState("");
@@ -358,8 +354,7 @@ function MemberFormPageInner() {
         if (cancelled) return;
         setError(e?.response?.data?.message || e?.message || "Failed to fetch member");
       } finally {
-        if (cancelled) return;
-        setLoading(false);
+        if (!(cancelled))setLoading(false);
       }
     })();
 
@@ -368,39 +363,7 @@ function MemberFormPageInner() {
     };
   }, [memberId, store?.activeChurch, hydrateFromMember]);
 
-  const createNewCell = async () => {
-    setAddCellError(null);
-    if (!addCellName?.trim()) {
-      setAddCellError("Cell name is required.");
-      return;
-    }
 
-    try {
-      await apiCreateCell({ name: addCellName.trim() });
-      setAddCellOpen(false);
-      setAddCellName("");
-      await fetchMinistry();
-    } catch (e) {
-      setAddCellError(e?.response?.data?.message || e?.message || "Failed to create cell");
-    }
-  };
-
-  const createNewDepartment = async () => {
-    setAddDepartmentError(null);
-    if (!addDepartmentName?.trim()) {
-      setAddDepartmentError("Department name is required.");
-      return;
-    }
-
-    try {
-      await apiCreateDepartment({ name: addDepartmentName.trim() });
-      setAddDepartmentOpen(false);
-      setAddDepartmentName("");
-      await fetchMinistry();
-    } catch (e) {
-      setAddDepartmentError(e?.response?.data?.message || e?.message || "Failed to create department");
-    }
-  };
 
   const createNewGroup = async () => {
     setAddGroupError(null);
@@ -498,7 +461,7 @@ function MemberFormPageInner() {
         }
         await store?.updateMember(memberId, payload);
         if (photoFile) {
-          try { await uploadMemberPhoto(memberId, photoFile); } catch (_) {}
+          try { await uploadMemberPhoto(memberId, photoFile); } catch { /* ignore */ }
         }
       } else {
         if (!canCreate) {
@@ -509,7 +472,7 @@ function MemberFormPageInner() {
         const res = await apiCreateMember(payload);
         const newId = res?.data?.data?._id || res?.data?.member?._id || res?.data?._id;
         if (photoFile && newId) {
-          try { await uploadMemberPhoto(newId, photoFile); } catch (_) {}
+          try { await uploadMemberPhoto(newId, photoFile); } catch { /* ignore */ }
         }
         await store?.fetchMembers();
       }
@@ -533,13 +496,12 @@ function MemberFormPageInner() {
           <p className="mt-1 text-gray-500 text-sm">Fill in member details</p>
         </div>
 
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={() => (returnTo ? navigate(returnTo) : toPage("members"))}
-          className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
         >
           Back
-        </button>
+        </Button>
       </div>
 
       <div className="mt-6 space-y-5">
@@ -594,21 +556,21 @@ function MemberFormPageInner() {
                 </div>
 
                 <Field label="First Name">
-                  <input
+                  <Input
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. Kwame"
-                  />
+                   />
                 </Field>
 
                 <Field label="Last Name">
-                  <input
+                  <Input
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. Mensah"
-                  />
+                   />
                 </Field>
 
                 <Field label="Phone Number">
@@ -616,19 +578,19 @@ function MemberFormPageInner() {
                 </Field>
 
                 <Field label="Email">
-                  <input
+                  <Input
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. name@example.com"
-                  />
+                   />
                 </Field>
 
                 <Field label="Gender">
-                  <select
+                  <Select
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                   >
                     <option value="">Select gender</option>
                     {GENDER_OPTIONS.map((g) => (
@@ -636,41 +598,41 @@ function MemberFormPageInner() {
                         {g.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
 
                 <Field label="Date of Birth">
-                  <input
+                  <Input
                     type="date"
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                  />
+                    className="md:h-12"
+                   />
                 </Field>
 
                 <Field label="Occupation">
-                  <input
+                  <Input
                     value={occupation}
                     onChange={(e) => setOccupation(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. Teacher"
-                  />
+                   />
                 </Field>
 
                 <Field label="Nationality">
-                  <input
+                  <Input
                     value={nationality}
                     onChange={(e) => setNationality(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. Ghanaian"
-                  />
+                   />
                 </Field>
 
                 <Field label="Marital Status">
-                  <select
+                  <Select
                     value={maritalStatus}
                     onChange={(e) => setMaritalStatus(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                   >
                     <option value="">Select status</option>
                     {MARITAL_STATUS_OPTIONS.map((m) => (
@@ -678,32 +640,32 @@ function MemberFormPageInner() {
                         {m.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
 
                 <Field label="Age Group">
-                  <select
+                  <Select
                     value={ageGroup}
                     onChange={(e) => setAgeGroup(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                   >
                     <option value="">Select age group</option>
                     {AGE_GROUP_OPTIONS.map((a) => (
                       <option key={a.value} value={a.value}>{a.label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
 
                 <Field label="Membership Status">
-                  <select
+                  <Select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                   >
                     {STATUS_OPTIONS.map((s) => (
                       <option key={s.value} value={s.value}>{s.label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
               </div>
             </Section>
@@ -755,21 +717,21 @@ function MemberFormPageInner() {
                 </Field>
 
                 <Field label="City">
-                  <input
+                  <Input
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. Accra"
-                  />
+                   />
                 </Field>
 
                 <Field label="Location / Residential Address">
-                  <input
+                  <Input
                     value={streetAddress}
                     onChange={(e) => setStreetAddress(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. House No. 12, Osu Street"
-                  />
+                   />
                 </Field>
               </div>
             </Section>
@@ -778,30 +740,30 @@ function MemberFormPageInner() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
                 <div className="space-y-4">
                   <Field label="Church Role">
-                    <input
+                    <Input
                       value={churchRole}
                       onChange={(e) => setChurchRole(e.target.value)}
-                      className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                      className="md:h-12"
                       placeholder="e.g. Usher"
-                    />
+                     />
                   </Field>
                   <Field label="Date Joined">
-                    <input
+                    <Input
                       type="date"
                       value={dateJoined}
                       onChange={(e) => setDateJoined(e.target.value)}
-                      className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                    />
+                      className="md:h-12"
+                     />
                   </Field>
                 </div>
                 <Field label="Note (optional)">
-                  <textarea
+                  <Textarea
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full h-full min-h-[5.5rem] rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+                    className="h-full min-h-[5.5rem]"
                     rows={3}
                     placeholder="e.g. Recently joined from Tema branch"
-                  />
+                   />
                 </Field>
               </div>
             </Section>
@@ -812,7 +774,7 @@ function MemberFormPageInner() {
                   <div className="flex items-center justify-between">
                     <label className="block font-semibold text-gray-500 text-xs">Cell</label>
                   </div>
-                  <select
+                  <Select
                     value={cellSelectId}
                     onChange={(e) => {
                       const nextId = e.target.value;
@@ -822,7 +784,7 @@ function MemberFormPageInner() {
                       setCellSelectId("");
                     }}
                     disabled={ministryLoading}
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 disabled:opacity-50 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                   >
                     <option value="">Select cell</option>
                     {cells.map((c) => (
@@ -830,7 +792,7 @@ function MemberFormPageInner() {
                         {c?.name || "-"}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {cellIds.length ? (
                       cellIds.map((id) => {
@@ -862,7 +824,7 @@ function MemberFormPageInner() {
                   <div className="flex items-center justify-between">
                     <label className="block font-semibold text-gray-500 text-xs">Departments</label>
                   </div>
-                  <select
+                  <Select
                     value={departmentSelectId}
                     onChange={(e) => {
                       const nextId = e.target.value;
@@ -872,7 +834,7 @@ function MemberFormPageInner() {
                       setDepartmentSelectId("");
                     }}
                     disabled={ministryLoading}
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 disabled:opacity-50 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                   >
                     <option value="">Select department</option>
                     {departments.map((d) => (
@@ -880,7 +842,7 @@ function MemberFormPageInner() {
                         {d?.name || "-"}
                       </option>
                     ))}
-                  </select>
+                  </Select>
 
                   <div className="mt-2 flex flex-wrap gap-2">
                     {departmentIds.length ? (
@@ -913,7 +875,7 @@ function MemberFormPageInner() {
                   <div className="flex items-center justify-between">
                     <label className="block font-semibold text-gray-500 text-xs">Groups</label>
                   </div>
-                  <select
+                  <Select
                     value={groupSelectId}
                     onChange={(e) => {
                       const nextId = e.target.value;
@@ -923,7 +885,7 @@ function MemberFormPageInner() {
                       setGroupSelectId("");
                     }}
                     disabled={ministryLoading}
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 disabled:opacity-50 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                   >
                     <option value="">Select group</option>
                     {groups.map((g) => (
@@ -931,7 +893,7 @@ function MemberFormPageInner() {
                         {g?.name || "-"}
                       </option>
                     ))}
-                  </select>
+                  </Select>
 
                   <div className="mt-2 flex flex-wrap gap-2">
                     {groupIds.length ? (
@@ -964,7 +926,7 @@ function MemberFormPageInner() {
                   <div className="flex items-center justify-between">
                     <label className="block font-semibold text-gray-500 text-xs">Ministries</label>
                   </div>
-                  <select
+                  <Select
                     value={ministrySelectId}
                     onChange={(e) => {
                       const nextId = e.target.value;
@@ -974,7 +936,7 @@ function MemberFormPageInner() {
                       setMinistrySelectId("");
                     }}
                     disabled={ministryLoading}
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 disabled:opacity-50 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                   >
                     <option value="">Select ministry</option>
                     {ministries.map((mn) => (
@@ -982,7 +944,7 @@ function MemberFormPageInner() {
                         {mn?.name || "-"}
                       </option>
                     ))}
-                  </select>
+                  </Select>
 
                   <div className="mt-2 flex flex-wrap gap-2">
                     {ministryIds.length ? (
@@ -1041,69 +1003,66 @@ function MemberFormPageInner() {
         )}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Group Name">
-            <input
+            <Input
               value={addGroupName}
               onChange={(e) => setAddGroupName(e.target.value)}
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="md:h-12"
               placeholder="e.g. Youth Fellowship"
-            />
+             />
           </Field>
 
           <Field label="Meeting Day">
-            <input
+            <Input
               value={addGroupMeetingDay}
               onChange={(e) => setAddGroupMeetingDay(e.target.value)}
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="md:h-12"
               placeholder="e.g. Sunday"
-            />
+             />
           </Field>
 
           <Field label="Meeting Time">
-            <input
+            <Input
               value={addGroupMeetingTime}
               onChange={(e) => setAddGroupMeetingTime(e.target.value)}
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="md:h-12"
               placeholder="e.g. 6:00pm"
-            />
+             />
           </Field>
 
           <Field label="Meeting Venue">
-            <input
+            <Input
               value={addGroupMeetingVenue}
               onChange={(e) => setAddGroupMeetingVenue(e.target.value)}
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="md:h-12"
               placeholder="e.g. Church Hall"
-            />
+             />
           </Field>
 
           <div className="md:col-span-2">
             <Field label="Description (optional)">
-              <textarea
+              <Textarea
                 value={addGroupDescription}
                 onChange={(e) => setAddGroupDescription(e.target.value)}
-                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
                 rows={3}
                 placeholder="e.g. Weekly youth fellowship meetings"
-              />
+               />
             </Field>
           </div>
         </div>
 
         <div className="mt-5 flex items-center justify-end gap-3">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setAddGroupOpen(false)}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={createNewGroup}
-            className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
           >
             Save
-          </button>
+          </Button>
         </div>
       </SimpleModal>
 
@@ -1119,8 +1078,8 @@ function MemberFormPageInner() {
             <div className="p-5">
               <p className="text-gray-600 text-sm">Remove the member photo? This will take effect when you save.</p>
               <div className="mt-5 flex items-center justify-end gap-3">
-                <button type="button" onClick={() => setRemovePhotoConfirmOpen(false)} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm">Cancel</button>
-                <button type="button" onClick={() => { setPhotoFile(null); setPhotoRemoved(true); if (photoInputRef.current) photoInputRef.current.value = ""; setRemovePhotoConfirmOpen(false); }} className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-red-700 text-sm">Remove Photo</button>
+                <Button variant="secondary" type="button" onClick={() => setRemovePhotoConfirmOpen(false)}>Cancel</Button>
+                <Button variant="danger" type="button" onClick={() => { setPhotoFile(null); setPhotoRemoved(true); if (photoInputRef.current) photoInputRef.current.value = ""; setRemovePhotoConfirmOpen(false); }}>Remove Photo</Button>
               </div>
             </div>
           </div>

@@ -10,6 +10,7 @@ import KpiCard from "../../../../shared/components/KpiCard/index.jsx";
 import KpiGrid from "../../../../shared/components/KpiGrid/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../../shared/utils/truncateTableText.js";
 import { kpiTrendText } from "../../../../shared/utils/kpiTrendText.js";
+import { Table, THead, Th, TBody, Td } from "../../../../shared/components/Table";
 
 function fmtDate(v) {
   if (!v) return "Not Specified";
@@ -321,7 +322,7 @@ export default function OverviewTab() {
             <button
               type="button"
               onClick={() => toPage("member-care", { defaultTab: "followup" })}
-              className="cck-allow-icons inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-[11px]"
+              className="cck-allow-icons inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-caption"
             >
               View All
               <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" stroke="currentColor" strokeWidth="2"><path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -330,17 +331,14 @@ export default function OverviewTab() {
 
           <div className="pb-2">
             {(fuStats?.overdueList || []).length ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Name</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Scheduled</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th>Name</Th>
+                      <Th>Type</Th>
+                      <Th>Scheduled</Th>
+                      <Th>Status</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {(fuStats?.overdueList || []).slice(0, 5).map((fu, idx) => {
                       const fullName = `${fu?.prospect?.firstName || ""} ${fu?.prospect?.lastName || ""}`.trim() || "Not Specified";
                       return (
@@ -349,30 +347,29 @@ export default function OverviewTab() {
                         className="max-md:text-xs text-gray-700 text-sm cursor-pointer"
                         onClick={() => toPage("prospect-details", { id: fu?.prospect?._id, from: "overview" })}
                       >
-                        <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6">
+                        <Td className="text-gray-900">
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className="h-7 w-7 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-semibold text-[10px] shrink-0">
+                            <div className="h-7 w-7 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-semibold text-2xs shrink-0">
                               {(fu?.prospect?.firstName || "?").slice(0, 1).toUpperCase()}
                             </div>
                             <span className="font-semibold text-xs text-gray-900 truncate">
                               {fullName}
                             </span>
                           </div>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6 capitalize" title={fu?.type || "Not Specified"}>
+                        </Td>
+                        <Td className="text-gray-700 capitalize" title={fu?.type || "Not Specified"}>
                           <span className="sm:hidden">{truncateMobileName(fu?.type || "Not Specified")}</span>
                           <span className="hidden sm:inline">{truncateDesktopName(fu?.type || "Not Specified")}</span>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{fmtDate(fu?.scheduledDate)}</td>
-                        <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                          <span className="rounded-full bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5">Overdue</span>
-                        </td>
+                        </Td>
+                        <Td className="text-gray-700">{fmtDate(fu?.scheduledDate)}</Td>
+                        <Td className="text-gray-700">
+                          <span className="rounded-full bg-red-100 text-red-700 text-2xs font-bold px-2 py-0.5">Overdue</span>
+                        </Td>
                       </tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             ) : (
               <EmptyState compact illustration="followUps" title="No overdue follow-ups" description="You're all caught up." />
             )}
@@ -389,7 +386,7 @@ export default function OverviewTab() {
             <button
               type="button"
               onClick={() => toPage("outreach", { defaultTab: "outreaches" })}
-              className="cck-allow-icons inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-[11px]"
+              className="cck-allow-icons inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-caption"
             >
               View All
               <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" stroke="currentColor" strokeWidth="2"><path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -421,7 +418,7 @@ export default function OverviewTab() {
                           </div>
                           <div className="flex flex-col items-end gap-1 shrink-0">
                             {daysLabel ? <div className="text-xs text-gray-600 font-medium whitespace-nowrap rounded-full bg-gray-100 px-2 py-0.5">{daysLabel}</div> : null}
-                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${STATUS_STYLES[ev?.status] || "bg-gray-100 text-gray-600"}`}>{ev?.status}</span>
+                            <span className={`rounded-full px-2 py-0.5 text-2xs font-semibold capitalize ${STATUS_STYLES[ev?.status] || "bg-gray-100 text-gray-600"}`}>{ev?.status}</span>
                           </div>
                         </div>
                       </button>

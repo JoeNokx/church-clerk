@@ -19,6 +19,8 @@ import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Card from "../../../shared/components/Card/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Textarea from "../../../shared/components/Textarea";
 
 function formatCurrency(value, currency) {
   return formatMoney(value, currency);
@@ -146,64 +148,63 @@ function AddProjectModal({ open, onClose, onSuccess, disabled }) {
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Fundraising Name</label>
-          <input
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. New Church Building"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Target Amount</label>
-          <input
+          <Input
             value={targetAmount}
             onChange={(e) => setTargetAmount(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             type="number"
             placeholder="0.00"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-          <textarea
+          <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-2 min-h-24 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+            className="mt-2 min-h-24"
             placeholder="e.g. Raise funds for the new auditorium roof"
-          />
+           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Fundraising Start Date</label>
-            <input
+            <Input
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Fundraising Deadline Date (optional)</label>
-            <input
+            <Input
               value={deadlineDate}
               onChange={(e) => setDeadlineDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -332,14 +333,14 @@ function FundraisingPageInner() {
         </div>
 
         <div className="flex items-center gap-3">
-          {(<button
+          {(<Button variant="primary"
               type="button"
               onClick={() => guarded(() => setAddProjectOpen(true))}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 md:px-5 lg:px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm"
+              className="md:px-5 lg:px-6"
             >
               <span className="leading-none text-lg">+</span>
               New Fundraising
-            </button>)}
+            </Button>)}
         </div>
       </div>
 
@@ -510,7 +511,7 @@ function FundraisingPageInner() {
                   }
                 />
                 <div>
-                  <div className="flex items-center justify-between text-gray-500 text-[11px]">
+                  <div className="flex items-center justify-between text-gray-500 text-caption">
                     <div>{percent >= 100 ? "Completed" : "Progress"}</div>
                     <div className={`font-semibold ${percent >= 100 ? "text-green-700" : "text-blue-700"}`}>{formatPercent(percent)}</div>
                   </div>
@@ -520,15 +521,15 @@ function FundraisingPageInner() {
                 </div>
                 <div className="grid grid-cols-3 gap-0 divide-x divide-gray-100">
                   <div className="pr-3">
-                    <div className="font-semibold text-gray-500 text-[11px]">Target</div>
+                    <div className="font-semibold text-gray-500 text-caption">Target</div>
                     <div className="mt-0.5 font-semibold text-blue-900 text-xs">{formatCompactMoney(target, currency)}</div>
                   </div>
                   <div className="px-3">
-                    <div className="font-semibold text-gray-500 text-[11px]">Raised</div>
+                    <div className="font-semibold text-gray-500 text-caption">Raised</div>
                     <div className="mt-0.5 font-semibold text-green-700 text-xs">{formatCompactMoney(raised, currency)}</div>
                   </div>
                   <div className="pl-3">
-                    <div className="font-semibold text-gray-500 text-[11px]">Spent</div>
+                    <div className="font-semibold text-gray-500 text-caption">Spent</div>
                     <div className="mt-0.5 font-semibold text-orange-600 text-xs">{formatCompactMoney(spent, currency)}</div>
                   </div>
                 </div>
@@ -665,64 +666,63 @@ function EditProjectModal({ open, onClose, onSuccess, initialData }) {
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Fundraising Name</label>
-          <input
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. New Church Building"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Target Amount</label>
-          <input
+          <Input
             value={targetAmount}
             onChange={(e) => setTargetAmount(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             type="number"
             placeholder="0.00"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-          <textarea
+          <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-2 min-h-24 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+            className="mt-2 min-h-24"
             placeholder="e.g. Raise funds for the new auditorium roof"
-          />
+           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Fundraising Start Date</label>
-            <input
+            <Input
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Fundraising Deadline Date (optional)</label>
-            <input
+            <Input
               value={deadlineDate}
               onChange={(e) => setDeadlineDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"

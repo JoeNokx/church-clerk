@@ -9,6 +9,8 @@ import { resolveEmptyReason, buildRecoveryActions } from "../../../shared/utils/
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import VisitorFollowUps, { VisitorFollowUpForm } from "./VisitorFollowUps.jsx";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function formatDate(value) {
   if (!value) return "";
@@ -62,8 +64,6 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
   const [fuVisitor, setFuVisitor] = useState(null);
 
   const canView = useMemo(() => (typeof can === "function" ? can("visitors", "read") : false), [can]);
-  const canDelete = useMemo(() => (typeof can === "function" ? can("visitors", "delete") : false), [can]);
-  const canConvert = useMemo(() => (typeof can === "function" ? can("visitors", "convert") : false), [can]);
 
   const pg = pagination || store?.visitorPagination;
 
@@ -180,26 +180,24 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
       : ["w-16", "w-12", "w-12", "w-14", "w-10", "w-12", ...(showSessionColumn ? ["w-14"] : []), "w-14", "w-10", "w-14", "w-10"];
     return (
       <div className="overflow-x-auto animate-pulse">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left font-semibold text-gray-500 text-xs">
+        <Table>
+          <THead>
               {headWidths.map((w, i) => (
                 <th key={i} className={`${headCell} ${i === 0 ? "sticky left-0 z-20 bg-slate-100" : ""}`}><div className={`h-3 rounded bg-gray-200 ${w}`} /></th>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {[0, 1, 2, 3, 4].map((i) => (
-              <tr key={i} className="text-sm">
+              <Tr key={i}>
                 {headWidths.map((w, j) => (
                   <td key={j} className={`${bodyCell} ${j === 0 ? "sticky left-0 z-10 bg-white whitespace-nowrap" : ""}`}>
                     <div className={`h-4 rounded bg-gray-200 ${w}`} />
                   </td>
                 ))}
-              </tr>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </Table>
       </div>
     );
   }
@@ -258,31 +256,29 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
   return (
     <div>
       <div className="relative overflow-x-auto pb-24">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-              <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Full Name</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Invited By</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Source</th>
+        <Table>
+          <THead rowClassName="md:max-lg:text-sm">
+              <Th sticky>Full Name</Th>
+              <Th>Phone</Th>
+              <Th>Location</Th>
+              <Th>Invited By</Th>
+              <Th>Source</Th>
               {!isSessionLog ? (
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Service</th>
+                <Th>Service</Th>
               ) : null}
               {showSessionColumn ? (
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">First Visit</th>
+                <Th>First Visit</Th>
               ) : null}
               {!isSessionLog ? (
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Times Attended</th>
+                <Th>Times Attended</Th>
               ) : null}
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
+              <Th>Status</Th>
               {!isSessionLog ? (
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Latest Visit</th>
+                <Th>Latest Visit</Th>
               ) : null}
-              <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+              <Th className="text-right">Actions</Th>
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {rows.map((row, index) => {
               const sessions = Array.isArray(row?.attendance) ? row.attendance : [];
               // Sort client-side to guarantee the most recent session is first
@@ -294,32 +290,32 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
               const attendanceCount = Number(row?.attendanceCount ?? sessions.length ?? 0);
               return (
               <tr key={String(row?._id ?? row?.id ?? `row-${index}`)} className="max-md:text-xs text-gray-700 text-sm">
-                <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={row?.fullName || "-"}>
+                <Td className="text-gray-900" title={row?.fullName || "-"} sticky>
                   <span className="sm:hidden">{truncateMobileName(row?.fullName)}</span>
                   <span className="hidden sm:inline">{truncateDesktopName(row?.fullName)}</span>
-                </td>
-                <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{row?.phoneNumber || "-"}</td>
-                <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{row?.location || "-"}</td>
-                <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{row?.invitedBy || "-"}</td>
-                <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{row?.source || "-"}</td>
+                </Td>
+                <Td className="text-gray-700">{row?.phoneNumber || "-"}</Td>
+                <Td className="text-gray-700">{row?.location || "-"}</Td>
+                <Td className="text-gray-700">{row?.invitedBy || "-"}</Td>
+                <Td className="text-gray-700">{row?.source || "-"}</Td>
                 {!isSessionLog ? (
-                  <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{lastSession?.serviceType || "-"}</td>
+                  <Td className="text-gray-700">{lastSession?.serviceType || "-"}</Td>
                 ) : null}
                 {showSessionColumn ? (
-                  <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                  <Td className="text-gray-700">
                     {firstSession?.date ? formatSessionDate(firstSession.date) : "-"}
-                  </td>
+                  </Td>
                 ) : null}
                 {!isSessionLog ? (
-                  <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{attendanceCount}</td>
+                  <Td className="text-gray-700">{attendanceCount}</Td>
                 ) : null}
-                <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                <Td className="text-gray-700">
                   <StatusChip value={row?.status} />
-                </td>
+                </Td>
                 {!isSessionLog ? (
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatSessionDate(lastSession?.date || row?.createdAt)}</td>
+                  <Td>{formatSessionDate(lastSession?.date || row?.createdAt)}</Td>
                 ) : null}
-                <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                <Td>
                   <TableKebabMenu forceKebab items={[
                     canView && { label: "View", onClick: () => openDetails(row) },
                     { label: "Schedule Follow-Up", onClick: () => guarded(() => setFuVisitor(row), "visitors", "update") },
@@ -331,11 +327,11 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
                     { label: "Edit", onClick: () => guarded(() => { const id = row?._id ?? row?.id; if (!id) return; onEdit?.(row); }, "visitors", "update") },
                     row?.canDelete !== false && { label: "Delete", onClick: () => guarded(() => { const id = row?._id ?? row?.id; if (!id) return; openConfirmDelete(id); }, "visitors", "delete"), danger: true }
                   ]} />
-                </td>
+                </Td>
               </tr>
             );})}
-          </tbody>
-        </table>
+          </TBody>
+        </Table>
       </div>
 
       <Pagination
@@ -362,20 +358,18 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
             </div>
             <div className="px-4 md:px-5 lg:px-6 py-4 text-gray-700 text-sm">Are you sure you want to delete this record?</div>
             <div className="flex items-center justify-end gap-3 px-4 md:px-5 lg:px-6 py-4">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={closeConfirmDelete}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button variant="danger"
                 type="button"
                 onClick={confirmDelete}
-                className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-red-700 text-sm"
               >
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -389,20 +383,18 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
             </div>
             <div className="px-4 md:px-5 lg:px-6 py-4 text-gray-700 text-sm">Do you want to convert this visitor to a member?</div>
             <div className="flex items-center justify-end gap-3 px-4 md:px-5 lg:px-6 py-4">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={closeConvert}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
               >
                 No
-              </button>
-              <button
+              </Button>
+              <Button variant="primary"
                 type="button"
                 onClick={confirmConvert}
-                className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
               >
                 Yes
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -515,26 +507,22 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
                       </span>
                     </div>
                     {Array.isArray(detailsVisitor?.attendance) && detailsVisitor.attendance.length > 0 ? (
-                      <div className="overflow-x-auto">
-                        <table className="min-w-full">
-                          <thead>
-                            <tr className="text-left font-semibold text-gray-500 text-xs border-b border-gray-100">
-                              <th className="py-2 pr-4 whitespace-nowrap">Date</th>
-                              <th className="py-2 pr-4 whitespace-nowrap">Service</th>
-                              <th className="py-2 whitespace-nowrap">Speaker</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100">
+                      <Table>
+                          <THead rowClassName="border-b border-gray-100">
+                              <Th className="pr-4">Date</Th>
+                              <Th className="pr-4">Service</Th>
+                              <Th>Speaker</Th>
+          </THead>
+                          <TBody className="divide-y divide-gray-100">
                             {detailsVisitor.attendance.map((s, i) => (
-                              <tr key={String(s?._id || i)} className="text-gray-700 text-sm">
-                                <td className="py-2 pr-4 whitespace-nowrap">{formatDate(s?.date)}</td>
-                                <td className="py-2 pr-4 whitespace-nowrap">{s?.serviceType || "-"}</td>
-                                <td className="py-2 whitespace-nowrap">{s?.mainSpeaker || "-"}</td>
-                              </tr>
+                              <Tr key={String(s?._id || i)}>
+                                <Td className="py-2 pr-4">{formatDate(s?.date)}</Td>
+                                <Td className="py-2 pr-4">{s?.serviceType || "-"}</Td>
+                                <Td className="py-2">{s?.mainSpeaker || "-"}</Td>
+                              </Tr>
                             ))}
-                          </tbody>
-                        </table>
-                      </div>
+                          </TBody>
+                        </Table>
                     ) : (
                       <EmptyState
                         compact
@@ -554,13 +542,12 @@ function VisitorTable({ onEdit, onDeleted, visitors, pagination, loading, error,
             </div>
 
             <div className="flex items-center justify-end gap-3 border-t border-gray-200 py-4 px-4 md:px-6 bg-white">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={closeDetails}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

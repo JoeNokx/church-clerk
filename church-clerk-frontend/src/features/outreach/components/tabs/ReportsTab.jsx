@@ -10,6 +10,8 @@ import Pagination from "../../../../shared/components/Pagination/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../../shared/utils/truncateTableText.js";
 import { assigneeNames } from "../../../../shared/utils/followUps.js";
 import { exportToExcel } from "../../../../shared/utils/exportExcel.js";
+import Button from "../../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../../shared/components/Table";
 
 // ── Helpers ───────────────────────────────────────────────────────
 function fmtDate(v) {
@@ -17,10 +19,6 @@ function fmtDate(v) {
   return new Date(v).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
-function fmtDateTime(v) {
-  if (!v) return "Not Specified";
-  return new Date(v).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-}
 
 const STATUS_STYLES = {
   planned: "bg-blue-100 text-blue-700",
@@ -92,9 +90,9 @@ function SummaryRow({ items }) {
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-4">
       {items.map((it) => (
         <div key={it.label} className="rounded-lg border border-gray-200 bg-white px-3 py-2.5">
-          <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{it.label}</div>
+          <div className="text-2xs font-semibold text-gray-400 uppercase tracking-wide">{it.label}</div>
           <div className="mt-0.5 font-bold text-gray-900 text-lg tabular-nums">{it.value}</div>
-          {it.sub ? <div className="text-[10px] text-gray-400 mt-0.5">{it.sub}</div> : null}
+          {it.sub ? <div className="text-2xs text-gray-400 mt-0.5">{it.sub}</div> : null}
         </div>
       ))}
     </div>
@@ -107,13 +105,13 @@ function TableShell({ title, count, onExport, children }) {
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-gray-700">{title}</span>
-          <span className="rounded-full bg-gray-100 text-gray-500 px-2 py-0.5 text-[11px] font-semibold">{count}</span>
+          <span className="rounded-full bg-gray-100 text-gray-500 px-2 py-0.5 text-caption font-semibold">{count}</span>
         </div>
         {onExport ? (
-          <button onClick={onExport} className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 text-xs font-semibold text-gray-600 hover:bg-gray-50">
+          <Button variant="secondary" size="sm" onClick={onExport} className="cck-allow-icons h-8">
             <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Export Excel
-          </button>
+          </Button>
         ) : null}
       </div>
       {children}
@@ -374,51 +372,47 @@ export default function ReportsTab() {
                 { label: "Decisions", value: eventsSummary.totalDecisions },
               ]} />
               <TableShell title="Outreach Events" count={filteredEvents.length} onExport={handleExportEvents}>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Title</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreach Date</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6 text-right">Reached</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6 text-right">Decisions</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Coordinator</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Title</Th>
+                        <Th>Type</Th>
+                        <Th>Outreach Date</Th>
+                        <Th>Location</Th>
+                        <Th>Status</Th>
+                        <Th className="text-right">Reached</Th>
+                        <Th className="text-right">Decisions</Th>
+                        <Th>Coordinator</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {filteredEvents.length === 0 ? (
-                        <tr><td colSpan={8} className="max-md:px-4 py-10 px-4 md:px-6">
+                        <Tr><Td colSpan={8} className="py-10">
                           <EmptyState compact illustration="events" title="No events in this range" description="Try adjusting your date filter." />
-                        </td></tr>
+                        </Td></Tr>
                       ) : paginatedEvents.map((e) => (
-                        <tr key={e._id} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={e.title}>
+                        <Tr key={e._id}>
+                          <Td className="text-gray-900" title={e.title} sticky>
                             <span className="sm:hidden">{truncateMobileName(e.title)}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(e.title)}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{TYPE_LABELS[e.type] || e.type?.replace(/-/g, " ") || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{fmtDate(e.date)}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={e.location || "Not Specified"}>
+                          </Td>
+                          <Td className="text-gray-700">{TYPE_LABELS[e.type] || e.type?.replace(/-/g, " ") || "Not Specified"}</Td>
+                          <Td className="text-gray-700">{fmtDate(e.date)}</Td>
+                          <Td className="text-gray-700" title={e.location || "Not Specified"}>
                             <span className="sm:hidden">{truncateMobileName(e.location || "Not Specified")}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(e.location || "Not Specified")}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_STYLES[e.status] || "bg-gray-100 text-gray-600"}`}>{e.status}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6 text-right tabular-nums font-semibold">{e.prospectCount || 0}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6 text-right tabular-nums font-semibold text-green-700">{e.decisionCount || 0}</td>
+                          </Td>
+                          <Td className="text-gray-700">
+                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-caption font-semibold capitalize ${STATUS_STYLES[e.status] || "bg-gray-100 text-gray-600"}`}>{e.status}</span>
+                          </Td>
+                          <Td className="text-gray-900 text-right tabular-nums font-semibold">{e.prospectCount || 0}</Td>
+                          <Td className="text-gray-900 text-right tabular-nums font-semibold text-green-700">{e.decisionCount || 0}</Td>
                           <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={e.coordinator ? (Array.isArray(e.coordinator) ? e.coordinator.map((c) => `${c.firstName} ${c.lastName}`).join(", ") : `${e.coordinator.firstName} ${e.coordinator.lastName}`) : "Not Specified"}>
                             <span className="sm:hidden">{truncateMobileName(e.coordinator ? (Array.isArray(e.coordinator) ? e.coordinator.map((c) => `${c.firstName} ${c.lastName}`).join(", ") : `${e.coordinator.firstName} ${e.coordinator.lastName}`) : "Not Specified")}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(e.coordinator ? (Array.isArray(e.coordinator) ? e.coordinator.map((c) => `${c.firstName} ${c.lastName}`).join(", ") : `${e.coordinator.firstName} ${e.coordinator.lastName}`) : "Not Specified")}</span>
                           </td>
-                        </tr>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
                 <Pagination
                   pagination={{
                     currentPage: eventsPage,
@@ -450,52 +444,48 @@ export default function ReportsTab() {
                 { label: "Connected / Member", value: peopleSummary.connected },
               ]} />
               <TableShell title="People Reached" count={filteredProspects.length} onExport={handleExportPeople}>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Name</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Community</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Stage</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">How Reached</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreach</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Recorded</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Name</Th>
+                        <Th>Phone</Th>
+                        <Th>Community</Th>
+                        <Th>Stage</Th>
+                        <Th>How Reached</Th>
+                        <Th>Outreach</Th>
+                        <Th>Recorded</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {filteredProspects.length === 0 ? (
-                        <tr><td colSpan={7} className="max-md:px-4 py-10 px-4 md:px-6">
+                        <Tr><Td colSpan={7} className="py-10">
                           <EmptyState compact illustration="peopleReached" title="No people in this range" description="Try adjusting your date filter." />
-                        </td></tr>
+                        </Td></Tr>
                       ) : paginatedPeople.map((p) => (
-                        <tr key={p._id} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6">
+                        <Tr key={p._id}>
+                          <Td className="text-gray-900" sticky>
                             <div className="text-sm font-semibold text-gray-900">{p.firstName} {p.lastName}</div>
-                            {p.acceptedChrist ? <span className="text-[10px] font-bold text-green-600">✓ Saved</span> : null}
-                            {p.convertedToMember ? <span className="ml-1 text-[10px] font-bold text-emerald-600">Member</span> : null}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{p.phone || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={p.community || p.address || "Not Specified"}>
+                            {p.acceptedChrist ? <span className="text-2xs font-bold text-green-600">✓ Saved</span> : null}
+                            {p.convertedToMember ? <span className="ml-1 text-2xs font-bold text-emerald-600">Member</span> : null}
+                          </Td>
+                          <Td className="text-gray-700">{p.phone || "Not Specified"}</Td>
+                          <Td className="text-gray-700" title={p.community || p.address || "Not Specified"}>
                             <span className="sm:hidden">{truncateMobileName(p.community || p.address || "Not Specified")}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(p.community || p.address || "Not Specified")}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                            <span className="inline-flex rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-[11px] font-semibold">
+                          </Td>
+                          <Td className="text-gray-700">
+                            <span className="inline-flex rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-caption font-semibold">
                               {STAGE_LABELS[p.stage] || p.stage || "Not Specified"}
                             </span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{HOW_REACHED_LABELS[p.howReached] || p.howReached || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={p.outreachEvent?.title || "Personal"}>
+                          </Td>
+                          <Td className="text-gray-700">{HOW_REACHED_LABELS[p.howReached] || p.howReached || "Not Specified"}</Td>
+                          <Td className="text-gray-700" title={p.outreachEvent?.title || "Personal"}>
                             <span className="sm:hidden">{truncateMobileName(p.outreachEvent?.title || "Personal")}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(p.outreachEvent?.title || "Personal")}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{fmtDate(p.createdAt)}</td>
-                        </tr>
+                          </Td>
+                          <Td className="text-gray-700">{fmtDate(p.createdAt)}</Td>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
                 <Pagination
                   pagination={{
                     currentPage: peoplePage,
@@ -527,48 +517,44 @@ export default function ReportsTab() {
                 { label: "Completion Rate", value: `${fuSummary.completionRate}%` },
               ]} />
               <TableShell title="Follow-Ups" count={filteredFollowUps.length} onExport={handleExportFollowUps}>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Prospect</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Scheduled</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Assigned To</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreach</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Next Follow-Up</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Prospect</Th>
+                        <Th>Scheduled</Th>
+                        <Th>Status</Th>
+                        <Th>Type</Th>
+                        <Th>Assigned To</Th>
+                        <Th>Outreach</Th>
+                        <Th>Next Follow-Up</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {filteredFollowUps.length === 0 ? (
-                        <tr><td colSpan={7} className="max-md:px-4 py-10 px-4 md:px-6">
+                        <Tr><Td colSpan={7} className="py-10">
                           <EmptyState compact illustration="followUps" title="No follow-ups in this range" description="Try adjusting your date filter." />
-                        </td></tr>
+                        </Td></Tr>
                       ) : paginatedFollowUps.map((f) => (
-                        <tr key={f._id} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6">
+                        <Tr key={f._id}>
+                          <Td className="text-gray-900" sticky>
                             {f.prospect?.firstName} {f.prospect?.lastName || ""}
-                            {f.prospect?.phone ? <div className="text-[11px] text-gray-400 font-normal">{f.prospect.phone}</div> : null}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{fmtDate(f.scheduledDate)}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${f.status === "completed" ? "bg-green-100 text-green-700" : f.status === "pending" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-600"}`}>
+                            {f.prospect?.phone ? <div className="text-caption text-gray-400 font-normal">{f.prospect.phone}</div> : null}
+                          </Td>
+                          <Td className="text-gray-700">{fmtDate(f.scheduledDate)}</Td>
+                          <Td className="text-gray-700">
+                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-caption font-semibold ${f.status === "completed" ? "bg-green-100 text-green-700" : f.status === "pending" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-600"}`}>
                               {FU_STATUS_LABELS[f.status] || f.status || "Not Specified"}
                             </span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{TYPE_LABELS[f.type] || f.type || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{assigneeNames(f) || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={f.outreachEvent?.title || "Not Specified"}>
+                          </Td>
+                          <Td className="text-gray-700">{TYPE_LABELS[f.type] || f.type || "Not Specified"}</Td>
+                          <Td className="text-gray-700">{assigneeNames(f) || "Not Specified"}</Td>
+                          <Td className="text-gray-700" title={f.outreachEvent?.title || "Not Specified"}>
                             <span className="sm:hidden">{truncateMobileName(f.outreachEvent?.title || "Not Specified")}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(f.outreachEvent?.title || "Not Specified")}</span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{f.nextFollowUpDate ? fmtDate(f.nextFollowUpDate) : "Not Specified"}</td>
-                        </tr>
+                          </Td>
+                          <Td className="text-gray-700">{f.nextFollowUpDate ? fmtDate(f.nextFollowUpDate) : "Not Specified"}</Td>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
                 <Pagination
                   pagination={{
                     currentPage: followUpsPage,
@@ -599,29 +585,26 @@ export default function ReportsTab() {
                 { label: "Event Assignments", value: teamSummary.totalEventAssignments },
               ]} />
               <TableShell title="Top Participating Members" count={teamParticipation.length} onExport={handleExportTeams}>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">#</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6 text-right">Participations</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreaches Attended</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>#</Th>
+                        <Th>Member</Th>
+                        <Th>Phone</Th>
+                        <Th className="text-right">Participations</Th>
+                        <Th>Outreaches Attended</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {teamParticipation.length === 0 ? (
-                        <tr><td colSpan={5} className="max-md:px-4 py-10 px-4 md:px-6">
+                        <Tr><Td colSpan={5} className="py-10">
                           <EmptyState compact illustration="teams" title="No participation data" description="Team participation will appear here once members are assigned to outreaches." />
-                        </td></tr>
+                        </Td></Tr>
                       ) : paginatedTeams.map((p, i) => (
-                        <tr key={p.memberId} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6 font-semibold text-gray-400">{(teamsPage - 1) * pageSize + i + 1}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6 font-semibold">{p.name}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{p.phone || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6 text-right tabular-nums font-bold text-blue-700">{p.participationCount}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                        <Tr key={p.memberId}>
+                          <Td className="text-gray-700 font-semibold text-gray-400" sticky>{(teamsPage - 1) * pageSize + i + 1}</Td>
+                          <Td className="text-gray-900 font-semibold">{p.name}</Td>
+                          <Td className="text-gray-700">{p.phone || "Not Specified"}</Td>
+                          <Td className="text-gray-900 text-right tabular-nums font-bold text-blue-700">{p.participationCount}</Td>
+                          <Td className="text-gray-700">
                             <div className="space-y-0.5 max-w-[20rem]">
                               {p.events.slice(0, 3).map((e) => (
                                 <div key={e.id} className="truncate">
@@ -629,14 +612,13 @@ export default function ReportsTab() {
                                   <span className="text-gray-400 ml-1">({fmtDate(e.date)})</span>
                                 </div>
                               ))}
-                              {p.events.length > 3 ? <div className="text-[10px] text-gray-400">+{p.events.length - 3} more</div> : null}
+                              {p.events.length > 3 ? <div className="text-2xs text-gray-400">+{p.events.length - 3} more</div> : null}
                             </div>
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
                 <Pagination
                   pagination={{
                     currentPage: teamsPage,

@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import {getDashboardKPI, getDashboardAnalytics, getDashboardWidget, getDashboardSummary, getDashboardChart, getDashboardRecentOfferings } from "../controller/dashboardController.js"
+import {getDashboardKPI, getDashboardAnalytics, getDashboardWidget, getDashboardSummary, getDashboardChart, getDashboardRecentOfferings } from "../controllers/dashboardController.js"
 import { protect } from "../middleware/authMiddleware.js";
 import {setActiveChurch} from "../middleware/activeChurchMiddleware.js";
 import {readOnlyBranchGuard} from "../middleware/readOnlyBranchesMiddleware.js";

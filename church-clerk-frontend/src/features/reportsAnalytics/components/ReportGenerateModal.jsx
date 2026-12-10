@@ -7,6 +7,10 @@ import {
 } from "../services/reportsAnalytics.api.js";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Textarea from "../../../shared/components/Textarea";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr } from "../../../shared/components/Table";
 
 function saveBlob(res, fallbackName) {
   const contentType = res?.headers?.["content-type"] || "application/octet-stream";
@@ -371,10 +375,10 @@ function EntitySelect({ entityModule, entityParams, value, onChange, allLabel })
 
   return (
     <div ref={wrapRef} className="relative">
-      <button
+      <Button variant="secondary"
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm flex items-center justify-between gap-2 text-left"
+        className="cck-allow-icons justify-between text-left"
       >
         <span className={`truncate ${selected ? "text-gray-700" : "text-gray-400"}`}>
           {selected
@@ -384,12 +388,12 @@ function EntitySelect({ entityModule, entityParams, value, onChange, allLabel })
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 shrink-0 text-gray-400">
           <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-      </button>
+      </Button>
 
       {open ? (
         <div className="absolute z-20 mt-1 w-full rounded-lg border border-gray-200 bg-white shadow-lg overflow-hidden">
           <div className="p-2 border-b border-gray-100">
-            <input
+            <Input
               autoFocus
               type="text"
               value={search}
@@ -398,8 +402,8 @@ function EntitySelect({ entityModule, entityParams, value, onChange, allLabel })
                 if (e.key === "Escape") setOpen(false);
               }}
               placeholder="Search..."
-              className="h-8 w-full rounded-md border border-gray-200 px-2 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-blue-100"
-            />
+              className="h-8"
+             />
           </div>
           <div className="max-h-56 overflow-y-auto">
             {allLabel ? (
@@ -463,39 +467,36 @@ function ReportPreviewModal({ preview, module, description, from, to, downloadin
               {period} · {rows.length} row{rows.length === 1 ? "" : "s"}
             </div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm shrink-0"
           >
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="flex-1 overflow-hidden flex flex-col px-4 md:px-5 lg:px-6 py-4">
           {rows.length ? (
             <>
               <div className="flex-1 overflow-auto rounded-lg border border-gray-200">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100 sticky top-0">
-                    <tr className="text-left font-semibold text-gray-500 text-xs">
+                <Table>
+                  <THead className="sticky top-0">
                       {cols.map((c) => (
-                        <th key={c.key} className="px-4 py-2 whitespace-nowrap">{c.label}</th>
+                        <Th key={c.key}>{c.label}</Th>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {pageRows.map((r, idx) => (
-                      <tr key={startRow - 1 + idx} className="text-gray-700 text-xs">
+                      <Tr key={startRow - 1 + idx} className="text-xs">
                         {cols.map((c) => (
                           <td key={`${idx}-${c.key}`} className="px-4 py-2 whitespace-nowrap">
                             {String(r?.[c.key] ?? "—")}
                           </td>
                         ))}
-                      </tr>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </Table>
               </div>
               <div className="shrink-0 pt-3">
                 <Pagination
@@ -523,29 +524,27 @@ function ReportPreviewModal({ preview, module, description, from, to, downloadin
         </div>
 
         <div className="shrink-0 border-t border-gray-200 px-4 md:px-5 lg:px-6 py-4 flex flex-wrap items-center justify-end gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             disabled={downloading === "pdf"}
             onClick={() => onDownload?.("pdf")}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
           >
             {downloading === "pdf" ? "Downloading…" : "Download PDF"}
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             disabled={downloading === "excel"}
             onClick={() => onDownload?.("excel")}
-            className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
           >
             {downloading === "excel" ? "Downloading…" : "Download Excel"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
   );
 }
 
-function ReportGenerateModal({ open, module, canExport, onClose, onSaved }) {
+function ReportGenerateModal({ open, module, onClose, onSaved }) {
   const guarded = useGuardedAction();
   const [fields, setFields] = useState([]);
   const [checked, setChecked] = useState([]);
@@ -760,13 +759,12 @@ function ReportGenerateModal({ open, module, canExport, onClose, onSaved }) {
                 <div className="mt-0.5 text-gray-500 text-xs">Choose what to report on, pick fields and a date range, then preview, download or save.</div>
               </div>
             </div>
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm shrink-0"
             >
               Close
-            </button>
+            </Button>
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 md:px-5 lg:px-6 py-4 space-y-4">
@@ -783,7 +781,7 @@ function ReportGenerateModal({ open, module, canExport, onClose, onSaved }) {
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-gray-500">Report Description</label>
-              <textarea
+              <Textarea
                 value={description}
                 onChange={(e) => {
                   setDescription(e.target.value);
@@ -791,8 +789,8 @@ function ReportGenerateModal({ open, module, canExport, onClose, onSaved }) {
                 }}
                 rows={2}
                 placeholder={autoDescription}
-                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm outline-none focus:ring-2 focus:ring-blue-100 resize-y"
-              />
+                className="resize-y"
+               />
             </div>
 
             {visibleControls.length ? (
@@ -833,7 +831,7 @@ function ReportGenerateModal({ open, module, canExport, onClose, onSaved }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-gray-500">From</label>
-                <input
+                <Input
                   type="date"
                   value={from}
                   onChange={(e) => {
@@ -841,18 +839,16 @@ function ReportGenerateModal({ open, module, canExport, onClose, onSaved }) {
                     setFrom(v);
                     if (to && v && to < v) setTo("");
                   }}
-                  className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700"
-                />
+                 />
               </div>
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-gray-500">To</label>
-                <input
+                <Input
                   type="date"
                   value={to}
                   min={from || undefined}
                   onChange={(e) => setTo(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700"
-                />
+                 />
               </div>
             </div>
 
@@ -907,40 +903,36 @@ function ReportGenerateModal({ open, module, canExport, onClose, onSaved }) {
           </div>
 
           <div className="shrink-0 border-t border-gray-200 px-4 md:px-5 lg:px-6 py-4 flex flex-wrap items-center justify-end gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               disabled={actionDisabled || previewLoading}
               onClick={runPreview}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
             >
               {previewLoading ? "Loading…" : "Preview"}
-            </button>
+            </Button>
             <>
-              <button
+              <Button variant="secondary"
                 type="button"
                 disabled={actionDisabled || downloading === "pdf"}
                 onClick={() => download("pdf")}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
               >
                 {downloading === "pdf" ? "Downloading…" : "Download PDF"}
-              </button>
-              <button
+              </Button>
+              <Button variant="secondary"
                 type="button"
                 disabled={actionDisabled || downloading === "excel"}
                 onClick={() => download("excel")}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
               >
                 {downloading === "excel" ? "Downloading…" : "Download Excel"}
-              </button>
+              </Button>
             </>
-            <button
+            <Button variant="primary"
               type="button"
               disabled={actionDisabled || saving}
               onClick={generate}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
             >
               {saving ? "Saving…" : "Save"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -10,6 +10,15 @@ const normalizeBillingIntervalKey = (billingInterval) => {
   return String(billingInterval || "").trim();
 };
 
+// "hourly" exists only for testing recurring billing on short cycles —
+// it must never be usable in production.
+const isBillingIntervalAllowed = (interval) => {
+  if (normalizeBillingIntervalKey(interval) === "hourly" && process.env.NODE_ENV === "production") {
+    return false;
+  }
+  return true;
+};
+
 const clamp = (value, min, max) => {
   const n = Number(value);
   if (!Number.isFinite(n)) return min;
@@ -124,6 +133,7 @@ const findPremiumPlan = async () => {
 
 export {
   normalizeBillingIntervalKey,
+  isBillingIntervalAllowed,
   clamp,
   normalizePriceByCurrency,
   sanitizePriceByCurrency,

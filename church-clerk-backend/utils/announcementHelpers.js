@@ -159,6 +159,9 @@ function friendlySmsError(statusOrError) {
   };
   if (map[s]) return map[s];
   // Partial match for common phrases
+  if (s.includes("401") || s.includes("unauthorized") || s.includes("authentication")) {
+    return "SMS service authentication failed. The Africa's Talking API key may be invalid or expired.";
+  }
   if (s.includes("insufficient")) return "Your Africa's Talking account does not have enough credit to send this SMS.";
   if (s.includes("sender")) return "The sender ID is not approved on your Africa's Talking account.";
   if (s.includes("rate")) return "Too many SMS were sent at once. Please wait a moment and try again.";

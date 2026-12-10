@@ -2,6 +2,7 @@ import { useCallback, useContext, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ChurchContext from "../../church/church.store.js";
 import PermissionContext from "../../permissions/permission.store.js";
+import Button from "../../../shared/components/Button";
 
 // ─── Nav definitions ────────────────────────────────────────────────────────
 
@@ -173,7 +174,7 @@ function BranchContextNav({ homeChurchName, homeChurchId }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-gray-900 truncate text-sm">{branchName}{city}</span>
-              <span className="inline-flex shrink-0 items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700">
+              <span className="inline-flex shrink-0 items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-blue-700">
                 Branch
               </span>
             </div>
@@ -183,15 +184,15 @@ function BranchContextNav({ homeChurchName, homeChurchId }) {
             </p>
           </div>
         </div>
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={handleExit}
           disabled={exitLoading}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-600 shadow-sm transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-60 text-xs"
+          className="cck-allow-icons hover:text-gray-900"
         >
           <IconExit />
           {exitLoading ? "Exiting…" : "Exit Branch"}
-        </button>
+        </Button>
       </div>
 
       {/* ── Row 2: Group tabs ─────────────────────────────────────────────── */}

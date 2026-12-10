@@ -55,9 +55,7 @@ const writeCache = (rate) => {
       USD_TO_GHS_CACHE_KEY,
       JSON.stringify({ rate: memUsdToGhs.rate, ts: memUsdToGhs.ts })
     );
-  } catch {
-    
-  }
+  } catch { /* ignore */ }
 };
 
 const writeRatesCache = (rates) => {
@@ -65,9 +63,7 @@ const writeRatesCache = (rates) => {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(USD_RATES_CACHE_KEY, JSON.stringify({ rates: memUsdRates.rates, ts: memUsdRates.ts }));
-  } catch {
-    
-  }
+  } catch { /* ignore */ }
 };
 
 const getAdminUsdToGhsRate = async () => {

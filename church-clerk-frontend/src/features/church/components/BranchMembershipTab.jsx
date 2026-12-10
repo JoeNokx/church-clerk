@@ -9,6 +9,8 @@ import Select from "../../../shared/components/Select/index.jsx";
 import StatusChip from "../../../shared/components/StatusChip/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { getBranchMembers } from "../services/church.api.js";
+import Input from "../../../shared/components/Input";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const MEMBER_STATUSES = [
   { label: "All Status", value: "all" },
@@ -32,7 +34,7 @@ function fmtDate(d) {
 
 function HqBadge() {
   return (
-    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-[10px]">
+    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-2xs">
       HQ
     </span>
   );
@@ -196,15 +198,14 @@ function BranchMembershipTab() {
 
             {/* Mobile filters */}
             <div className="flex flex-col gap-2 md:hidden">
-              <input
+              <Input
                 value={searchValue}
                 onChange={(e) => {
                   setSearchValue(e.target.value);
                   debouncedSearch(e.target.value);
                 }}
                 placeholder="Search by name, phone, or ID..."
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-              />
+               />
               <Select value={status} onChange={(e) => onFilterChange(setStatus)(e.target.value)}>
                 {MEMBER_STATUSES.map((s) => (
                   <option key={s.value} value={s.value}>{s.label}</option>
@@ -215,20 +216,16 @@ function BranchMembershipTab() {
         </div>
 
         {loading ? (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left">
+          <Table>
+              <THead>
                   {[0, 1, 2, 3, 4].map((i) => (
-                    <th key={i} className="px-4 py-2 md:px-6"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
+                    <Th key={i}><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 <SkeletonTableRows rows={5} widths={["w-32", "w-24", "w-24", "w-16", "w-20"]} cellClass="px-4 py-2.5 md:px-6" />
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         ) : !members.length ? (
           <EmptyState
             illustration={filtering ? "search" : "members"}
@@ -240,38 +237,34 @@ function BranchMembershipTab() {
             onAction={filtering ? clearFilters : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left font-semibold text-gray-500 text-xs">
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Member Name</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Branch</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Phone</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Membership Status</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Joined</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead>
+                  <Th>Member Name</Th>
+                  <Th>Branch</Th>
+                  <Th>Phone</Th>
+                  <Th>Membership Status</Th>
+                  <Th>Joined</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {members.map((m) => (
-                  <tr key={m._id} className="text-gray-700 text-sm">
-                    <td className="px-4 py-2 text-gray-900 whitespace-nowrap md:px-6">
+                  <Tr key={m._id}>
+                    <Td className="py-2 text-gray-900">
                       <div className="font-medium">{m.name || "—"}</div>
                       {m.memberId ? <div className="text-gray-400 text-xs">{m.memberId}</div> : null}
-                    </td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">
+                    </Td>
+                    <Td className="py-2">
                       {m.branch?.name || "—"}
                       {m.branch?.isHeadquarters ? <HqBadge /> : null}
-                    </td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">{m.phone || "—"}</td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">
+                    </Td>
+                    <Td className="py-2">{m.phone || "—"}</Td>
+                    <Td className="py-2">
                       <StatusChip value={m.status} />
-                    </td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">{fmtDate(m.dateJoined)}</td>
-                  </tr>
+                    </Td>
+                    <Td className="py-2">{fmtDate(m.dateJoined)}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         )}
 
         <Pagination

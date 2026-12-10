@@ -13,36 +13,36 @@ import { deletionGuard } from "../services/recordDependencyService.js";
 import {
   getAllOutreachEvents, getOutreachEventById, createOutreachEvent,
   updateOutreachEvent, deleteOutreachEvent, getOutreachKPI,
-} from "../controller/outreachController/outreachEventController.js";
+} from "../controllers/outreachController/outreachEventController.js";
 
 import {
   getAllProspects, getProspectsByEvent, getProspectById,
   checkDuplicate, createProspect, createProspectDirect, updateProspect,
   assignFollowUpWorker, convertToMember, markAsVisitor, deleteProspect,
-} from "../controller/outreachController/outreachProspectController.js";
+} from "../controllers/outreachController/outreachProspectController.js";
 
 import {
   getAllFollowUps, getFollowUpsStats, getFollowUpsByEvent,
   getFollowUpsByProspect, createFollowUp, createMemberFollowUp, createVisitorFollowUp, updateFollowUp, deleteFollowUp,
-} from "../controller/outreachController/outreachFollowUpController.js";
+} from "../controllers/outreachController/outreachFollowUpController.js";
 
 import {
   getOutreachAnalytics, getTeamStats,
-} from "../controller/outreachController/outreachAnalyticsController.js";
+} from "../controllers/outreachController/outreachAnalyticsController.js";
 
 import {
   getTeams, getTeamById, createTeam, updateTeam, deleteTeam,
-} from "../controller/outreachController/outreachTeamController.js";
+} from "../controllers/outreachController/outreachTeamController.js";
 
 import {
   createOutreachSupport, getOutreachSupport, updateOutreachSupport,
   searchPeopleForSupport,
-} from "../controller/outreachController/outreachSupportController.js";
+} from "../controllers/outreachController/outreachSupportController.js";
 
 import {
   createScopedExpense, getScopedExpenses, updateScopedExpense,
   deleteScopedExpense, downloadScopedExpenseReceipt,
-} from "../controller/scopedExpensesController.js";
+} from "../controllers/scopedExpensesController.js";
 
 import { uploadReceiptFile } from "../middleware/uploadReceiptFile.js";
 import { backdatingGuard, conditionalImmutableGuard } from "../middleware/financialGovernance.js";

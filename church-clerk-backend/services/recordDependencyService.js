@@ -11,7 +11,7 @@
 //
 import Member from "../models/memberModel.js";
 import Visitor from "../models/visitorsModel.js";
-import Program from "../models/programModel.js";
+import Program from "../models/programModel/programModel.js";
 import ProgramAttendees from "../models/programModel/programAttendeesModel.js";
 
 import ProgramAttendanceFile from "../models/programModel/programAttendanceFileModel.js";

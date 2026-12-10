@@ -7,9 +7,10 @@ import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import { resolveEmptyReason, buildRecoveryActions } from "../../../shared/utils/emptyState.js";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
-import { showError } from "../../../utils/toast.js";
+import { showError } from "../../../shared/utils/toast.js";
 import Chip from "./Chip.jsx";
 import { formatDate, labelFor, memberName, VISIT_TYPES, VISIT_OUTCOMES } from "../constants.js";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function VisitTable({ onEdit }) {
   const store = useContext(MemberCareContext);
@@ -51,24 +52,22 @@ function VisitTable({ onEdit }) {
   if (store?.loading) {
     return (
       <div className="overflow-x-auto animate-pulse">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left font-semibold text-gray-500 text-xs">
+        <Table>
+          <THead>
               {[14, 20, 22, 14, 16, 14, 14, 10].map((w, i) => (
-                <th key={i} className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6"><div className="h-3 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></th>
+                <Th key={i}><div className="h-3 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></Th>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {[0, 1, 2, 3, 4].map((i) => (
-              <tr key={i} className="text-sm">
+              <Tr key={i}>
                 {[14, 20, 22, 14, 16, 14, 14, 10].map((w, j) => (
-                  <td key={j} className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></td>
+                  <Td key={j} className="py-3"><div className="h-4 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></Td>
                 ))}
-              </tr>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </Table>
       </div>
     );
   }
@@ -116,21 +115,18 @@ function VisitTable({ onEdit }) {
 
   return (
     <div>
-      <div className="overflow-x-auto">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date</th>
-              <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Case</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Conducted By</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outcome</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Next Follow-up</th>
-              <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+      <Table>
+          <THead rowClassName="md:max-lg:text-sm">
+              <Th>Date</Th>
+              <Th sticky>Member</Th>
+              <Th>Case</Th>
+              <Th>Type</Th>
+              <Th>Conducted By</Th>
+              <Th>Outcome</Th>
+              <Th>Next Follow-up</Th>
+              <Th className="text-right">Actions</Th>
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {rows.map((row, index) => {
               const name = memberName(row?.member);
               const conducted = (Array.isArray(row?.conductedBy) ? row.conductedBy : [])
@@ -139,12 +135,12 @@ function VisitTable({ onEdit }) {
                 .join(", ");
               return (
                 <tr key={row?._id ?? `row-${index}`} className="max-md:text-xs text-gray-700 text-sm">
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.visitDate)}</td>
-                  <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}>
+                  <Td>{formatDate(row?.visitDate)}</Td>
+                  <Td className="text-gray-900" title={name} sticky>
                     <span className="sm:hidden">{truncateMobileName(name)}</span>
                     <span className="hidden sm:inline">{truncateDesktopName(name)}</span>
-                  </td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="text-gray-600">
                     <div className="flex items-center gap-2">
                       <span className="truncate max-w-[180px]">{row?.careCase?.title || "—"}</span>
                       {row?.careCase?.confidential ? (
@@ -156,25 +152,24 @@ function VisitTable({ onEdit }) {
                         </span>
                       ) : null}
                     </div>
-                  </td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{labelFor(VISIT_TYPES, row?.visitType)}</td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="text-gray-600">{labelFor(VISIT_TYPES, row?.visitType)}</Td>
+                  <Td className="text-gray-600">
                     <span className="truncate max-w-[160px] inline-block align-middle">{conducted || "—"}</span>
-                  </td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6"><Chip value={row?.outcome} label={labelFor(VISIT_OUTCOMES, row?.outcome)} /></td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.nextFollowUpDate) || <span className="text-gray-300 text-xs">—</span>}</td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td><Chip value={row?.outcome} label={labelFor(VISIT_OUTCOMES, row?.outcome)} /></Td>
+                  <Td>{formatDate(row?.nextFollowUpDate) || <span className="text-gray-300 text-xs">—</span>}</Td>
+                  <Td>
                     <TableKebabMenu items={[
                       { label: "Edit", onClick: () => guarded(() => onEdit?.(row), "memberCare", "update") },
                       { label: "Delete", danger: true, onClick: () => guarded(() => setDeleteTarget(row), "memberCare", "delete") },
                     ]} />
-                  </td>
+                  </Td>
                 </tr>
               );
             })}
-          </tbody>
-        </table>
-      </div>
+          </TBody>
+        </Table>
 
       <Pagination
         pagination={store?.visitPagination}

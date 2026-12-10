@@ -26,14 +26,14 @@ function ChurchNameMarquee({ name }) {
 
   if (!overflow) {
     return (
-      <div ref={containerRef} className="overflow-hidden whitespace-nowrap text-[13px] font-semibold text-slate-100 leading-tight">
+      <div ref={containerRef} className="overflow-hidden whitespace-nowrap text-note font-semibold text-slate-100 leading-tight">
         {name}
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden whitespace-nowrap text-[13px] font-semibold text-slate-100 leading-tight">
+    <div className="overflow-hidden whitespace-nowrap text-note font-semibold text-slate-100 leading-tight">
       <span className="cck-marquee-track inline-block">
         {name}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{name}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
       </span>
@@ -287,7 +287,7 @@ function Sidebar({ onNavigate = () => {}, onBeforeNavigate }) {
             <path d="M9 21V12H15V21" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
           </svg>
         </div>
-        <span className="font-semibold text-white text-[15px] tracking-tight">ChurchClerk</span>
+        <span className="font-semibold text-white text-base tracking-tight">ChurchClerk</span>
       </div>
 
 
@@ -337,7 +337,7 @@ function Sidebar({ onNavigate = () => {}, onBeforeNavigate }) {
 
             <div>
 
-              <div className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-600">HEADQUARTERS</div>
+              <div className="mb-1.5 px-3 text-2xs font-semibold uppercase tracking-widest text-slate-600">HEADQUARTERS</div>
 
               <div className="mt-2 space-y-1">
 
@@ -368,7 +368,7 @@ function Sidebar({ onNavigate = () => {}, onBeforeNavigate }) {
 
             <div>
 
-              <div className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-600">PEOPLE &amp; MINISTRIES</div>
+              <div className="mb-1.5 px-3 text-2xs font-semibold uppercase tracking-widest text-slate-600">PEOPLE &amp; MINISTRIES</div>
 
               <div className="mt-2 space-y-1">
 
@@ -559,7 +559,7 @@ function Sidebar({ onNavigate = () => {}, onBeforeNavigate }) {
 
             <div>
 
-              <div className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-600">FINANCE</div>
+              <div className="mb-1.5 px-3 text-2xs font-semibold uppercase tracking-widest text-slate-600">FINANCE</div>
 
               <div className="mt-2 space-y-1">
 
@@ -785,7 +785,7 @@ function Sidebar({ onNavigate = () => {}, onBeforeNavigate }) {
 
             <div>
 
-              <div className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-600">ADMINISTRATION</div>
+              <div className="mb-1.5 px-3 text-2xs font-semibold uppercase tracking-widest text-slate-600">ADMINISTRATION</div>
 
               <div className="mt-2 space-y-1">
 
@@ -878,7 +878,7 @@ function Sidebar({ onNavigate = () => {}, onBeforeNavigate }) {
                     Settings
 
                     {canSeeApprovals && pendingApprovalCount > 0 ? (
-                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1 text-[11px] font-bold text-white">
+                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1 text-caption font-bold text-white">
                         {pendingApprovalCount > 99 ? "99+" : pendingApprovalCount}
                       </span>
                     ) : null}
@@ -948,7 +948,7 @@ function Sidebar({ onNavigate = () => {}, onBeforeNavigate }) {
             )}
             <div className="min-w-0 flex-1 overflow-hidden">
               <ChurchNameMarquee name={activeChurch?.name || "My Church"} />
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
+              <div className="text-2xs text-slate-500 truncate mt-0.5">
                 {activeChurch?.type || "Church Profile"}
               </div>
             </div>

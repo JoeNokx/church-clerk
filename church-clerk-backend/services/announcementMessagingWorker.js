@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import { releaseDueScheduledAnnouncementMessages } from "../controller/announcementMessagingController.js";
+import { releaseDueScheduledAnnouncementMessages } from "../controllers/announcementMessagingController.js";
 import { processDueAutomations } from "./announcement/automationService.js";
 
 let workerInterval = null;

@@ -16,6 +16,9 @@ import { SkeletonTableRows } from "../../../shared/components/Skeleton/index.jsx
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 function formatCurrency(value, currency) {
   return formatMoney(value, currency);
@@ -149,59 +152,58 @@ export function PaymentFormModal({ open, mode, initialData, onClose, onSubmit })
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-            <input
+            <Input
               value={paymentDate}
               onChange={(e) => setPaymentDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
 
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-            <input
+            <Input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="number"
               placeholder="0.00"
-            />
+             />
           </div>
 
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Payment Method</label>
-            <select
+            <Select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
             >
               {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
                   {m}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="md:col-span-2">
             <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-            <input
+            <Input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. Part payment"
-            />
+             />
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -220,11 +222,8 @@ export function PaymentFormModal({ open, mode, initialData, onClose, onSubmit })
 function PledgeDetailsModal({ open, pledgeId, view = "details", onClose, onChanged }) {
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "";
-  const { can } = useContext(PermissionContext) || {};
   const guarded = useGuardedAction();
 
-  const canCreatePayment = useMemo(() => (typeof can === "function" ? can("pledges", "create") : false), [can]);
-  const canEditPayment = useMemo(() => (typeof can === "function" ? can("pledges", "update") : false), [can]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -432,33 +431,30 @@ function PledgeDetailsModal({ open, pledgeId, view = "details", onClose, onChang
                     <div className="mt-1 text-gray-500 text-xs">Payments recorded for this pledge</div>
                   </div>
 
-                  {(<button
+                  {(<Button variant="primary"
                       type="button"
                       onClick={() => guarded(() => setNewPaymentOpen(true), "pledges", "create")}
-                      className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
                     >
                       <span className="leading-none text-lg">+</span>
                       Add Payment
-                    </button>)}
+                    </Button>)}
                 </div>
 
                 {paymentsLoading ? (
                   <div className="mt-4 overflow-x-auto rounded-xl border border-gray-200">
-                    <table className="min-w-full">
-                      <thead className="bg-slate-100">
-                        <tr className="text-left">
-                          <th className="py-2 px-4"><div className="h-3 w-20 rounded bg-gray-300/60 animate-pulse" /></th>
-                          <th className="py-2 px-4"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                          <th className="py-2 px-4"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                          <th className="py-2 px-4"><div className="h-3 w-16 rounded bg-gray-300/60 animate-pulse" /></th>
-                          <th className="py-2 px-4"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                          <th className="py-2 px-4"><div className="ml-auto h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
+                    <Table>
+                      <THead>
+                          <Th><div className="h-3 w-20 rounded bg-gray-300/60 animate-pulse" /></Th>
+                          <Th><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                          <Th><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                          <Th><div className="h-3 w-16 rounded bg-gray-300/60 animate-pulse" /></Th>
+                          <Th><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                          <Th><div className="ml-auto h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></Th>
+          </THead>
+                      <TBody className="divide-y divide-gray-200">
                         <SkeletonTableRows rows={3} widths={["w-20", "w-16", "w-16", "w-24", "w-20", "w-12"]} cellClass="py-2.5 px-4" />
-                      </tbody>
-                    </table>
+                      </TBody>
+                    </Table>
                   </div>
                 ) : null}
                 {!paymentsLoading && paymentsError ? (
@@ -479,39 +475,37 @@ function PledgeDetailsModal({ open, pledgeId, view = "details", onClose, onChang
                 {!paymentsLoading && !paymentsError && payments.length ? (
                   <div className="mt-4">
                     <div className="overflow-x-auto rounded-xl border border-gray-200">
-                      <table className="min-w-full">
-                        <thead className="bg-slate-100">
-                          <tr className="text-left font-semibold text-gray-500 text-xs">
-                            <th className="py-2 whitespace-nowrap px-4">Date Received</th>
-                            <th className="py-2 whitespace-nowrap px-4">Amount</th>
-                            <th className="py-2 whitespace-nowrap px-4">Method</th>
-                            <th className="py-2 whitespace-nowrap px-4">Recorded By</th>
-                            <th className="py-2 whitespace-nowrap px-4">Ref ID</th>
-                            <th className="py-2 text-right whitespace-nowrap px-4">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-200">
+                      <Table>
+                        <THead>
+                            <Th>Date Received</Th>
+                            <Th>Amount</Th>
+                            <Th>Method</Th>
+                            <Th>Recorded By</Th>
+                            <Th>Ref ID</Th>
+                            <Th className="text-right">Actions</Th>
+          </THead>
+                        <TBody className="divide-y divide-gray-200">
                           {payments.map((p, idx) => (
                             <tr key={p?._id ?? `p-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                              <td className="py-1.5 text-gray-900 whitespace-nowrap px-4">{formatDate(p?.paymentDate)}</td>
-                              <td className="py-1.5 text-green-700 font-semibold whitespace-nowrap px-4">{formatCurrency(p?.amount || 0, currency)}</td>
-                              <td className="py-1.5 text-gray-600 whitespace-nowrap px-4">{p?.paymentMethod || "—"}</td>
-                              <td className="py-1.5 whitespace-nowrap px-4" title={p?.createdBy?.fullName || "—"}><span className="sm:hidden">{truncateMobileName(p?.createdBy?.fullName || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(p?.createdBy?.fullName || "—")}</span></td>
-                              <td className="py-1.5 whitespace-nowrap px-4">
+                              <Td className="text-gray-900">{formatDate(p?.paymentDate)}</Td>
+                              <Td className="text-green-700 font-semibold">{formatCurrency(p?.amount || 0, currency)}</Td>
+                              <Td className="text-gray-600">{p?.paymentMethod || "—"}</Td>
+                              <Td title={p?.createdBy?.fullName || "—"}><span className="sm:hidden">{truncateMobileName(p?.createdBy?.fullName || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(p?.createdBy?.fullName || "—")}</span></Td>
+                              <Td>
                                 {p?.referenceId ? (
                                   <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{p.referenceId}</span>
                                 ) : <span className="text-gray-300 text-xs">—</span>}
-                              </td>
-                              <td className="py-1.5 whitespace-nowrap px-4">
+                              </Td>
+                              <Td>
                                 <TableKebabMenu items={[
                                   { label: "View", onClick: () => setViewRow(p) },
                                   { label: "Edit", onClick: () => guarded(() => openEdit(p), "pledges", "update") }
                                 ]} />
-                              </td>
+                              </Td>
                             </tr>
                           ))}
-                        </tbody>
-                      </table>
+                        </TBody>
+                      </Table>
                     </div>
 
                     <Pagination
@@ -603,7 +597,7 @@ function PledgeDetailsModal({ open, pledgeId, view = "details", onClose, onChang
               ) : null}
             </div>
             <div className="flex justify-end px-5 py-4 border-t border-gray-200">
-              <button type="button" onClick={() => setViewRow(null)} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm">Close</button>
+              <Button variant="secondary" type="button" onClick={() => setViewRow(null)}>Close</Button>
             </div>
           </div>
         </div>

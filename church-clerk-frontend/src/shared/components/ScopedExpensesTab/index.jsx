@@ -57,7 +57,6 @@ function ScopedExpensesTab({ scope, entityId, entityLabel = "record" }) {
   const guarded = useGuardedAction();
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
-  const canEditChurch = churchStore?.activeChurch?._id ? churchStore?.activeChurch?.canEdit !== false : true;
 
   const [expenses, setExpenses] = useState([]);
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 0, prevPage: null, nextPage: null });
@@ -424,7 +423,7 @@ function ScopedExpensesTab({ scope, entityId, entityLabel = "record" }) {
                   <input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
                     placeholder="e.g. Generator fuel for Sunday service"
                   />
                 </div>
@@ -444,7 +443,7 @@ function ScopedExpensesTab({ scope, entityId, entityLabel = "record" }) {
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
                   >
                     <option value="">Select category</option>
                     {categoryOptions.map((c) => (
@@ -460,7 +459,7 @@ function ScopedExpensesTab({ scope, entityId, entityLabel = "record" }) {
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
                   >
                     {PAYMENT_METHODS.map((m) => (
                       <option key={m} value={m}>
@@ -476,7 +475,7 @@ function ScopedExpensesTab({ scope, entityId, entityLabel = "record" }) {
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     type="number"
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
                     placeholder="0.00"
                   />
                 </div>
@@ -487,7 +486,7 @@ function ScopedExpensesTab({ scope, entityId, entityLabel = "record" }) {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     type="date"
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
                   />
                 </div>
 
@@ -497,7 +496,7 @@ function ScopedExpensesTab({ scope, entityId, entityLabel = "record" }) {
                     value={description}
                     onChange={(e) => setDescription(e.target.value.slice(0, 500))}
                     maxLength={500}
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
                     placeholder="e.g. 2 refill trips this week"
                   />
                   <div className="mt-1 text-right text-gray-400 text-xs">

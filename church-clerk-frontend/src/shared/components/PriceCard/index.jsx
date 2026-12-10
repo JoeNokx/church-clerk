@@ -46,7 +46,7 @@ function PriceCard({
   return (
     <div key={id} className={cardClass}>
       {isMostPopular ? (
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-blue-900 px-3 py-1 text-[10px] font-semibold text-white">
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-blue-900 px-3 py-1 text-2xs font-semibold text-white">
           Most Popular
         </div>
       ) : null}
@@ -55,7 +55,7 @@ function PriceCard({
         <div className="flex items-start justify-between gap-2">
           <div className={nameClass}>{formatPlanName(name) || "—"}</div>
           {savingsPct ? (
-            <span className="inline-flex shrink-0 items-center rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-green-100 px-2 py-0.5 text-2xs font-bold text-green-700">
               Save {savingsPct}%
             </span>
           ) : null}

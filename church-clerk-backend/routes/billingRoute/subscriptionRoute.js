@@ -1,16 +1,16 @@
 import express from "express";
-// import { chargeWithPaystack } from "../controllers/billingController/paystackController.js";
 
 import { protect } from "../../middleware/authMiddleware.js";
+import { setActiveChurch } from "../../middleware/activeChurchMiddleware.js";
 import authorizeRoles from "../../middleware/roleMiddleware.js"; 
 import { attachPermissions } from "../../middleware/attachPermissionsMiddleware.js";
 import { requirePermission } from "../../middleware/permissionMiddleware.js";
-import { chargePaystackMobileMoney, initializePaystackPayment, verifyPaystackPayment, cancelPaystackPayment, getPaystackBanks } from "../../controller/billingController/paystackController.js";
-import { paystackWebhook } from "../../controller/billingController/webhookController.js";
-import { cancelSubscription, changePlan, undoCancellation } from "../../controller/billingController/cancelPauseResumeSubscriptionController.js";
-import { calculateUpgradeProration } from "../../controller/billingController/prorationController.js";
+import { chargePaystackMobileMoney, initializePaystackPayment, verifyPaystackPayment, cancelPaystackPayment, getPaystackBanks } from "../../controllers/billingController/paystackController.js";
+import { paystackWebhook } from "../../controllers/billingController/webhookController.js";
+import { cancelSubscription, changePlan, undoCancellation } from "../../controllers/billingController/cancelPauseResumeSubscriptionController.js";
+import { calculateUpgradeProration } from "../../controllers/billingController/prorationController.js";
 
-import { getPublicExchangeRate } from "../../controller/systemSettingsController.js";
+import { getPublicExchangeRate } from "../../controllers/systemSettingsController.js";
 import {
   chooseSubscription,
   upgradeTrialToPlan,
@@ -24,7 +24,7 @@ import {
   addBankPaymentMethod,
   updatePaymentMethod,
   removePaymentMethod
-} from "../../controller/billingController/subscriptionController.js";
+} from "../../controllers/billingController/subscriptionController.js";
 
 const router = express.Router();
 
@@ -45,7 +45,8 @@ router.get("/public/exchange-rate", getPublicExchangeRate);
 // -----------------------------
 router.post(
   "/subscriptions",
-  protect, 
+  protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles("churchclerkadmin"),
   requirePermission("billing", "create"),
@@ -58,6 +59,7 @@ router.post(
 router.post(
   "/subscriptions/upgrade",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles("churchclerkadmin"),
   requirePermission("billing", "create"),
@@ -70,6 +72,7 @@ router.post(
 router.get(
   "/subscriptions/me",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "read"),
@@ -79,6 +82,7 @@ router.get(
 router.get(
   "/plans",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "read"),
@@ -88,6 +92,7 @@ router.get(
 router.post(
   "/payments/paystack/initialize",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "create"),
@@ -97,6 +102,7 @@ router.post(
 router.post(
   "/payments/paystack/mobile-money",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "create"),
@@ -106,6 +112,7 @@ router.post(
 router.post(
   "/payments/paystack/verify",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "create"),
@@ -115,6 +122,7 @@ router.post(
 router.post(
   "/payments/paystack/cancel",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "create"),
@@ -124,6 +132,7 @@ router.post(
 router.get(
   "/payments/paystack/banks",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "read"),
@@ -133,6 +142,7 @@ router.get(
 router.get(
   "/billing-history",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "read"),
@@ -142,6 +152,7 @@ router.get(
 router.get(
   "/billing-history/:id/invoice",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "read"),
@@ -151,6 +162,7 @@ router.get(
 router.post(
   "/payment-methods/mobile-money",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "create"),
@@ -160,6 +172,7 @@ router.post(
 router.post(
   "/payment-methods/card",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "create"),
@@ -169,6 +182,7 @@ router.post(
 router.post(
   "/payment-methods/bank",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "create"),
@@ -178,6 +192,7 @@ router.post(
 router.delete(
   "/payment-methods/:methodId",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "delete"),
@@ -187,6 +202,7 @@ router.delete(
 router.put(
   "/payment-methods/:methodId",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "update"),
@@ -196,6 +212,7 @@ router.put(
 router.post(
   "/subscriptions/change-plan",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "update"),
@@ -205,6 +222,7 @@ router.post(
 router.post(
   "/subscriptions/cancel",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "delete"),
@@ -214,6 +232,7 @@ router.post(
 router.post(
   "/subscriptions/undo-cancel",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "update"),
@@ -223,6 +242,7 @@ router.post(
 router.get(
   "/subscriptions/upgrade/prorate",
   protect,
+  setActiveChurch,
   attachPermissions,
   authorizeRoles(...churchDashboardRoles),
   requirePermission("billing", "read"),
@@ -239,9 +259,5 @@ router.post(
   }),
   paystackWebhook
 );
-
-
-// Paystack webhook
-// router.post("/paystack", express.raw({ type: "application/json" }), chargeWithPaystack);
 
 export default router;

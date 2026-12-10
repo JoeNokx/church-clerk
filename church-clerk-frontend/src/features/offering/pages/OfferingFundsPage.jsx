@@ -1,10 +1,11 @@
-import { useContext, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import PageTabs from "../../../shared/components/PageTabs/index.jsx";
 import { OfferingProvider } from "../offering.store.js";
 import { OfferingPageInner } from "./OfferingPage.jsx";
 import { SpecialFundProvider } from "../../specialFund/specialFund.store.js";
 import { SpecialFundPageInner } from "../../specialFund/pages/SpecialFundPage.jsx";
+import Button from "../../../shared/components/Button";
 
 function OfferingFundsPage() {
   const [activeTab, setActiveTab] = useState("offerings");
@@ -23,26 +24,24 @@ function OfferingFundsPage() {
           </div>
           <div className="shrink-0">
             {activeTab === "offerings" && (
-              <button
+              <Button variant="primary"
                 type="button"
                 data-hq-action="true"
                 onClick={() => guarded(() => offeringCreateRef.current?.(), "offerings", "create")}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Offering
-              </button>
+              </Button>
             )}
             {activeTab === "funds" && (
-              <button
+              <Button variant="primary"
                 type="button"
                 data-hq-action="true"
                 onClick={() => guarded(() => fundCreateRef.current?.(), "specialFunds", "create")}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Fund
-              </button>
+              </Button>
             )}
           </div>
         </div>

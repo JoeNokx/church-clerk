@@ -19,6 +19,9 @@ import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Card from "../../../shared/components/Card/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
 
 function safeText(value) {
   return typeof value === "string" ? value : "";
@@ -118,7 +121,7 @@ function formatTimeWithAmPm(timeStr) {
   return `${h}:${m} ${period}`;
 }
 
-function MinistryCard({ row, type, canView, canEdit, canDelete, onView, onEdit, onDelete }) {
+function MinistryCard({ row, type, canView, onView, onEdit, onDelete }) {
   const guarded = useGuardedAction();
   const meetings = normalizeMeetingSchedule(row);
   const totalMembers = row?.totalMembers ?? 0;
@@ -155,7 +158,7 @@ function MinistryCard({ row, type, canView, canEdit, canDelete, onView, onEdit, 
       {meetings.length > 0 ? (
         <div className="space-y-2">
           {meetings.map((mtg, i) => (
-            <div key={i} className="flex items-center gap-3 text-[11px] text-gray-400">
+            <div key={i} className="flex items-center gap-3 text-caption text-gray-400">
               <span className="flex items-center gap-1">
                 <svg viewBox="0 0 24 24" fill="none" className="h-3 w-3"><path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                 {mtg?.meetingDay || "Not Specified"} · {formatTimeWithAmPm(mtg?.meetingTime)}
@@ -182,7 +185,7 @@ function MinistryForm({ open, type, mode, initialData, onClose, onSuccess }) {
   const [description, setDescription] = useState("");
   const [meetingSchedule, setMeetingSchedule] = useState([{ meetingDay: "", meetingTime: "", meetingVenue: "" }]);
   const [status, setStatus] = useState("active");
-  const [saving, setSaving] = useState(false);
+  const [, setSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const meetingDays = useMemo(
@@ -331,23 +334,23 @@ function MinistryForm({ open, type, mode, initialData, onClose, onSuccess }) {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Name</label>
-              <input
+              <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="e.g. Youth Ministry"
-              />
+               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-              <textarea
+              <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+                className="mt-2"
                 placeholder="e.g. Weekly youth fellowship meetings"
-              />
+               />
             </div>
 
             <div className="md:col-span-2">
@@ -367,14 +370,14 @@ function MinistryForm({ open, type, mode, initialData, onClose, onSuccess }) {
                   <div key={`meeting-${idx}`} className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Day</label>
-                      <select
+                      <Select
                         value={m?.meetingDay || ""}
                         onChange={(e) =>
                           setMeetingSchedule((prev) =>
                             prev.map((row, i) => (i === idx ? { ...row, meetingDay: e.target.value } : row))
                           )
                         }
-                        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                        className="mt-2 md:h-12"
                       >
                         <option value="">Select day</option>
                         {meetingDays.map((d) => (
@@ -382,12 +385,12 @@ function MinistryForm({ open, type, mode, initialData, onClose, onSuccess }) {
                             {d}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Time</label>
-                      <input
+                      <Input
                         value={m?.meetingTime || ""}
                         onChange={(e) =>
                           setMeetingSchedule((prev) =>
@@ -395,22 +398,22 @@ function MinistryForm({ open, type, mode, initialData, onClose, onSuccess }) {
                           )
                         }
                         type="time"
-                        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                      />
+                        className="mt-2 md:h-12"
+                       />
                     </div>
 
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Venue</label>
-                      <input
+                      <Input
                         value={m?.meetingVenue || ""}
                         onChange={(e) =>
                           setMeetingSchedule((prev) =>
                             prev.map((row, i) => (i === idx ? { ...row, meetingVenue: e.target.value } : row))
                           )
                         }
-                        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                        className="mt-2 md:h-12"
                         placeholder="e.g. Church Hall"
-                      />
+                       />
                     </div>
 
                     {meetingSchedule.length > 1 ? (
@@ -432,14 +435,14 @@ function MinistryForm({ open, type, mode, initialData, onClose, onSuccess }) {
             {type === "cell" || type === "department" || type === "ministry" ? (
               <div className="md:col-span-2">
                 <label className="block font-semibold text-gray-500 text-xs">Status</label>
-                <select
+                <Select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                 >
                   <option value="active">active</option>
                   <option value="inactive">inactive</option>
-                </select>
+                </Select>
               </div>
             ) : null}
           </div>
@@ -447,13 +450,12 @@ function MinistryForm({ open, type, mode, initialData, onClose, onSuccess }) {
           </div>
 
           <div className="border-t border-gray-200 p-4 md:px-6 flex items-center justify-end gap-3 shrink-0">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             <Button
               type="submit"
@@ -481,20 +483,18 @@ function ConfirmDialog({ open, title, message, onCancel, onConfirm }) {
         </div>
         <div className="px-4 md:px-5 lg:px-6 py-4 text-gray-700 text-sm">{message}</div>
         <div className="flex items-center justify-end gap-3 px-4 md:px-5 lg:px-6 py-4">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="danger"
             type="button"
             onClick={onConfirm}
-            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-red-700 text-sm"
           >
             Delete
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -507,7 +507,6 @@ function OrganisationsPage() {
 
   const { can } = useContext(PermissionContext) || {};
   const canView = useMemo(() => (typeof can === "function" ? can("organisation", "read") : false), [can]);
-  const canCreate = useMemo(() => (typeof can === "function" ? can("organisation", "create") : false), [can]);
   const canEdit = useMemo(() => (typeof can === "function" ? can("organisation", "update") : false), [can]);
   const canDelete = useMemo(() => (typeof can === "function" ? can("organisation", "delete") : false), [can]);
 
@@ -724,14 +723,13 @@ function OrganisationsPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {(<button
+          {(<Button variant="primary"
               type="button"
               onClick={() => guarded(openCreate, "organisation", "create")}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
             >
               <span className="leading-none text-lg">+</span>
               Add {activeTab === "groups" ? "Group" : activeTab === "cells" ? "Cell" : activeTab === "ministries" ? "Ministry" : "Department"}
-            </button>)}
+            </Button>)}
         </div>
       </div>
 

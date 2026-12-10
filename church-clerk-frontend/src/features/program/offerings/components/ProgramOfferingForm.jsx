@@ -5,6 +5,8 @@ import AddLookupValueButton from "../../../lookups/components/AddLookupValueButt
 import { useLookupValues } from "../../../lookups/hooks/useLookupValues.js";
 import Button from "../../../../shared/components/Button/index.jsx";
 import { useSubscriptionLock } from "../../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../../shared/components/Input";
+import Select from "../../../../shared/components/Select";
 
 const OFFERING_TYPES = [
   "main offering",
@@ -181,17 +183,17 @@ function ProgramOfferingForm({ open, mode, initialData, onClose, onSuccess }) {
                       }}
                     />
                 </div>
-                <select
+                <Select
                   value={offeringType}
                   onChange={(e) => setOfferingType(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                 >
                   {offeringTypeOptions.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             ) : (
               <>
@@ -208,10 +210,10 @@ function ProgramOfferingForm({ open, mode, initialData, onClose, onSuccess }) {
                       }}
                     />
                 </div>
-                <select
+                <Select
                   value={seedType}
                   onChange={(e) => setSeedType(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                 >
                   <option value="">Select a seed type</option>
                   {seedTypeOptions.map((c) => (
@@ -219,40 +221,40 @@ function ProgramOfferingForm({ open, mode, initialData, onClose, onSuccess }) {
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Seed Name (optional)</label>
-                <input
+                <Input
                   value={seedName}
                   onChange={(e) => setSeedName(e.target.value)}
                   type="text"
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                   placeholder="e.g. Building fund seed"
-                />
+                 />
               </div>
               </>
             )}
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-              <input
+              <Input
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 type="number"
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="0.00"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Date Collected</label>
-              <input
+              <Input
                 value={offeringDate}
                 onChange={(e) => setOfferingDate(e.target.value)}
                 type="date"
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-              />
+                className="mt-2 md:h-12"
+               />
             </div>
 
             <div>
@@ -260,25 +262,24 @@ function ProgramOfferingForm({ open, mode, initialData, onClose, onSuccess }) {
                 <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
                 <span className="text-xs text-gray-400">{note.length}/500</span>
               </div>
-              <input
+              <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={500}
                 type="text"
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="e.g. Thanksgiving seed"
-              />
+               />
             </div>
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             <Button
               type="submit"

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { getMyReferralCode, getMyReferralHistory, getMyReferrer } from "../services/referral.api.js";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
+import Button from "../../../shared/components/Button";
 
 function ReferralProgramPage() {
   const [loading, setLoading] = useState(true);
@@ -201,14 +202,14 @@ function ReferralProgramPage() {
               <div className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-900 text-center tracking-wider text-sm">
                 {referralCode || "—"}
               </div>
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={onCopy}
                 disabled={!referralCode}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
+                className="bg-blue-900"
               >
                 <span>{copied ? "Copied" : "Copy"}</span>
-              </button>
+              </Button>
             </div>
 
             <div className="mt-4">
@@ -296,7 +297,7 @@ function ReferralProgramPage() {
 
                         <div className={`font-semibold text-xs ${isRewarded ? "text-green-700" : "text-yellow-700"}`}>
                           +{referralBonusDays} day{referralBonusDays === 1 ? "" : "s"}
-                          <div className="text-[11px] font-medium text-gray-500 text-right">{isRewarded ? "Earned" : "Pending"}</div>
+                          <div className="text-caption font-medium text-gray-500 text-right">{isRewarded ? "Earned" : "Pending"}</div>
                         </div>
                       </div>
                     </div>

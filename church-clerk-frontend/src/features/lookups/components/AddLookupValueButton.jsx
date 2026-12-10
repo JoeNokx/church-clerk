@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Button from "../../../shared/components/Button";
 
 function AddLookupValueButton({ label, kind, onCreated }) {
   const [open, setOpen] = useState(false);
@@ -98,7 +100,7 @@ function AddLookupValueModal({ open, kind, onClose, onCreated }) {
           ) : null}
 
           <label className="block font-semibold text-gray-500 text-xs">Value</label>
-          <input
+          <Input
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => {
@@ -106,26 +108,24 @@ function AddLookupValueModal({ open, kind, onClose, onCreated }) {
                 void submit(e);
               }
             }}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. New option"
-          />
+           />
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="button"
               disabled={saving}
               onClick={submit}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 text-sm"
             >
               {saving ? "Saving..." : "Save"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

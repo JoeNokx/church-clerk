@@ -6,6 +6,7 @@ import PermissionContext from "../../permissions/permission.store.js";
 import MemberContext, { MemberProvider } from "../member.store.js";
 import { getMember as apiGetMember } from "../services/member.api.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
 
 const STATUS_STYLES = {
   active: "border-green-200 bg-green-50 text-green-700",
@@ -93,7 +94,6 @@ function DataPair({ label, value }) {
 
 function MemberDetailsPageInner() {
   const guarded = useGuardedAction();
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(MemberContext);
   const location = useLocation();
   const navigate = useNavigate();
@@ -103,7 +103,6 @@ function MemberDetailsPageInner() {
   const memberId = params.get("id");
   const from = location?.state?.from;
 
-  const canEdit = useMemo(() => (typeof can === "function" ? can("members", "update") : false), [can]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -134,8 +133,7 @@ function MemberDetailsPageInner() {
         if (cancelled) return;
         setError(e?.response?.data?.message || e?.message || "Failed to load member");
       } finally {
-        if (cancelled) return;
-        setLoading(false);
+        if (!(cancelled))setLoading(false);
       }
     })();
 
@@ -146,7 +144,6 @@ function MemberDetailsPageInner() {
 
   const name = member?.fullName || [member?.firstName, member?.lastName].filter(Boolean).join(" ") || "Member Details";
 
-  const address = [member?.streetAddress, member?.city, member?.region, member?.country].filter(Boolean).join(", ");
   const joined = member?.dateJoined ? new Date(member.dateJoined).toLocaleDateString() : "";
 
   const cells = Array.isArray(member?.cell) ? member.cell : [];
@@ -203,13 +200,12 @@ function MemberDetailsPageInner() {
 
         <div className="flex items-center gap-3">
           {memberId && (
-            <button
+            <Button variant="primary"
               type="button"
               onClick={() => guarded(() => toPage("member-form", { id: memberId }), "members", "update")}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
             >
               Edit
-            </button>
+            </Button>
           )}
         </div>
       </div>

@@ -6,6 +6,9 @@ import { useLookupValues } from "../../lookups/hooks/useLookupValues.js";
 import { getMembers } from "../../member/services/member.api.js";
 import Button from "../../../shared/components/Button/index.jsx";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -251,13 +254,13 @@ function SpecialFundForm({ open, mode, initialData, onClose, onSuccess }) {
                 </div>
               ) : (
                 <>
-                  <input
+                  <Input
                     value={memberQuery}
                     onChange={(e) => setMemberQuery(e.target.value)}
                     type="text"
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                     placeholder="Search members by name, phone, or email..."
-                  />
+                   />
                   {memberQuery.trim() ? (
                     <div className="mt-2 max-h-48 overflow-y-auto rounded-lg border border-gray-200">
                       {memberSearching ? (
@@ -286,12 +289,12 @@ function SpecialFundForm({ open, mode, initialData, onClose, onSuccess }) {
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Giver Name</label>
-              <input
+              <Input
                 value={giverName}
                 onChange={(e) => setGiverName(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="e.g. John Doe"
-              />
+               />
             </div>
 
             <div>
@@ -307,10 +310,10 @@ function SpecialFundForm({ open, mode, initialData, onClose, onSuccess }) {
                     }}
                   />
               </div>
-              <select
+              <Select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
               >
                 <option value="">Select category</option>
                 {categoryOptions.map((c) => (
@@ -318,28 +321,28 @@ function SpecialFundForm({ open, mode, initialData, onClose, onSuccess }) {
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-              <input
+              <Input
                 value={totalAmount}
                 onChange={(e) => setTotalAmount(e.target.value)}
                 type="number"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="0.00"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-              <input
+              <Input
                 value={givingDate}
                 onChange={(e) => setGivingDate(e.target.value)}
                 type="date"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-              />
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+               />
             </div>
           </div>
 
@@ -350,24 +353,23 @@ function SpecialFundForm({ open, mode, initialData, onClose, onSuccess }) {
                 {(description || "").length}/{MAX_DESCRIPTION_LENGTH}
               </div>
             </div>
-            <textarea
+            <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH))}
               maxLength={MAX_DESCRIPTION_LENGTH}
               rows={3}
-              className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+              className="mt-2"
               placeholder="e.g. Special thanksgiving seed"
-            />
+             />
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             <Button
               type="submit"

@@ -9,4 +9,13 @@ const publicHttp = axios.create({
   }
 });
 
+// Let axios set its own multipart boundary when sending FormData —
+// the hard-coded JSON header would otherwise garble file uploads.
+publicHttp.interceptors.request.use((config) => {
+  if (config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
+  }
+  return config;
+});
+
 export default publicHttp;

@@ -7,7 +7,7 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 import { attachPermissions } from "../middleware/attachPermissionsMiddleware.js";
 import { requirePermission } from "../middleware/permissionMiddleware.js";
 
-import { listLookupValues, createLookupValue, deleteLookupValue } from "../controller/lookupController.js";
+import { listLookupValues, createLookupValue, deleteLookupValue } from "../controllers/lookupController.js";
 
 const router = express.Router();
 

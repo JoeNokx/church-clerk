@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getMemberMissedServices } from "../services/attendance.api.js";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function formatDate(value) {
   if (!value) return "-";
@@ -109,26 +110,24 @@ function MissedServicesModal({ member, serviceType = "", year = "", month = "", 
             />
           ) : (
             <div className="relative overflow-x-auto">
-              <table className="min-w-full">
-                <thead className="bg-slate-100">
-                  <tr className="text-left font-semibold text-gray-500 text-xs">
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Service</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Speaker</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+              <Table>
+                <THead>
+                    <Th>Date</Th>
+                    <Th>Service</Th>
+                    <Th>Speaker</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {rows.map((s, i) => (
-                    <tr key={String(s?._id ?? i)} className="max-md:text-xs text-gray-700 text-sm">
-                      <td className="max-md:px-4 py-2.5 text-gray-900 whitespace-nowrap px-4 md:px-6">
+                    <Tr key={String(s?._id ?? i)}>
+                      <Td className="py-2.5 text-gray-900">
                         <span className="font-medium">{formatDay(s?.date) || "-"},</span> {formatDate(s?.date)}
-                      </td>
-                      <td className="max-md:px-4 py-2.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{s?.serviceType || "-"}</td>
-                      <td className="max-md:px-4 py-2.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{s?.mainSpeaker || "-"}</td>
-                    </tr>
+                      </Td>
+                      <Td className="py-2.5 text-gray-700">{s?.serviceType || "-"}</Td>
+                      <Td className="py-2.5 text-gray-700">{s?.mainSpeaker || "-"}</Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </Table>
             </div>
           )}
         </div>

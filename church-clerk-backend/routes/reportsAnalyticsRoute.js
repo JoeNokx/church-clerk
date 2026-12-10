@@ -15,7 +15,7 @@ import {
   downloadSavedReport,
   getSharedReport,
   downloadSharedReport
-} from "../controller/reportsAnalyticsController.js";
+} from "../controllers/reportsAnalyticsController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
 import { setActiveChurch } from "../middleware/activeChurchMiddleware.js";

@@ -23,8 +23,7 @@ import {
   adminDeleteSubscription,
   verifyPayment,
   updatePlan
-} from "../controller/adminBillingController.js";
-import { runDailyBillingJob } from "../cron/billingCronController.js";
+} from "../controllers/adminBillingController.js";
 
 const router = express.Router();
 
@@ -55,15 +54,5 @@ router.put("/invoices/:id/status", requirePermission("systemBilling", "update"),
 router.get("/invoices/:id/download", requirePermission("systemBilling", "read"), downloadInvoice);
 
 router.get("/webhook-logs", requirePermission("systemBilling", "read"), getWebhookLogs);
-
-router.post("/test/run-billing-cron", requirePermission("systemBilling", "runCycle"), async (req, res) => {
-  try {
-    console.log("[AdminRoute] Manual billing cron triggered");
-    await runDailyBillingJob();
-    return res.json({ message: "Billing cron completed. Check server logs for details." });
-  } catch (err) {
-    return res.status(500).json({ message: err.message });
-  }
-});
 
 export default router;

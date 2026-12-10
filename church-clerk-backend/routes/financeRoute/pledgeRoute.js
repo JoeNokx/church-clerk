@@ -1,7 +1,7 @@
 import express from "express";
 const router = express.Router();
-import {createPledge, getAllPledge, getSinglePledge, updatePledge, deletePledge, getPledgesKPI } from "../../controller/financeController/pledgeController/pledgeController.js";
-import  {createPledgePayment, getAllPledgePayments, updatePledgePayment, deletePledgePayment} from "../../controller/financeController/pledgeController/pledgePaymentController.js" 
+import {createPledge, getAllPledge, getSinglePledge, updatePledge, deletePledge, getPledgesKPI } from "../../controllers/financeController/pledgeController/pledgeController.js";
+import  {createPledgePayment, getAllPledgePayments, updatePledgePayment, deletePledgePayment} from "../../controllers/financeController/pledgeController/pledgePaymentController.js" 
 import { protect } from "../../middleware/authMiddleware.js";
 import { setActiveChurch } from "../../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../../middleware/readOnlyBranchesMiddleware.js";

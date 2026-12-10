@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import PermissionContext from "../../permissions/permission.store.js";
 import { useDashboardNavigator } from "../../../shared/hooks/useDashboardNavigator.js";
@@ -17,6 +17,9 @@ import FilterBar from "../../../shared/components/FilterBar/index.jsx";
 import MobileFilterBar from "../../../shared/components/MobileFilterBar/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Select from "../../../shared/components/Select";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const ROLE_OPTIONS = [
   { value: "team-leader", label: "Team Leader" },
@@ -50,7 +53,7 @@ function fmtDate(v) {
 function Avatar({ name, size = "md" }) {
   const parts = (name || "?").trim().split(/\s+/);
   const init = (parts[0]?.[0] || "") + (parts[1]?.[0] || "");
-  const sz = size === "sm" ? "h-7 w-7 text-[10px]" : "h-9 w-9 text-xs";
+  const sz = size === "sm" ? "h-7 w-7 text-2xs" : "h-9 w-9 text-xs";
   return (
     <div className={`${sz} rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0 select-none`}>
       {init.toUpperCase() || "?"}
@@ -108,7 +111,7 @@ function AddMemberModal({ open, team, allMembers, onClose, onSaved }) {
                 <Avatar name={`${picked.firstName} ${picked.lastName}`} size="sm" />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-gray-900 truncate">{picked.firstName} {picked.lastName}</div>
-                  {picked.phoneNumber ? <div className="text-[11px] text-gray-400">{picked.phoneNumber}</div> : null}
+                  {picked.phoneNumber ? <div className="text-caption text-gray-400">{picked.phoneNumber}</div> : null}
                 </div>
                 <button type="button" onClick={() => setPicked(null)} className="text-xs font-semibold text-blue-700 hover:underline shrink-0">Change</button>
               </div>
@@ -116,24 +119,24 @@ function AddMemberModal({ open, team, allMembers, onClose, onSaved }) {
               <>
                 <MemberSearchSelect allMembers={available} onSelect={(id) => setPicked(available.find((m) => String(m._id) === String(id)) || null)} />
                 {available.length === 0 && allMembers.length > 0 ? (
-                  <p className="mt-1 text-[11px] text-gray-400">All active members are already in this team.</p>
+                  <p className="mt-1 text-caption text-gray-400">All active members are already in this team.</p>
                 ) : null}
               </>
             )}
           </div>
           <div>
             <label className={LBL}>Role</label>
-            <select value={role} onChange={(e) => setRole(e.target.value)} className={SEL}>
+            <Select value={role} onChange={(e) => setRole(e.target.value)} className={SEL}>
               {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-            </select>
+            </Select>
           </div>
           {error ? <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4">
-          <button onClick={onClose} className="h-10 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={save} disabled={saving || !picked} className="h-10 rounded-lg bg-blue-700 px-6 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" onClick={save} disabled={saving || !picked} className="px-6">
             {saving ? "Adding…" : "Add Member"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -142,8 +145,6 @@ function AddMemberModal({ open, team, allMembers, onClose, onSaved }) {
 
 export default function TeamDetailsPage() {
   const guarded = useGuardedAction();
-  const { can } = useContext(PermissionContext) || {};
-  const canWrite = typeof can === "function" ? can("outreach", "update") : false;
 
   const { toPage } = useDashboardNavigator();
   const location = useLocation();
@@ -287,11 +288,11 @@ export default function TeamDetailsPage() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="font-bold text-gray-900 text-xl md:text-2xl truncate">{team.name}</h1>
-                <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0 ${TEAM_STATUS_STYLES[team.status] || "bg-gray-100 text-gray-500"}`}>
+                <span className={`rounded-full px-2.5 py-0.5 text-caption font-semibold shrink-0 ${TEAM_STATUS_STYLES[team.status] || "bg-gray-100 text-gray-500"}`}>
                   {team.status === "inactive" ? "Inactive" : "Active"}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-3 mt-1 text-[11px] text-gray-400">
+              <div className="flex flex-wrap gap-3 mt-1 text-caption text-gray-400">
                 <span>{members.length} {members.length === 1 ? "member" : "members"}</span>
                 {team.dateCreated ? <span>Created {fmtDate(team.dateCreated)}</span> : null}
               </div>
@@ -316,7 +317,7 @@ export default function TeamDetailsPage() {
             className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors -mb-px ${activeTab === t.key ? "border-blue-600 text-blue-700" : "border-transparent text-gray-500 hover:text-gray-700"}`}
           >
             {t.label}
-            <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${activeTab === t.key ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-500"}`}>
+            <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-2xs font-bold ${activeTab === t.key ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-500"}`}>
               {eventsLoading && t.key === "outreach" ? "…" : t.count}
             </span>
           </button>
@@ -334,13 +335,13 @@ export default function TeamDetailsPage() {
                 <div className="text-gray-500 text-xs">All members in this team</div>
               </div>
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-3">
-                {(<button
+                {(<Button variant="primary" size="sm"
                     onClick={() => guarded(() => setAddMemberOpen(true), "outreach", "update")}
-                    className="h-9 inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 shrink-0"
+                    className="cck-allow-icons"
                   >
                     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                     Add Member
-                  </button>)}
+                  </Button>)}
                 <FilterBar
                   searchValue={memberSearch}
                   onSearchChange={(v) => { setMemberSearch(v); setMembersPage(1); }}
@@ -365,25 +366,22 @@ export default function TeamDetailsPage() {
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Email</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Role</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th sticky>Member</Th>
+                      <Th>Phone</Th>
+                      <Th>Email</Th>
+                      <Th>Role</Th>
+                      <Th>Actions</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {paginatedMembers.map((m, i) => {
                       const mem = typeof m.member === "object" ? m.member : null;
                       const name = mem ? `${mem.firstName} ${mem.lastName || ""}`.trim() : String(m.member);
                       const memberId = mem?._id || (typeof m.member === "string" ? m.member : null);
                       return (
-                        <tr key={i} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}>
+                        <Tr key={i}>
+                          <Td className="text-gray-900" title={name} sticky>
                             <div className="flex items-center gap-2.5">
                               <Avatar name={name} size="sm" />
                               <div>
@@ -392,29 +390,28 @@ export default function TeamDetailsPage() {
                                   <span className="hidden sm:inline">{truncateDesktopName(name)}</span>
                                 </div>
                                 {mem?.community || mem?.address ? (
-                                  <div className="text-[11px] text-gray-400">{mem.community || mem.address}</div>
+                                  <div className="text-caption text-gray-400">{mem.community || mem.address}</div>
                                 ) : null}
                               </div>
                             </div>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{mem?.phoneNumber || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{mem?.email || "Not Specified"}</td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${m.role === "team-leader" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
+                          </Td>
+                          <Td className="text-gray-700">{mem?.phoneNumber || "Not Specified"}</Td>
+                          <Td className="text-gray-700">{mem?.email || "Not Specified"}</Td>
+                          <Td className="text-gray-700">
+                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-caption font-semibold ${m.role === "team-leader" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
                               {ROLE_LABELS[m.role] || m.role || "Volunteer"}
                             </span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td>
                             <TableKebabMenu items={[
                               memberId && { label: "View", onClick: () => toPage("member-details", { id: memberId, from: "team" }, { state: { from: "team", teamId, fromTab } }) }
                             ]} />
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             )}
             <Pagination
               pagination={{
@@ -473,50 +470,46 @@ export default function TeamDetailsPage() {
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreach</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreach Date</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th sticky>Outreach</Th>
+                      <Th>Outreach Date</Th>
+                      <Th>Location</Th>
+                      <Th>Status</Th>
+                      <Th>Actions</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {paginatedEvents.map((ev) => (
-                      <tr
+                      <Tr
                         key={ev._id}
-                        className="max-md:text-xs text-gray-700 text-sm cursor-pointer"
+                        className="cursor-pointer"
                         onClick={() => toPage("outreach-event-details", { id: ev._id, from: "teams" })}
                       >
-                        <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={ev.title}>
+                        <Td className="text-gray-900" title={ev.title} sticky>
                           <div className="text-sm font-semibold text-gray-900">
                             <span className="sm:hidden">{truncateMobileName(ev.title)}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(ev.title)}</span>
                           </div>
-                          {ev.type ? <div className="text-[11px] text-gray-400 capitalize mt-0.5">{ev.type.replace(/-/g, " ")}</div> : null}
-                        </td>
-                        <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                          {ev.type ? <div className="text-caption text-gray-400 capitalize mt-0.5">{ev.type.replace(/-/g, " ")}</div> : null}
+                        </Td>
+                        <Td className="text-gray-700">
                           {fmtDate(ev.date)}{ev.endDate ? ` – ${fmtDate(ev.endDate)}` : ""}
-                        </td>
-                        <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={ev.location || "Not Specified"}><span className="sm:hidden">{truncateMobileName(ev.location || "Not Specified")}</span><span className="hidden sm:inline">{truncateDesktopName(ev.location || "Not Specified")}</span></td>
-                        <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                          <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${EVENT_STATUS_STYLES[ev.status] || "bg-gray-100 text-gray-600"}`}>
+                        </Td>
+                        <Td className="text-gray-700" title={ev.location || "Not Specified"}><span className="sm:hidden">{truncateMobileName(ev.location || "Not Specified")}</span><span className="hidden sm:inline">{truncateDesktopName(ev.location || "Not Specified")}</span></Td>
+                        <Td className="text-gray-700">
+                          <span className={`inline-flex rounded-full px-2.5 py-0.5 text-caption font-semibold capitalize ${EVENT_STATUS_STYLES[ev.status] || "bg-gray-100 text-gray-600"}`}>
                             {ev.status}
                           </span>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6" onClick={(e) => e.stopPropagation()}>
+                        </Td>
+                        <Td onClick={(e) => e.stopPropagation()}>
                           <TableKebabMenu items={[
                             { label: "View", onClick: () => toPage("outreach-event-details", { id: ev._id, from: "teams" }) }
                           ]} />
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             )}
             <Pagination
               pagination={{

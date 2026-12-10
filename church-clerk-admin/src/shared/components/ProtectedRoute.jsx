@@ -1,13 +1,13 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../../features/Auth/useAuth.js";
-import LoadingSpinner from "./LoadingSpinner.jsx";
+import { useAuth } from "../../features/auth/useAuth.js";
+import LoadingSkeleton from "./LoadingSkeleton.jsx";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return <LoadingSpinner label="Checking session..." />;
+    return <LoadingSkeleton label="Checking session..." />;
   }
 
   if (!user) {

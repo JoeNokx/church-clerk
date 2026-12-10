@@ -22,6 +22,9 @@ import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import { SkeletonKpiCard } from "../../../shared/components/Skeleton/index.jsx";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 
 const DashboardCharts = React.lazy(() => import("../components/DashboardCharts.jsx"));
@@ -94,19 +97,6 @@ const ProspectDetailsPage = React.lazy(() => import("../../outreach/pages/Prospe
 const TeamDetailsPage = React.lazy(() => import("../../outreach/pages/TeamDetailsPage.jsx"));
 
 
-function formatPercent(value) {
-
-  const v = Number(value || 0);
-
-  const rounded = Math.round(v * 10) / 10;
-
-  const absRounded = Math.abs(rounded);
-
-  const sign = rounded > 0 ? "+" : rounded < 0 ? "-" : "";
-
-  return `${sign}${absRounded}%`;
-
-}
 
 
 function formatShortDate(value) {
@@ -135,23 +125,6 @@ function formatLongDate(value) {
 }
 
 
-function formatYmdLocal(value) {
-
-  if (!value) return "";
-
-  const d = new Date(value);
-
-  if (Number.isNaN(d.getTime())) return "";
-
-  const yyyy = d.getFullYear();
-
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-
-  const dd = String(d.getDate()).padStart(2, "0");
-
-  return `${yyyy}-${mm}-${dd}`;
-
-}
 
 
 function formatRelativeTime(value) {
@@ -408,18 +381,6 @@ function DashboardOverview({ onNavigate }) {
   const analytics = analyticsQuery.data;
   const widgets = widgetsQuery.data;
 
-  const referral = useMemo(() => {
-    const code = referralCodeQuery.data || {};
-    const history = referralHistoryQuery.data || {};
-    const referrals = Array.isArray(history?.referrals) ? history.referrals : [];
-    return {
-      totalReferrals: referrals.length,
-      totalFreeMonthsEarned: Number(code?.totalFreeMonthsEarned || 0),
-      totalFreeMonthsUsed: Number(code?.totalFreeMonthsUsed || 0),
-      freeMonthsRemaining: Number(code?.freeMonthsRemaining || 0),
-      referralBonusDays: Number(code?.referralBonusDays || 30)
-    };
-  }, [referralCodeQuery.data, referralHistoryQuery.data]);
 
   const upcomingPrograms = Array.isArray(upcomingProgramsQuery.data) ? upcomingProgramsQuery.data : [];
   const upcomingProgramsLoading = upcomingProgramsQuery.isLoading;
@@ -924,7 +885,7 @@ function DashboardOverview({ onNavigate }) {
 
               onClick={() => onNavigate("members")}
 
-              className="inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-[11px]"
+              className="inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-caption"
 
             >
 
@@ -941,27 +902,22 @@ function DashboardOverview({ onNavigate }) {
 
             {recentMembers.length ? (
 
-              <table className="w-full min-w-[520px] text-xs border-collapse">
+              <Table className="w-full min-w-[520px] text-xs border-collapse">
 
-                <thead>
+                <THead rowClassName="border-b border-gray-100">
 
-                  <tr className="border-b border-gray-100">
+                    <Th className="z-10 bg-white text-left pr-4 pl-3 font-semibold text-gray-400 uppercase tracking-wide text-2xs" sticky>Name</Th>
 
-                    <th className="sticky left-0 z-10 bg-white text-left py-2 pr-4 pl-3 font-semibold text-gray-400 uppercase tracking-wide text-[10px] whitespace-nowrap">Name</th>
+                    <Th className="text-left px-3 font-semibold text-gray-400 uppercase tracking-wide text-2xs">Phone</Th>
 
-                    <th className="text-left py-2 px-3 font-semibold text-gray-400 uppercase tracking-wide text-[10px] whitespace-nowrap">Phone</th>
+                    <Th className="text-left px-3 font-semibold text-gray-400 uppercase tracking-wide text-2xs">Age Group</Th>
 
-                    <th className="text-left py-2 px-3 font-semibold text-gray-400 uppercase tracking-wide text-[10px] whitespace-nowrap">Age Group</th>
+                    <Th className="text-left px-3 font-semibold text-gray-400 uppercase tracking-wide text-2xs">City</Th>
 
-                    <th className="text-left py-2 px-3 font-semibold text-gray-400 uppercase tracking-wide text-[10px] whitespace-nowrap">City</th>
+                    <Th className="text-left pl-3 pr-3 font-semibold text-gray-400 uppercase tracking-wide text-2xs">Registered</Th>
+          </THead>
 
-                    <th className="text-left py-2 pl-3 pr-3 font-semibold text-gray-400 uppercase tracking-wide text-[10px] whitespace-nowrap">Registered</th>
-
-                  </tr>
-
-                </thead>
-
-                <tbody className="divide-y divide-gray-50">
+                <TBody className="divide-y divide-gray-50">
 
                   {recentMembers.map((m, idx) => (
 
@@ -975,13 +931,13 @@ function DashboardOverview({ onNavigate }) {
 
                     >
 
-                      <td className="sticky left-0 z-10 bg-white group-hover:bg-gray-50 py-2.5 pr-4 pl-3 whitespace-nowrap">
+                      <Td className="group-hover:bg-gray-50 py-2.5 pr-4 pl-3" sticky>
 
                         <div className="flex items-center gap-2">
                           {(m?.profileImageUrl || m?.photoUrl) ? (
                             <img src={m.profileImageUrl || m.photoUrl} alt="" className="h-7 w-7 rounded-full object-cover border border-gray-200 shrink-0" />
                           ) : (
-                            <div className="h-7 w-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-[10px] shrink-0">
+                            <div className="h-7 w-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-2xs shrink-0">
                               {(m?.firstName || "?").slice(0, 1).toUpperCase()}
                             </div>
                           )}
@@ -994,23 +950,23 @@ function DashboardOverview({ onNavigate }) {
                           </span>
                         </div>
 
-                      </td>
+                      </Td>
 
-                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap">{m?.phoneNumber || "—"}</td>
+                      <Td className="py-2.5 px-3 text-gray-500">{m?.phoneNumber || "—"}</Td>
 
-                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap capitalize">{m?.ageGroup || "—"}</td>
+                      <Td className="py-2.5 px-3 text-gray-500 capitalize">{m?.ageGroup || "—"}</Td>
 
-                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap">{m?.city || "—"}</td>
+                      <Td className="py-2.5 px-3 text-gray-500">{m?.city || "—"}</Td>
 
-                      <td className="py-2.5 pl-3 pr-3 text-gray-500 whitespace-nowrap">{formatRelativeTime(m?.createdAt || m?.dateJoined || m?.joinedAt)}</td>
+                      <Td className="py-2.5 pl-3 pr-3 text-gray-500">{formatRelativeTime(m?.createdAt || m?.dateJoined || m?.joinedAt)}</Td>
 
                     </tr>
 
                   ))}
 
-                </tbody>
+                </TBody>
 
-              </table>
+              </Table>
 
             ) : (
 
@@ -1028,7 +984,7 @@ function DashboardOverview({ onNavigate }) {
               <div className="font-semibold text-gray-900 text-sm">Upcoming Birthdays</div>
               <div className="text-gray-500 text-xs">Sorted by soonest</div>
             </div>
-            <button type="button" onClick={openBirthdaysModal} className="inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-[11px]">
+            <button type="button" onClick={openBirthdaysModal} className="inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-caption">
               View All
               <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" stroke="currentColor" strokeWidth="2"><path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round"/></svg>
             </button>
@@ -1042,7 +998,7 @@ function DashboardOverview({ onNavigate }) {
                       {(m?.profileImageUrl || m?.photoUrl) ? (
                         <img src={m.profileImageUrl || m.photoUrl} alt="" className="rounded-full object-cover border border-gray-200" style={{width:28,height:28,minWidth:28}} />
                       ) : (
-                        <div className="cck-avatar-initial rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-[10px]" style={{width:28,height:28,minWidth:28}}>
+                        <div className="cck-avatar-initial rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-2xs" style={{width:28,height:28,minWidth:28}}>
                           {(m?.firstName || "?").slice(0, 1).toUpperCase()}
                         </div>
                       )}
@@ -1060,7 +1016,7 @@ function DashboardOverview({ onNavigate }) {
                       {(m?.profileImageUrl || m?.photoUrl) ? (
                         <img src={m.profileImageUrl || m.photoUrl} alt="" className="rounded-full object-cover border border-gray-200" style={{width:28,height:28,minWidth:28}} />
                       ) : (
-                        <div className="cck-avatar-initial rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-[10px]" style={{width:28,height:28,minWidth:28}}>
+                        <div className="cck-avatar-initial rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-2xs" style={{width:28,height:28,minWidth:28}}>
                           {(m?.firstName || "?").slice(0, 1).toUpperCase()}
                         </div>
                       )}
@@ -1088,7 +1044,7 @@ function DashboardOverview({ onNavigate }) {
               <div className="font-semibold text-gray-900 text-sm">Upcoming Programs</div>
               <div className="text-gray-500 text-xs">Next scheduled programs</div>
             </div>
-            <button type="button" onClick={() => onNavigate("programs")} className="inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-[11px]">
+            <button type="button" onClick={() => onNavigate("programs")} className="inline-flex items-center gap-0.5 text-blue-600 hover:text-blue-800 text-caption">
               View All
               <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" stroke="currentColor" strokeWidth="2"><path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round"/></svg>
             </button>
@@ -1222,7 +1178,7 @@ function DashboardOverview({ onNavigate }) {
 
               <div className="flex items-center gap-2 flex-wrap">
 
-                <input
+                <Input
 
                   value={birthdaysSearch}
 
@@ -1236,17 +1192,17 @@ function DashboardOverview({ onNavigate }) {
 
                   placeholder="Search by name, phone, or ID"
 
-                  className="flex-1 min-w-[160px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400 text-sm"
+                  className="flex-1 min-w-[160px]"
 
-                />
+                 />
 
-                <select
+                <Select
 
                   value={birthdaysMonthFilter}
 
                   onChange={(e) => { setBirthdaysMonthFilter(e.target.value); setBirthdaysPage(1); }}
 
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 text-sm shrink-0"
+                  className="shrink-0"
 
                 >
 
@@ -1258,7 +1214,7 @@ function DashboardOverview({ onNavigate }) {
 
                   ))}
 
-                </select>
+                </Select>
 
               </div>
 

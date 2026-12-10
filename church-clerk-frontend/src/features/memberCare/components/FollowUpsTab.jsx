@@ -13,6 +13,11 @@ import MobileFilterBar from "../../../shared/components/MobileFilterBar/index.js
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import VisitForm from "./VisitForm.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const INP = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500";
 const SEL = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500 bg-white";
@@ -39,13 +44,13 @@ function subjectPhone(fu) {
 // Register the follow-up's person belongs to — prospect, visitor, or member.
 export function SubjectTag({ fu }) {
   if (fu?.visitor) {
-    return <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Visitor</span>;
+    return <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-2xs font-semibold text-emerald-700">Visitor</span>;
   }
   if (fu?.member) {
-    return <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Member</span>;
+    return <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-2xs font-semibold text-blue-700">Member</span>;
   }
   if (fu?.prospect) {
-    return <span className="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">Prospect</span>;
+    return <span className="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-2xs font-semibold text-indigo-700">Prospect</span>;
   }
   return null;
 }
@@ -63,7 +68,7 @@ const STATUS_STYLES = {
 export function StatusBadge({ status }) {
   const cls = STATUS_STYLES[status] || "bg-gray-100 text-gray-600";
   const label = status?.replace(/-/g, " ") || "Not Specified";
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${cls}`}>{label}</span>;
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-caption font-semibold capitalize ${cls}`}>{label}</span>;
 }
 
 // ── Follow-Up Form Modal ──────────────────────────────────────────
@@ -195,10 +200,10 @@ export function FollowUpFormModal({ open, mode, initialData, prospects, events, 
                   </div>
                   <div>
                     <label className={LBL}>Outreach Event <span className="text-red-500">*</span></label>
-                    <select value={form.outreachEvent} onChange={(e) => set("outreachEvent", e.target.value)} className={SEL}>
+                    <Select value={form.outreachEvent} onChange={(e) => set("outreachEvent", e.target.value)} className={SEL}>
                       <option value="">Select event…</option>
                       {events.map((ev) => <option key={ev._id} value={ev._id}>{ev.title}</option>)}
-                    </select>
+                    </Select>
                   </div>
                 </>
               ) : subjectType === "visitor" ? (
@@ -225,11 +230,11 @@ export function FollowUpFormModal({ open, mode, initialData, prospects, events, 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Scheduled Date <span className="text-red-500">*</span></label>
-              <input type="date" value={form.scheduledDate} onChange={(e) => set("scheduledDate", e.target.value)} className={INP} />
+              <Input type="date" value={form.scheduledDate} onChange={(e) => set("scheduledDate", e.target.value)} className={INP}  />
             </div>
             <div>
               <label className={LBL}>Method</label>
-              <select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
+              <Select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
                 <option value="call">Call</option>
                 <option value="whatsapp">WhatsApp</option>
                 <option value="sms">SMS</option>
@@ -239,13 +244,13 @@ export function FollowUpFormModal({ open, mode, initialData, prospects, events, 
                 <option value="church-visit">Church Visit</option>
                 <option value="personal-meeting">Personal Meeting</option>
                 <option value="care-case">Care Case</option>
-              </select>
+              </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Status</label>
-              <select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
+              <Select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
                 <option value="pending">Pending</option>
                 <option value="contacted">Contacted</option>
                 <option value="no-response">No Response</option>
@@ -253,16 +258,16 @@ export function FollowUpFormModal({ open, mode, initialData, prospects, events, 
                 <option value="completed">Completed</option>
                 <option value="not-interested">Not Interested</option>
                 <option value="connected-to-church">Connected to Church</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Next Follow-Up</label>
-              <input type="date" value={form.nextFollowUpDate} onChange={(e) => set("nextFollowUpDate", e.target.value)} className={INP} />
+              <Input type="date" value={form.nextFollowUpDate} onChange={(e) => set("nextFollowUpDate", e.target.value)} className={INP}  />
             </div>
           </div>
           <div>
             <label className={LBL}>Notes / Outcome</label>
-            <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} placeholder="e.g. Called to check on her — recovering well" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} placeholder="e.g. Called to check on her — recovering well" className="text-gray-800 resize-none"  />
           </div>
           <div>
             <label className={LBL}>Assigned To <span className="text-red-500">*</span></label>
@@ -271,10 +276,10 @@ export function FollowUpFormModal({ open, mode, initialData, prospects, events, 
           {error ? <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg bg-blue-700 px-6 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+          <Button variant="secondary" size="lg" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" onClick={handleSubmit} disabled={saving} className="px-6">
             {saving ? "Saving…" : mode === "edit" ? "Update" : "Schedule"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -345,7 +350,7 @@ export function FollowUpDetailsModal({ open, followUp, onClose }) {
           ) : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Close</button>
+          <Button variant="secondary" size="lg" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -440,10 +445,10 @@ export default function FollowUpsTab({ setHeaderAction }) {
   useEffect(() => {
     if (!setHeaderAction) return;
     setHeaderAction(
-      <button onClick={() => guarded(() => { setEditingFU(null); setFormMode("create"); setFormOpen(true); }, "memberCare", "create")} className="cck-allow-icons h-9 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 shrink-0">
+      <Button variant="primary" size="sm" onClick={() => guarded(() => { setEditingFU(null); setFormMode("create"); setFormOpen(true); }, "memberCare", "create")} className="cck-allow-icons">
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         Schedule
-      </button>
+      </Button>
     );
     return () => setHeaderAction(null);
   }, [setHeaderAction]);
@@ -624,21 +629,19 @@ export default function FollowUpsTab({ setHeaderAction }) {
 
         {loading && view === "all" ? (
           <div className="overflow-x-auto animate-pulse">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left font-semibold text-gray-500 text-xs">
-                  {[0,1,2,3,4,5,6].map(i => <th key={i} className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6"><div className="h-3 w-12 rounded bg-gray-200" /></th>)}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <Table>
+              <THead>
+                  {[0,1,2,3,4,5,6].map(i => <Th key={i}><div className="h-3 w-12 rounded bg-gray-200" /></Th>)}
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {[0,1,2,3].map(i => (
-                  <tr key={i} className="text-sm">
-                    <td className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6"><div className="flex items-center gap-3"><div className="h-8 w-8 rounded-lg bg-gray-200" /><div className="h-4 w-24 rounded bg-gray-200" /></div></td>
-                    {[0,1,2,3,4].map(j => <td key={j} className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-20 rounded bg-gray-200" /></td>)}
-                  </tr>
+                  <Tr key={i}>
+                    <Td className="py-3"><div className="flex items-center gap-3"><div className="h-8 w-8 rounded-lg bg-gray-200" /><div className="h-4 w-24 rounded bg-gray-200" /></div></Td>
+                    {[0,1,2,3,4].map(j => <Td key={j} className="py-3"><div className="h-4 w-20 rounded bg-gray-200" /></Td>)}
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
         ) : overdueItems.length === 0 ? (
           <EmptyState
@@ -656,20 +659,17 @@ export default function FollowUpsTab({ setHeaderAction }) {
               : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Person</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Scheduled</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Next Follow-Up</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Assigned To</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead rowClassName="md:max-lg:text-sm">
+                  <Th sticky>Person</Th>
+                  <Th>Type</Th>
+                  <Th>Scheduled</Th>
+                  <Th>Next Follow-Up</Th>
+                  <Th>Status</Th>
+                  <Th>Assigned To</Th>
+                  <Th>Actions</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {itemsToRender.map((fu) => (
                   <FollowUpRow
                     key={fu._id} fu={fu}
@@ -680,9 +680,8 @@ export default function FollowUpsTab({ setHeaderAction }) {
                     onLogVisit={(x) => setLogVisitFU(x)}
                   />
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         )}
 
         {view === "all" ? (

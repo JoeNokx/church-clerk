@@ -5,7 +5,7 @@ const router = express.Router();
 
 
 
-import {registerUser, loginUser, logoutUser, updatePassword, verifyEmail, verificationStatus, resendEmailVerification, forgotPassword, resetPassword} from "../controller/authController.js"
+import {registerUser, loginUser, logoutUser, updatePassword, verifyEmail, verificationStatus, resendEmailVerification, forgotPassword, resetPassword} from "../controllers/authController.js"
 
 
 

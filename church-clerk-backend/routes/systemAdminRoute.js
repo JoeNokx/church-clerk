@@ -23,16 +23,16 @@ import {
   rejectChurchSenderId,
   verifyUserEmailByAdmin,
   delegateChurchSession
-} from "../controller/systemAdminController.js";
+} from "../controllers/systemAdminController.js";
 import {
   listSystemInAppAnnouncements,
   getSystemInAppAnnouncementById,
   createSystemInAppAnnouncement,
   updateSystemInAppAnnouncement,
   deleteSystemInAppAnnouncement
-} from "../controller/systemInAppAnnouncementController.js";
-import { runBillingCycle, runBillingCycleForChurch } from "../controller/billingController/subscriptionController.js";
-import { getSystemSettings, updateSystemSettings } from "../controller/systemSettingsController.js";
+} from "../controllers/systemInAppAnnouncementController.js";
+import { runBillingCycle, runBillingCycleForChurch } from "../controllers/billingController/subscriptionController.js";
+import { getSystemSettings, updateSystemSettings } from "../controllers/systemSettingsController.js";
 import {
   getPermissionCatalog,
   listRoles,
@@ -40,13 +40,13 @@ import {
   updateRole,
   getRoleById,
   deleteRole
-} from "../controller/roleController.js";
+} from "../controllers/roleController.js";
 import {
   getAllSupportRequests,
   getOpenTicketCount,
   getSupportRequestById,
   updateSupportRequestStatus
-} from "../controller/supportRequestController.js";
+} from "../controllers/supportRequestController.js";
 import { protectAdmin } from "../middleware/authMiddleware.js";
 import requireSystemRole from "../middleware/requireSystemRole.js";
 import { attachPermissions } from "../middleware/attachPermissionsMiddleware.js";
@@ -342,7 +342,7 @@ router.patch(
 );
 
 router.post(
-  "/dev/billing/run-cycle",
+  "/billing/run-cycle",
   protectAdmin,
   attachPermissions,
   requireSystemRole,

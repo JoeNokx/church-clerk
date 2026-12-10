@@ -4,6 +4,8 @@ import PermissionContext from "../../permissions/permission.store.js";
 import BudgetingContext from "../budgeting.store.js";
 import Button from "../../../shared/components/Button/index.jsx";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Textarea from "../../../shared/components/Textarea";
 
 function formatYmdLocal(value) {
   if (!value) return "";
@@ -147,72 +149,71 @@ function BudgetingForm({ open, mode, initialData, onClose, onSuccess }) {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Budget name <span className="text-red-500">*</span></label>
-              <input
+              <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="e.g. 2026 Annual Budget"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Financial year <span className="text-red-500">*</span></label>
-              <input
+              <Input
                 value={fiscalYear}
                 onChange={(e) => setFiscalYear(e.target.value)}
                 type="number"
                 required
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="e.g. 2026"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Budget Period Start <span className="text-red-500">*</span></label>
-              <input
+              <Input
                 value={periodFrom}
                 onChange={(e) => setPeriodFrom(e.target.value)}
                 type="date"
                 required
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-              />
+                className="mt-2 md:h-12"
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Budget Period End <span className="text-red-500">*</span></label>
-              <input
+              <Input
                 value={periodTo}
                 onChange={(e) => setPeriodTo(e.target.value)}
                 type="date"
                 required
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-              />
+                className="mt-2 md:h-12"
+               />
             </div>
 
             <div className="md:col-span-3">
               <label className="block font-semibold text-gray-500 text-xs">
                 Description <span className="font-normal text-gray-400">(optional)</span>
               </label>
-              <textarea
+              <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 2000))}
                 rows={3}
                 maxLength={2000}
-                className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-gray-700 text-sm"
+                className="mt-2"
                 placeholder="What is this budget for? e.g. Annual operations and ministry plans for 2026."
-              />
+               />
             </div>
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             <Button
               type="submit"

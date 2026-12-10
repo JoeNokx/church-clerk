@@ -22,7 +22,7 @@ function BillingIntervalToggle({ value, onChange, savingsByInterval = {} }) {
           >
             {label}
             {pct > 0 ? (
-              <span className="pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
+              <span className="pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-2xs font-bold text-green-700">
                 Save {pct}%
               </span>
             ) : null}

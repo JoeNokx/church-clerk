@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../useAuth.js";
 import { createChurch, searchHeadquartersChurches, searchBranchChurches } from "../../church/services/church.api.js";
 import AuthCard from "../components/AuthCard.jsx";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import Select from "react-select";
 import currencyCodes from "currency-codes";
@@ -12,6 +12,7 @@ import { AFRICAN_COUNTRY_CODES } from "../../../shared/utils/africanCountries.js
 import { AFRICAN_CURRENCY_CODES } from "../../../shared/utils/africanCurrencies.js";
 import Button from "../../../shared/components/Button/index.jsx";
 import { focusFirstInvalid, fieldFromServerMessage } from "../utils/fieldErrors.js";
+import Input from "../../../shared/components/Input";
 
 const STEPS = [
   { label: "Church", fields: ["name", "type", "parentChurch"] },
@@ -157,7 +158,7 @@ function RegisterChurch() {
     return currencyOptions.find((o) => String(o.value) === cur) || { value: cur, label: cur };
   }, [currency, currencyOptions]);
 
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -415,7 +416,7 @@ function RegisterChurch() {
                     i + 1
                   )}
                 </span>
-                <span className={`text-[11px] font-medium ${active || done ? "text-gray-900" : "text-gray-400"}`}>{s.label}</span>
+                <span className={`text-caption font-medium ${active || done ? "text-gray-900" : "text-gray-400"}`}>{s.label}</span>
               </div>
               {i < STEPS.length - 1 && <span className={`mx-2 mb-5 h-px flex-1 ${done ? "bg-blue-900" : "bg-gray-200"}`} />}
             </li>
@@ -427,14 +428,14 @@ function RegisterChurch() {
         {step === 0 && (<>
         <div data-invalid={Boolean(fieldErrors.name)}>
           <label className="block font-medium text-gray-700 mb-1 text-sm">Church Name <span className="text-red-500">*</span></label>
-          <input
+          <Input
             type="text"
             placeholder="e.g. Grace Assembly Church"
             value={name}
             onChange={(e) => { setName(e.target.value); clearFieldError("name"); }}
             aria-invalid={Boolean(fieldErrors.name)}
             className={inputCls("name")}
-          />
+           />
           {fieldError("name")}
         </div>
 
@@ -467,14 +468,14 @@ function RegisterChurch() {
                 ))}
               </div>
             )}
-            <input
+            <Input
               type="text"
               placeholder="Search branch churches to link"
               value={branchSearch}
               onChange={(e) => { setBranchSearch(e.target.value); setBranchDropdownOpen(true); }}
               onFocus={() => setBranchDropdownOpen(true)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-3 md:py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
-            />
+              className="md:py-2.5 focus:ring-blue-900 focus:border-blue-900"
+             />
             {branchDropdownOpen && (
               <div className="absolute z-20 mt-2 w-full rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden">
                 <div className="max-h-44 overflow-y-auto no-scrollbar">
@@ -516,7 +517,7 @@ function RegisterChurch() {
           <div ref={hqBoxRef} data-invalid={Boolean(fieldErrors.parentChurch)} className="relative">
             <label className="block font-medium text-gray-700 mb-1 text-sm">Parent Church ID (HQ) (optional)</label>
             <input type="hidden" name="parentId" value={parentChurchId} />
-            <input
+            <Input
               type="text"
               placeholder="Search headquarters church (optional)"
               value={hqSearch}
@@ -530,7 +531,7 @@ function RegisterChurch() {
               onFocus={() => setHqDropdownOpen(true)}
               aria-invalid={Boolean(fieldErrors.parentChurch)}
               className={inputCls("parentChurch")}
-            />
+             />
             {fieldError("parentChurch")}
 
             {selectedHqLabel && parentChurchId ? (
@@ -581,14 +582,14 @@ function RegisterChurch() {
         {step === 1 && (<>
         <div data-invalid={Boolean(fieldErrors.pastor)}>
           <label className="block font-medium text-gray-700 mb-1 text-sm">Pastor's Name <span className="text-red-500">*</span></label>
-          <input
+          <Input
             type="text"
             placeholder="e.g. Rev. John Mensah"
             value={pastor}
             onChange={(e) => { setPastor(e.target.value); clearFieldError("pastor"); }}
             aria-invalid={Boolean(fieldErrors.pastor)}
             className={inputCls("pastor")}
-          />
+           />
           {fieldError("pastor")}
         </div>
 
@@ -604,14 +605,14 @@ function RegisterChurch() {
 
         <div data-invalid={Boolean(fieldErrors.email)}>
           <label className="block font-medium text-gray-700 mb-1 text-sm">Church Email (optional)</label>
-          <input
+          <Input
             type="email"
             placeholder="e.g. name@example.com"
             value={email}
             onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }}
             aria-invalid={Boolean(fieldErrors.email)}
             className={inputCls("email")}
-          />
+           />
           {fieldError("email")}
         </div>
         </>)}
@@ -683,26 +684,26 @@ function RegisterChurch() {
 
         <div data-invalid={Boolean(fieldErrors.city)}>
           <label className="block font-medium text-gray-700 mb-1 text-sm">City <span className="text-red-500">*</span></label>
-          <input
+          <Input
             type="text"
             placeholder="e.g. Accra"
             value={city}
             onChange={(e) => { setCity(e.target.value); clearFieldError("city"); }}
             aria-invalid={Boolean(fieldErrors.city)}
             className={inputCls("city")}
-          />
+           />
           {fieldError("city")}
         </div>
 
         <div>
           <label className="block font-medium text-gray-700 mb-1 text-sm">Location (optional)</label>
-          <input
+          <Input
             type="text"
             placeholder="e.g. 12 Main Street"
             value={streetAddress}
             onChange={(e) => setStreetAddress(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-3 md:py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
-          />
+            className="md:py-2.5 focus:ring-blue-900 focus:border-blue-900"
+           />
         </div>
         </>)}
 
@@ -740,24 +741,24 @@ function RegisterChurch() {
 
         <div>
           <label className="block font-medium text-gray-700 mb-1 text-sm">Founded Date (optional)</label>
-          <input
+          <Input
             type="date"
             value={foundedDate}
             onChange={(e) => setFoundedDate(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-3 md:py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
-          />
+            className="md:py-2.5 focus:ring-blue-900 focus:border-blue-900"
+           />
         </div>
 
         <div data-invalid={Boolean(fieldErrors.referralCodeInput)}>
           <label className="block font-medium text-gray-700 mb-1 text-sm">Referral Code (optional)</label>
-          <input
+          <Input
             type="text"
             placeholder="e.g. GRACE2026"
             value={referralCodeInput}
             onChange={(e) => { setReferralCodeInput(e.target.value); clearFieldError("referralCodeInput"); }}
             aria-invalid={Boolean(fieldErrors.referralCodeInput)}
             className={inputCls("referralCodeInput")}
-          />
+           />
           {fieldError("referralCodeInput")}
         </div>
 

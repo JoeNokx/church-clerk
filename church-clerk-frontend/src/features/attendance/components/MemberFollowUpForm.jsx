@@ -2,6 +2,10 @@ import { useState } from "react";
 import { createMemberFollowUp, updateFollowUp } from "../../outreach/services/outreach.api.js";
 import { MemberMultiPicker } from "../../budgeting/components/EntityPicker.jsx";
 import { assigneeChips } from "../../../shared/utils/followUps.js";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
+import Button from "../../../shared/components/Button";
 
 const INP = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500";
 const SEL = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500 bg-white";
@@ -81,27 +85,27 @@ export function MemberFollowUpForm({ member, followUp = null, defaultNotes = "",
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Scheduled Date <span className="text-red-500">*</span></label>
-              <input type="date" value={form.scheduledDate} onChange={(e) => set("scheduledDate", e.target.value)} className={INP} />
+              <Input type="date" value={form.scheduledDate} onChange={(e) => set("scheduledDate", e.target.value)} className={INP}  />
             </div>
             <div>
               <label className={LBL}>Method</label>
-              <select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
+              <Select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
                 {Object.entries(METHOD_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Status</label>
-              <select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
+              <Select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
                 {["pending", "contacted", "no-response", "rescheduled", "completed", "not-interested", "connected-to-church"].map((s) => (
                   <option key={s} value={s} className="capitalize">{s.replace(/-/g, " ")}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Next Follow-Up</label>
-              <input type="date" value={form.nextFollowUpDate} onChange={(e) => set("nextFollowUpDate", e.target.value)} className={INP} />
+              <Input type="date" value={form.nextFollowUpDate} onChange={(e) => set("nextFollowUpDate", e.target.value)} className={INP}  />
             </div>
           </div>
           <div>
@@ -110,15 +114,15 @@ export function MemberFollowUpForm({ member, followUp = null, defaultNotes = "",
           </div>
           <div>
             <label className={LBL}>Notes / Outcome</label>
-            <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} placeholder="e.g. Called to check on her — recovering well" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} placeholder="e.g. Called to check on her — recovering well" className="text-gray-800 resize-none"  />
           </div>
           {formError ? <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{formError}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg bg-blue-700 px-6 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+          <Button variant="secondary" size="lg" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" onClick={handleSubmit} disabled={saving} className="px-6">
             {saving ? "Saving…" : editing ? "Update" : "Schedule"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

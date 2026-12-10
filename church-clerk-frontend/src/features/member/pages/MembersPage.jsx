@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useDashboardNavigator } from "../../../shared/hooks/useDashboardNavigator.js";
 import PermissionContext from "../../permissions/permission.store.js";
@@ -29,6 +29,8 @@ import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import QRCodeModal from "../../../shared/components/QRCodeModal/index.jsx";
 import { MEMBER_IMPORT_FIELDS } from "../memberFields.js";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const BASE_URL = typeof window !== "undefined" ? window.location.origin : "https://churchclerkapp.com";
 
@@ -72,37 +74,35 @@ function ImportDataTable({ title, rows, showReasons, tone = "default", onEdit })
         <div className={`font-semibold text-sm ${isError ? "text-red-700" : "text-gray-900"}`}>{title}</div>
       </div>
       <div className="max-h-80 overflow-auto">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left font-semibold text-gray-500 text-xs">
-              <th className="px-4 py-2 whitespace-nowrap">Row</th>
+        <Table>
+          <THead>
+              <Th>Row</Th>
               {IMPORT_COLUMNS.map((c) => (
-                <th key={c.key} className="px-4 py-2 whitespace-nowrap">{c.label}</th>
+                <Th key={c.key}>{c.label}</Th>
               ))}
-              {showReasons ? <th className="px-4 py-2 whitespace-nowrap">Reasons</th> : null}
-              {typeof onEdit === "function" ? <th className="px-4 py-2 whitespace-nowrap">Action</th> : null}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+              {showReasons ? <Th>Reasons</Th> : null}
+              {typeof onEdit === "function" ? <Th>Action</Th> : null}
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {rows.map((r) => {
               const p = r?.payload || {};
               return (
-                <tr key={r?.rowNumber} className="text-gray-700 text-sm">
-                  <td className="px-4 py-2 whitespace-nowrap">{r?.rowNumber ?? "—"}</td>
+                <Tr key={r?.rowNumber}>
+                  <Td className="py-2">{r?.rowNumber ?? "—"}</Td>
                   {IMPORT_COLUMNS.map((c) => {
                     const val = c.key === "phoneNumber"
                       ? String(p?.phoneNumber || p?.phoneNumberRaw || "") || "—"
                       : String(p?.[c.key] ?? "") || "—";
                     return (
-                      <td key={c.key} className="px-4 py-2 whitespace-nowrap">
+                      <Td key={c.key} className="py-2">
                         {c.key === "note" ? (
                           <span className="block max-w-[180px] truncate" title={val === "—" ? undefined : val}>{val}</span>
                         ) : val}
-                      </td>
+                      </Td>
                     );
                   })}
                   {showReasons ? (
-                    <td className="px-4 py-2 text-red-600 align-top">
+                    <Td className="py-2 text-red-600 align-top">
                       {Array.isArray(r?.reasons) ? (
                         <div
                           className="line-clamp-2 max-w-[280px] text-xs leading-5"
@@ -111,47 +111,36 @@ function ImportDataTable({ title, rows, showReasons, tone = "default", onEdit })
                           {r.reasons.join(" • ")}
                         </div>
                       ) : "—"}
-                    </td>
+                    </Td>
                   ) : null}
                   {typeof onEdit === "function" ? (
-                    <td className="px-4 py-2 whitespace-nowrap">
-                      <button
+                    <Td className="py-2">
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => onEdit(r)}
-                        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
                       >
                         Edit
-                      </button>
-                    </td>
+                      </Button>
+                    </Td>
                   ) : null}
-                </tr>
+                </Tr>
               );
             })}
-          </tbody>
-        </table>
+          </TBody>
+        </Table>
       </div>
     </div>
   );
 }
 
 function MembersPageInner() {
-  const { can } = useContext(PermissionContext) || {};
-  const { user } = useContext(AuthContext) || {};
   const store = useContext(MemberContext);
-  const churchCtx = useContext(ChurchContext);
   const location = useLocation();
   const { toPage } = useDashboardNavigator();
   const guarded = useGuardedAction();
 
-  const canEditChurch = churchCtx?.activeChurch?._id ? churchCtx?.activeChurch?.canEdit !== false : true;
 
-  const canCreate = useMemo(() => (typeof can === "function" ? can("members", "create") : false), [can]);
-  const canImport = useMemo(() => (typeof can === "function" ? can("members", "import") : false), [can]);
 
-  const isChurchAdmin = useMemo(() => {
-    const raw = String(user?.role || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
-    return raw === "churchclerkadmin";
-  }, [user?.role]);
 
   const [regLinkOpen, setRegLinkOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -505,24 +494,24 @@ function MembersPageInner() {
           {/* Single Add Member button with popup — all items inside are writes; hide entirely when read-only */}
           {(<div className="relative">
             <div className="inline-flex rounded-lg bg-blue-600 shadow-sm overflow-hidden">
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => openCreate())}
-                className="cck-allow-icons inline-flex items-center gap-2 px-3 py-2.5 font-semibold text-white hover:bg-blue-700 active:bg-blue-800 text-sm"
+                className="cck-allow-icons active:bg-blue-800"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Member
-              </button>
+              </Button>
               <div className="w-0.5 bg-white/40 my-1.5" />
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => setMobileAddOpen((v) => !v))}
-                className="cck-allow-icons inline-flex items-center px-2.5 py-2.5 font-semibold text-white hover:bg-blue-700 active:bg-blue-800 text-sm"
+                className="cck-allow-icons px-2.5 active:bg-blue-800"
               >
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                   <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              </button>
+              </Button>
             </div>
             {mobileAddOpen ? (
               <>
@@ -701,14 +690,13 @@ function MembersPageInner() {
                     <div className="font-semibold text-gray-900 text-sm">1) Download Excel Template</div>
                     <div className="mt-1 text-gray-500 text-xs">Use the template to ensure headers match.</div>
                     <div className="mt-3">
-                      <button
+                      <Button variant="primary"
                         type="button"
                         disabled={importLoading}
                         onClick={() => guarded(downloadTemplate, "members", "import")}
-                        className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
                       >
                         {importLoading ? "Working…" : "Download Template"}
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -774,7 +762,7 @@ function MembersPageInner() {
                         ) : null}
                       </div>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button variant="secondary"
                           type="button"
                           disabled={importLoading}
                           onClick={() => guarded(() => {
@@ -782,18 +770,16 @@ function MembersPageInner() {
                             setImportPreview(null);
                             setImportResult(null);
                           }, "members", "import")}
-                          className="whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
                         >
                           Choose another file
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="primary"
                           type="button"
                           disabled={importLoading || !(importPreview?.summary?.valid > 0)}
                           onClick={() => guarded(runImport, "members", "import")}
-                          className="whitespace-nowrap rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
                         >
                           {importLoading ? "Importing…" : "Import Valid Rows"}
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -835,13 +821,12 @@ function MembersPageInner() {
                         ) : null}
                       </div>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button variant="primary"
                           type="button"
                           onClick={() => guarded(() => setImportOpen(false), "members", "import")}
-                          className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm"
                         >
                           Done
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -928,22 +913,20 @@ function MembersPageInner() {
               </div>
 
               <div className="mt-5 flex items-center justify-end gap-2">
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={closeEditRow}
                   disabled={editSaving}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button variant="primary"
                   type="button"
                   onClick={saveEditRow}
                   disabled={editSaving}
-                  className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
                 >
                   {editSaving ? "Validating…" : "Save & Validate"}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -989,13 +972,12 @@ function MembersPageInner() {
                       <div className="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-gray-700 text-xs font-mono break-all">
                         {regLink}
                       </div>
-                      <button
+                      <Button variant="secondary"
                         type="button"
                         onClick={handleCopy}
-                        className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2.5 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
                       >
                         {regLinkCopied ? "Copied!" : "Copy"}
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -1004,36 +986,35 @@ function MembersPageInner() {
                   </div>
 
                   <div className="flex flex-col gap-2 md:flex-row">
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={handleGenerate}
                       disabled={regLinkLoading}
-                      className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
+                      className="flex-1"
                     >
                       Generate New Link
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="dangerSoft"
                       type="button"
                       onClick={handleRevoke}
                       disabled={regLinkLoading}
-                      className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm"
+                      className="flex-1"
                     >
                       Revoke Link
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : (
                 <>
                   <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-4 text-center">
                     <div className="text-gray-500 text-sm mb-3">No active registration link. Generate one to start sharing.</div>
-                    <button
+                    <Button variant="primary"
                       type="button"
                       onClick={handleGenerate}
                       disabled={regLinkLoading}
-                      className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm"
                     >
                       Generate Link
-                    </button>
+                    </Button>
                   </div>
                 </>
               )}
@@ -1059,35 +1040,34 @@ function MembersPageInner() {
               QR code is <span className="font-semibold">active</span>. Anyone who scans it can register as a church member.
             </div>
             <div className="flex flex-col gap-2 md:flex-row">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={handleQrGenerate}
                 disabled={qrLoading}
-                className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
+                className="flex-1"
               >
                 Generate New QR Code
-              </button>
-              <button
+              </Button>
+              <Button variant="dangerSoft"
                 type="button"
                 onClick={handleQrRevoke}
                 disabled={qrLoading}
-                className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm"
+                className="flex-1"
               >
                 Revoke QR Code
-              </button>
+              </Button>
             </div>
           </>
         ) : (
           <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-4 text-center">
             <div className="text-gray-500 text-sm mb-3">No active registration QR code. Generate one to start sharing.</div>
-            <button
+            <Button variant="primary"
               type="button"
               onClick={handleQrGenerate}
               disabled={qrLoading}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm"
             >
               Generate QR Code
-            </button>
+            </Button>
           </div>
         )}
       </QRCodeModal>
@@ -1100,13 +1080,12 @@ function MembersPageInner() {
             <div className="font-semibold text-gray-900 text-lg">Limit Reached</div>
             <p className="mt-2 text-gray-600 text-sm">{renderLimitMessage(limitMessage)}</p>
             <div className="mt-5 flex justify-end">
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={() => setLimitModalOpen(false)}
-                className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

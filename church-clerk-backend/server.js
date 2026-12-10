@@ -19,7 +19,7 @@ import { impersonationNotificationMiddleware } from "./middleware/impersonationN
 import { startNotificationWorker } from "./services/notificationWorker.js";
 import { startSystemInAppAnnouncementWorker } from "./services/systemInAppAnnouncementWorker.js";
 import { startAnnouncementMessagingWorker } from "./services/announcementMessagingWorker.js";
-import { startBillingCronWorker } from "./cron/billingCronController.js";
+import { startBillingCronWorker } from "./cron/billingCron.js";
 import { seedDefaultRoles } from "./services/roleSeeder.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -39,7 +39,17 @@ app.use(
     origin: function(origin, callback) {
       if (!origin) return callback(null, true);
 
-      const isLocal = origin.includes("localhost");
+      let hostname = "";
+      try {
+        hostname = new URL(origin).hostname;
+      } catch {
+        hostname = "";
+      }
+      const isLocal =
+        hostname === "localhost" ||
+        hostname === "127.0.0.1" ||
+        hostname === "::1" ||
+        hostname.endsWith(".localhost");
       const isMainApp = origin === "https://app.churchclerkapp.com";
       const isAdmin = origin === "https://admin.churchclerkapp.com" || origin === "https://churchclerk-admin.onrender.com";
       const isSubdomain = /^https:\/\/.*\.churchclerkapp\.com$/.test(origin);
@@ -69,7 +79,10 @@ app.use(compression());
 
 const isPaystackWebhookRoute = (req) => {
   const url = String(req.originalUrl || "");
-  return url.startsWith("/api/v1/subscription/webhooks/paystack");
+  return (
+    url.startsWith("/api/v1/subscription/webhooks/paystack") ||
+    url.startsWith("/api/v1/announcement/wallet/webhooks/paystack")
+  );
 };
 
 const isAfricasTalkingWebhookRoute = (req) => {
@@ -84,7 +97,12 @@ const isPublicRegistrationRoute = (req) => {
 
 const sanitizeXssString = (value) => {
   if (typeof value !== "string") return value;
-  return value.replace(/<[^>]*>/g, "");
+  // Only strip things that look like real tags (<a>, </div>, <img ...>, <!-- -->)
+  // so innocent text like "children < 12" or "a > b" survives.
+  return value
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<\/?[a-zA-Z][^>]*>/g, "")
+    .replace(/<![^>]*>/g, "");
 };
 
 const sanitizeXssInPlace = (obj) => {
@@ -417,12 +435,25 @@ app.use((err, req, res, next) => {
   if (status >= 500) {
     return res.status(status).json({ status: "error", message: "Server error" });
   }
+  // Mongoose internals (schema paths, cast failures) must not reach clients.
+  if (err?.name === "CastError" || err?.name === "ValidationError" || err?.name === "ValidatorError") {
+    return res.status(400).json({ status: "error", message: "Invalid request data" });
+  }
   return res.status(status).json({ status: "error", message: msg || "Request failed" });
 });
  
 
 // start the server
 const startServer = async () => {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    String(process.env.MONGO_URI || "").startsWith("mongodb+srv")
+  ) {
+    console.warn(
+      "WARNING: NODE_ENV is not 'production' but the database URI looks remote — " +
+      "secure cookies, CSRF SameSite, and reset-link logging are running in dev mode."
+    );
+  }
   await connectDB();
   try {
     await seedDefaultRoles();

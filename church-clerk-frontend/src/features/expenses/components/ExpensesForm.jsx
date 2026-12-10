@@ -8,6 +8,8 @@ import Button from "../../../shared/components/Button/index.jsx";
 import ImageLightbox from "../../../shared/components/ImageLightbox/index.jsx";
 import ReceiptPicker from "../../../shared/components/ReceiptPicker/index.jsx";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
 
 const CATEGORY_OPTIONS = [
   "Maintenance",
@@ -167,12 +169,12 @@ function ExpensesForm({ open, mode, initialData, onClose, onSuccess }) {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Expense Name</label>
-              <input
+              <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="e.g. Generator fuel for Sunday service"
-              />
+               />
             </div>
 
             <div>
@@ -188,10 +190,10 @@ function ExpensesForm({ open, mode, initialData, onClose, onSuccess }) {
                     }}
                   />
               </div>
-              <select
+              <Select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
               >
                 <option value="">Select category</option>
                 {categoryOptions.map((c) => (
@@ -199,54 +201,54 @@ function ExpensesForm({ open, mode, initialData, onClose, onSuccess }) {
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Payment Method</label>
-              <select
+              <Select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
               >
                 {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-              <input
+              <Input
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 type="number"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="0.00"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Date Spent</label>
-              <input
+              <Input
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 type="date"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-              />
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-              <input
+              <Input
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 500))}
                 maxLength={500}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="e.g. 2 refill trips this week"
-              />
+               />
               <div className="mt-1 text-right text-gray-400 text-xs">
                 {description.length}/500 chars
               </div>
@@ -276,13 +278,12 @@ function ExpensesForm({ open, mode, initialData, onClose, onSuccess }) {
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             <Button
               type="submit"

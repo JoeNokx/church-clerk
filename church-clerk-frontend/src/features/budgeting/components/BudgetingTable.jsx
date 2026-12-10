@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useState } from "react";
 
 import PermissionContext from "../../permissions/permission.store.js";
 import ChurchContext from "../../church/church.store.js";
@@ -10,6 +10,7 @@ import { resolveEmptyReason, buildRecoveryActions } from "../../../shared/utils/
 import { formatMoney } from "../../../shared/utils/formatMoney.js";
 import { useDashboardNavigator } from "../../../shared/hooks/useDashboardNavigator.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
 
 function formatDate(value) {
   if (!value) return "—";
@@ -56,16 +57,12 @@ function statusBadge(status) {
 }
 
 function BudgetingTable({ onEdit, onCreate }) {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(BudgetingContext);
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
   const guarded = useGuardedAction();
   const { toPage } = useDashboardNavigator();
 
-  const canEdit = useMemo(() => (typeof can === "function" ? can("budgeting", "update") : false), [can]);
-  const canCreate = useMemo(() => (typeof can === "function" ? can("budgeting", "create") : false), [can]);
-  const canDelete = useMemo(() => (typeof can === "function" ? can("budgeting", "delete") : false), [can]);
 
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -255,22 +252,22 @@ function BudgetingTable({ onEdit, onCreate }) {
                   <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 flex items-center justify-between gap-2">
                     <span className="text-red-700 text-xs font-semibold">Delete this budget?</span>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button variant="danger"
                         type="button"
                         disabled={deleting}
                         onClick={() => guarded(() => handleDelete(row?._id))}
-                        className="rounded-md bg-red-600 px-2.5 py-1 font-semibold text-white text-[11px] hover:bg-red-700 disabled:opacity-50"
+                        className="px-2.5"
                       >
                         {deleting ? "Deleting…" : "Delete"}
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="secondary"
                         type="button"
                         disabled={deleting}
                         onClick={() => setConfirmDeleteId(null)}
-                        className="rounded-md border border-gray-200 bg-white px-2.5 py-1 font-semibold text-gray-600 text-[11px] hover:bg-gray-50"
+                        className="px-2.5"
                       >
                         Cancel
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : null}
@@ -300,17 +297,17 @@ function BudgetingTable({ onEdit, onCreate }) {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <div className="text-[11px] font-semibold text-gray-400">Planned Income</div>
+                    <div className="text-caption font-semibold text-gray-400">Planned Income</div>
                     <div className="mt-0.5 font-semibold text-green-700 text-sm">{formatMoney(plannedIncome, currency)}</div>
                   </div>
                   <div>
-                    <div className="text-[11px] font-semibold text-gray-400">Planned Expenses</div>
+                    <div className="text-caption font-semibold text-gray-400">Planned Expenses</div>
                     <div className="mt-0.5 font-semibold text-orange-600 text-sm">{formatMoney(plannedExpense, currency)}</div>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-[11px] text-gray-400">{formatDate(row?.createdAt)}</div>
+                  <div className="text-caption text-gray-400">{formatDate(row?.createdAt)}</div>
                   {row?.referenceId ? (
                     <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{row.referenceId}</span>
                   ) : null}

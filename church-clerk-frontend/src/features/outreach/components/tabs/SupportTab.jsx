@@ -18,6 +18,9 @@ import { SkeletonTableRows } from "../../../../shared/components/Skeleton/index.
 import { useGuardedAction } from "../../../../shared/context/SubscriptionLockContext.jsx";
 import { formatMoney } from "../../../../shared/utils/formatMoney.js";
 import { truncateMobileName, truncateDesktopName } from "../../../../shared/utils/truncateTableText.js";
+import Input from "../../../../shared/components/Input";
+import Select from "../../../../shared/components/Select";
+import { Table, THead, Th, TBody, Td } from "../../../../shared/components/Table";
 
 const PAYMENT_METHODS = ["Cash", "Mobile Money", "Bank Transfer", "Cheque"];
 
@@ -57,7 +60,7 @@ function personType(record) {
 
 function PersonBadge({ type }) {
   return (
-    <span className={`ml-1.5 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold capitalize ${PERSON_TYPE_STYLES[type] || "bg-gray-100 text-gray-600"}`}>
+    <span className={`ml-1.5 inline-flex items-center rounded px-1.5 py-0.5 text-2xs font-semibold capitalize ${PERSON_TYPE_STYLES[type] || "bg-gray-100 text-gray-600"}`}>
       {type}
     </span>
   );
@@ -271,14 +274,14 @@ function SupportFormModal({ open, mode, initialData, eventId, onClose, onSaved, 
               <div className="md:col-span-2">
                 <label className="block font-semibold text-gray-500 text-xs">Given By</label>
                 {initialData?.name ? (
-                  <input
+                  <Input
                     value={manualName}
                     onChange={(e) => setManualName(e.target.value)}
-                    className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                    className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                     placeholder="e.g. John Doe"
-                  />
+                   />
                 ) : (
-                  <div className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 flex items-center md:h-12 lg:h-11 lg:text-sm">
+                  <div className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 flex items-center md:h-12 lg:h-11 lg:text-sm">
                     {personName(initialData)}
                     <PersonBadge type={personType(initialData)} />
                   </div>
@@ -303,15 +306,15 @@ function SupportFormModal({ open, mode, initialData, eventId, onClose, onSaved, 
                   </div>
                 ) : (
                   <>
-                    <input
+                    <Input
                       value={query}
                       onChange={(e) => {
                         setQuery(e.target.value);
                         if (selectedPerson) setSelectedPerson(null);
                       }}
-                      className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                      className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                       placeholder="Search members or visitors by name, phone, or email"
-                    />
+                     />
                     {debouncedQuery.trim() || searchLoading ? (
                       <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-gray-200">
                         {searchLoading ? (
@@ -347,12 +350,12 @@ function SupportFormModal({ open, mode, initialData, eventId, onClose, onSaved, 
                       </div>
                     ) : null}
 
-                    <input
+                    <Input
                       value={manualName}
                       onChange={(e) => setManualName(e.target.value)}
-                      className="mt-3 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                      className="mt-3 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                       placeholder="e.g. John Doe"
-                    />
+                     />
                   </>
                 )}
               </div>
@@ -360,47 +363,47 @@ function SupportFormModal({ open, mode, initialData, eventId, onClose, onSaved, 
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-              <input
+              <Input
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 type="number"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="0.00"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-              <input
+              <Input
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 type="date"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-              />
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Payment Method</label>
-              <select
+              <Select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
               >
                 {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-              <input
+              <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 type="text"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="e.g. Toward transport"
-              />
+               />
             </div>
 
             {mode !== "edit" && pendingEntries.length ? (
@@ -444,21 +447,19 @@ function SupportFormModal({ open, mode, initialData, eventId, onClose, onSaved, 
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
             {mode !== "edit" ? (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={addAnother}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Add Another
-              </button>
+              </Button>
             ) : null}
             <Button
               type="submit"
@@ -588,14 +589,14 @@ export default function OutreachSupportTab({ eventId }) {
               {summary.total ? ` • Total: ${formatMoney(summary.total, currency)}` : ""}
             </div>
           </div>
-          {(<button
+          {(<Button variant="primary"
               type="button"
               onClick={() => guarded(() => setForm({ open: true, mode: "create", data: null }), "outreach", "create")}
-              className="md:hidden inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm h-10"
+              className="md:hidden"
             >
               <span className="leading-none text-lg">+</span>
               Record Support
-            </button>)}
+            </Button>)}
         </div>
 
         <FilterBar
@@ -607,14 +608,13 @@ export default function OutreachSupportTab({ eventId }) {
           dateTo={dateTo}
           onDateApply={(from, to) => { setDateFrom(from); setDateTo(to); fetchRecords({ page: 1, dateFrom: from, dateTo: to }); }}
         >
-          {(<button
+          {(<Button variant="primary"
               type="button"
               onClick={() => guarded(() => setForm({ open: true, mode: "create", data: null }), "outreach", "create")}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm h-10"
             >
               <span className="leading-none text-lg">+</span>
               Record Support
-            </button>)}
+            </Button>)}
         </FilterBar>
         <MobileFilterBar
           searchValue={search}
@@ -630,13 +630,11 @@ export default function OutreachSupportTab({ eventId }) {
       {error ? <div className="p-4 text-red-700 md:p-6 lg:p-8 text-sm">{error}</div> : null}
 
       {loading ? (
-        <div className="overflow-x-auto">
-          <table className="min-w-full">
-            <tbody className="divide-y divide-gray-200">
+        <Table>
+            <TBody className="divide-y divide-gray-200">
               <SkeletonTableRows rows={5} widths={["w-28", "w-16", "w-20", "w-24", "w-16", "w-10"]} cellClass="py-1.5 px-4 md:px-6" />
-            </tbody>
-          </table>
-        </div>
+            </TBody>
+          </Table>
       ) : records.length === 0 ? (
         <EmptyState
           compact
@@ -650,44 +648,40 @@ export default function OutreachSupportTab({ eventId }) {
         />
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Given By</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date Received</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Payment Method</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                  <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead rowClassName="md:max-lg:text-sm">
+                  <Th sticky>Given By</Th>
+                  <Th>Amount</Th>
+                  <Th>Date Received</Th>
+                  <Th>Payment Method</Th>
+                  <Th>Ref ID</Th>
+                  <Th className="text-right">Actions</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {records.map((row, index) => (
                   <tr key={row?._id ?? `row-${index}`} className="max-md:text-xs text-gray-700 text-sm">
-                    <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={personName(row)}>
+                    <Td className="text-gray-900" title={personName(row)} sticky>
                       <span className="sm:hidden">{truncateMobileName(personName(row))}</span>
                       <span className="hidden sm:inline">{truncateDesktopName(personName(row))}</span>
-                    </td>
-                    <td className="max-md:px-4 py-1.5 text-green-700 whitespace-nowrap px-4 md:px-6">{formatMoney(row?.amount || 0, currency)}</td>
-                    <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.date)}</td>
-                    <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{row?.paymentMethod || "-"}</td>
-                    <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                    </Td>
+                    <Td className="text-green-700">{formatMoney(row?.amount || 0, currency)}</Td>
+                    <Td>{formatDate(row?.date)}</Td>
+                    <Td className="text-gray-600">{row?.paymentMethod || "-"}</Td>
+                    <Td>
                       {row?.referenceId ? (
                         <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{row.referenceId}</span>
                       ) : <span className="text-gray-300 text-xs">—</span>}
-                    </td>
-                    <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6 text-right">
+                    </Td>
+                    <Td className="text-right">
                       <TableKebabMenu items={[
                         { label: "View", onClick: () => setViewRecord(row) },
                         { label: "Edit", onClick: () => guarded(() => setForm({ open: true, mode: "edit", data: row }), "outreach", "update") }
                       ]} />
-                    </td>
+                    </Td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
 
           <Pagination
             pagination={pagination}

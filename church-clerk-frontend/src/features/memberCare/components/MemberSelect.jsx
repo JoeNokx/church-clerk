@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import MemberCareContext from "../memberCare.store.js";
 import { memberName } from "../constants.js";
+import Input from "../../../shared/components/Input";
 
 const optionLabel = (m) => {
   const meta = [m?.phoneNumber, m?.email, m?.city].filter(Boolean).join(" • ");
@@ -66,12 +67,12 @@ export function MemberSelect({ value, onSelect, onClear, excludeIds = [], placeh
 
   return (
     <div>
-      <input
+      <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+        className="md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
         placeholder={placeholder}
-      />
+       />
       <div className="mt-2 max-h-52 overflow-y-auto rounded-lg border border-gray-200">
         {searching ? (
           <div className="px-4 py-3 text-gray-600 text-sm">Searching...</div>

@@ -1,9 +1,9 @@
 import express from"express";
 const router = express.Router();
-import {createBusinessVentures, getAllBusinessVentures, getSingleBusinessVentures, updateBusinessVentures, deleteBusinessVentures, getAllBusinessKPI, searchMembersForBusinessVenture } from "../../controller/financeController/businessVenturesController/businessController.js"
-import {createBusinessIncome, getAllBusinessIncome, updateBusinessIncome, deleteBusinessIncome, downloadBusinessIncomeReceipt} from "../../controller/financeController/businessVenturesController/businessIncomeController.js"
-import {createBusinessExpenses, getAllBusinessExpenses, updateBusinessExpenses, deleteBusinessExpenses, downloadBusinessExpenseReceipt} from "../../controller/financeController/businessVenturesController/businessExpensesController.js"
-import getIncomeExpensesKPI from "../../controller/financeController/businessVenturesController/businessIncomeExpensesKPI.js"
+import {createBusinessVentures, getAllBusinessVentures, getSingleBusinessVentures, updateBusinessVentures, deleteBusinessVentures, getAllBusinessKPI, searchMembersForBusinessVenture } from "../../controllers/financeController/businessVenturesController/businessController.js"
+import {createBusinessIncome, getAllBusinessIncome, updateBusinessIncome, deleteBusinessIncome, downloadBusinessIncomeReceipt} from "../../controllers/financeController/businessVenturesController/businessIncomeController.js"
+import {createBusinessExpenses, getAllBusinessExpenses, updateBusinessExpenses, deleteBusinessExpenses, downloadBusinessExpenseReceipt} from "../../controllers/financeController/businessVenturesController/businessExpensesController.js"
+import getIncomeExpensesKPI from "../../controllers/financeController/businessVenturesController/businessIncomeExpensesKPI.js"
 
 import { protect } from "../../middleware/authMiddleware.js";
 import { setActiveChurch } from "../../middleware/activeChurchMiddleware.js";

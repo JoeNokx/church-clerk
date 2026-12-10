@@ -4,6 +4,7 @@ import PledgeForm from "../../pledge/components/PledgeForm.jsx";
 import { createProjectContribution } from "../contributions/services/projectContributions.api.js";
 import { getMembers } from "../../member/services/member.api.js";
 import { getVisitors } from "../../attendance/services/attendance.api.js";
+import Input from "../../../shared/components/Input";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -159,23 +160,22 @@ function ContributionForm({ project, disabled, onDone, onCancel }) {
                 {`${selectedPerson?._source === "visitor" ? "Visitor" : "Member"}${selectedPerson?.phoneNumber || selectedPerson?.email ? ` • ${selectedPerson?.phoneNumber || selectedPerson?.email}` : ""}`}
               </div>
             </div>
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={clearPerson}
-              className="shrink-0 rounded-lg border border-blue-200 bg-white px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50 text-xs"
             >
               Change
-            </button>
+            </Button>
           </div>
         ) : (
           <>
-            <input
+            <Input
               value={personQuery}
               onChange={(e) => setPersonQuery(e.target.value)}
               type="text"
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="Search members or visitors by name, phone, or email"
-            />
+             />
             {String(personQuery || "").trim() ? (
               <div className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-gray-200">
                 {personSearching ? (
@@ -216,55 +216,54 @@ function ContributionForm({ project, disabled, onDone, onCancel }) {
 
       <div>
         <label className="block font-semibold text-gray-500 text-xs">Contributor</label>
-        <input
+        <Input
           value={contributorName}
           onChange={(e) => setContributorName(e.target.value)}
-          className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+          className="mt-2 md:h-12"
           placeholder="e.g. John Mensah"
-        />
+         />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-          <input
+          <Input
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             type="number"
             placeholder="0.00"
-          />
+           />
         </div>
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-          <input
+          <Input
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             type="date"
-          />
+           />
         </div>
       </div>
 
       <div>
         <label className="block font-semibold text-gray-500 text-xs">Notes (optional)</label>
-        <input
+        <Input
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+          className="mt-2 md:h-12"
           placeholder="e.g. Part payment of pledge"
           maxLength={500}
-        />
+         />
       </div>
 
       <div className="flex items-center justify-end gap-3 pt-2">
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
         >
           Cancel
-        </button>
+        </Button>
         <Button
           type="submit"
           variant="primary"

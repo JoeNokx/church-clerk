@@ -1,21 +1,20 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import PermissionContext from "../../permissions/permission.store.js";
 import MemberCareContext from "../memberCare.store.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import Chip from "./Chip.jsx";
 import { formatDate, labelFor, memberName, CASE_CATEGORIES, CASE_PRIORITIES, CASE_STATUSES, CASE_SOURCES, VISIT_TYPES, VISIT_OUTCOMES } from "../constants.js";
+import Button from "../../../shared/components/Button";
 
 /**
  * Read-only case detail modal — case summary plus its visit timeline.
  * `onLogVisit` and `onEdit` bubble up to the page so forms stay single-sourced.
  */
 function CareCaseDetails({ open, careCase, onClose, onEdit, onLogVisit }) {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(MemberCareContext);
   const guarded = useGuardedAction();
 
-  const canEdit = useMemo(() => (typeof can === "function" ? can("memberCare", "update") : false), [can]);
 
   const [visits, setVisits] = useState([]);
   const [visitsLoading, setVisitsLoading] = useState(false);
@@ -110,13 +109,12 @@ function CareCaseDetails({ open, careCase, onClose, onEdit, onLogVisit }) {
           <div>
             <div className="flex items-center justify-between">
               <div className="font-semibold text-gray-900 text-sm">Visit History</div>
-              {<button
+              {<Button variant="secondary"
                   type="button"
                   onClick={() => guarded(() => onLogVisit?.(careCase), "memberCare", "update")}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
                 >
                   + Log Visit
-                </button>
+                </Button>
               }
             </div>
 
@@ -142,7 +140,7 @@ function CareCaseDetails({ open, careCase, onClose, onEdit, onLogVisit }) {
                           </div>
                         </div>
                         {v?.notes ? <div className="mt-1.5 text-gray-600 text-xs whitespace-pre-wrap">{v.notes}</div> : null}
-                        {conducted ? <div className="mt-1 text-[11px] text-gray-400">By {conducted}</div> : null}
+                        {conducted ? <div className="mt-1 text-caption text-gray-400">By {conducted}</div> : null}
                       </div>
                     );
                   })}
@@ -156,13 +154,12 @@ function CareCaseDetails({ open, careCase, onClose, onEdit, onLogVisit }) {
           </div>
 
           {<div className="flex justify-end">
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => onEdit?.(careCase), "memberCare", "update")}
-                className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm"
               >
                 Edit Case
-              </button>
+              </Button>
             </div>
           }
         </div>

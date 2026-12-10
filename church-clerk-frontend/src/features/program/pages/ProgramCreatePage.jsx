@@ -7,6 +7,9 @@ import { useLookupValues } from "../../lookups/hooks/useLookupValues.js";
 import { createProgram as apiCreateProgram, getProgram as apiGetProgram, updateProgram as apiUpdateProgram } from "../services/program.api.js";
 import Button from "../../../shared/components/Button/index.jsx";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
 
 const CATEGORY_OPTIONS = [
   "Conference",
@@ -120,8 +123,7 @@ function ProgramCreatePage({ open, onClose, onSuccess, mode = "create", programI
         if (cancelled) return;
         setError(err?.response?.data?.message || err?.message || "Failed to load program");
       } finally {
-        if (cancelled) return;
-        setInitialLoading(false);
+        if (!(cancelled))setInitialLoading(false);
       }
     })();
 
@@ -276,14 +278,13 @@ function ProgramCreatePage({ open, onClose, onSuccess, mode = "create", programI
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={goBack}
-                  className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
                 >
                   <span className="leading-none text-base">←</span>
                   Back
-                </button>
+                </Button>
 
                 <h2 className="font-semibold text-gray-900 md:text-3xl lg:text-4xl text-xl md:text-2xl">{isEdit ? "Edit Program" : "Create Program"}</h2>
               </div>
@@ -330,12 +331,12 @@ function ProgramCreatePage({ open, onClose, onSuccess, mode = "create", programI
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Title">
-                <input
+                <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="md:h-12"
                   placeholder="e.g. Easter Convention"
-                />
+                 />
               </Field>
 
               <div>
@@ -352,10 +353,10 @@ function ProgramCreatePage({ open, onClose, onSuccess, mode = "create", programI
                     />
                 </div>
                 <div className="mt-2">
-                  <select
+                  <Select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                   >
                     <option value="">Select category</option>
                     {categoryOptions.map((c) => (
@@ -363,74 +364,74 @@ function ProgramCreatePage({ open, onClose, onSuccess, mode = "create", programI
                         {c}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <Field label="Start Date">
-                <input
+                <Input
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="md:h-12"
+                 />
               </Field>
 
               <Field label="End Date">
-                <input
+                <Input
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="md:h-12"
+                 />
               </Field>
 
               <Field label="Time From">
-                <input
+                <Input
                   type="time"
                   value={timeFrom}
                   onChange={(e) => setTimeFrom(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="md:h-12"
+                 />
               </Field>
 
               <Field label="Time To">
-                <input
+                <Input
                   type="time"
                   value={timeTo}
                   onChange={(e) => setTimeTo(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="md:h-12"
+                 />
               </Field>
 
               <Field label="Venue">
-                <input
+                <Input
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="md:h-12"
                   placeholder="e.g. Main Auditorium"
-                />
+                 />
               </Field>
 
               <div className="md:col-span-2">
                 <Field label="Organizer">
-                  <input
+                  <Input
                     value={organizer}
                     onChange={(e) => setOrganizer(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="md:h-12"
                     placeholder="e.g. Pastor John"
-                  />
+                   />
                 </Field>
               </div>
 
               <div className="md:col-span-2">
                 <Field label="Description (optional)">
-                  <textarea
+                  <Textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="min-h-[120px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+                    className="min-h-[120px]"
                     placeholder="e.g. A 3-day revival for the whole community"
-                  />
+                   />
                 </Field>
               </div>
             </div>
@@ -438,13 +439,12 @@ function ProgramCreatePage({ open, onClose, onSuccess, mode = "create", programI
 
           <div className={isModal ? "border-t border-gray-200 px-5 py-4 bg-white" : "border-t border-gray-200 px-5 py-4"}>
             <div className="flex items-center justify-end gap-3">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={closeModal}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
+              </Button>
               <Button
                 type="submit"
                 variant="primary"

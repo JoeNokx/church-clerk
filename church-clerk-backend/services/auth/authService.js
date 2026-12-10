@@ -127,7 +127,7 @@ async function registerUser(data, req) {
   // attach the new account to it — one person, one identity.
   await linkUserToMatchingMember(user);
 
-  const token = generateToken(user._id);
+  const token = generateToken(user._id, undefined, user.tokenVersion);
 
   const { emailSent } = await sendRegistrationVerificationEmail(user);
   user.password = undefined;
@@ -244,7 +244,7 @@ async function loginUser(email, password, rememberMe, req) {
   }
 
   const tokenExpiresIn = remember ? "30d" : "1d";
-  const token = generateToken(user._id, tokenExpiresIn);
+  const token = generateToken(user._id, tokenExpiresIn, user.tokenVersion);
   user.password = undefined;
 
   await logActivity({
@@ -272,6 +272,12 @@ async function loginUser(email, password, rememberMe, req) {
 }
 
 async function logoutUser(user, req) {
+  // Revoke every token issued for this account (all devices) — the next
+  // protect() check will reject them via the tokenVersion mismatch.
+  if (user?._id) {
+    await User.findByIdAndUpdate(user._id, { $inc: { tokenVersion: 1 } }).catch(() => {});
+  }
+
   await logActivity({
     user: user?._id,
     module: "Authentication",

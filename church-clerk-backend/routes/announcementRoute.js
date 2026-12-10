@@ -1,14 +1,14 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
 const router = express.Router();
-import {getAllAnnouncements, getSingleAnnouncement, createAnnouncement, updateAnnouncement, deleteAnnouncement} from "../controller/announcementController.js";
+import {getAllAnnouncements, getSingleAnnouncement, createAnnouncement, updateAnnouncement, deleteAnnouncement} from "../controllers/announcementController.js";
 import {
   getWallet,
   getWalletTransactions,
   initiateWalletFunding,
   verifyWalletFunding,
   paystackWalletWebhook
-} from "../controller/announcementWalletController.js";
+} from "../controllers/announcementWalletController.js";
 import {
   createMessage,
   estimateMessageCost,
@@ -19,19 +19,19 @@ import {
   cancelScheduledMessage,
   resendFailedDelivery,
   africasTalkingDeliveryReport
-} from "../controller/announcementMessagingController.js";
+} from "../controllers/announcementMessagingController.js";
 import {
   getTemplates,
   createTemplate,
   updateTemplate,
   deleteTemplate
-} from "../controller/announcementTemplateController.js";
+} from "../controllers/announcementTemplateController.js";
 import {
   getAutomations,
   createAutomation,
   updateAutomation,
   deleteAutomation
-} from "../controller/announcementAutomationController.js";
+} from "../controllers/announcementAutomationController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { setActiveChurch } from "../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../middleware/readOnlyBranchesMiddleware.js";
@@ -42,6 +42,12 @@ import { deletionGuard } from "../services/recordDependencyService.js";
 
 router.post(
   "/wallet/webhooks/paystack",
+  express.raw({
+    type: "application/json",
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    }
+  }),
   paystackWalletWebhook
 );
 

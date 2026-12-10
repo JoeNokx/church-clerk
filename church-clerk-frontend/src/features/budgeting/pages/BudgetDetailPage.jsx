@@ -11,6 +11,10 @@ import EntityPicker, { ENTITY_TYPES, MemberMultiPicker } from "../components/Ent
 import { getExpenseCategories } from "../services/budgeting.api.js";
 import { formatMoney } from "../../../shared/utils/formatMoney.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 // Expense items pick the module the money goes out through, then a category
 // that belongs to that source. Income items don't need this — the income
@@ -122,7 +126,7 @@ function ItemViewModal({ item, currency, onClose }) {
             <div className="mt-0.5 flex items-center gap-2">
               <span className="text-gray-500 text-xs capitalize">{item?.type || "—"}</span>
               {item?.referenceId ? (
-                <span className="inline-flex items-center rounded bg-gray-100 px-2 py-0.5 text-[11px] font-mono text-gray-600">
+                <span className="inline-flex items-center rounded bg-gray-100 px-2 py-0.5 text-caption font-mono text-gray-600">
                   {item.referenceId}
                 </span>
               ) : null}
@@ -143,11 +147,11 @@ function ItemViewModal({ item, currency, onClose }) {
         <div className="px-5 py-5 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border border-gray-100 bg-gray-50 p-3">
-              <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Planned</div>
+              <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide">Planned</div>
               <div className="mt-1 font-semibold text-gray-900 text-base">{formatMoney(item?.amount || 0, currency)}</div>
             </div>
             <div className="rounded-lg border border-gray-100 bg-gray-50 p-3">
-              <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Actual</div>
+              <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide">Actual</div>
               <div className="mt-1 font-semibold text-gray-900 text-base">
                 {hasActuals ? formatMoney(actual, currency) : <span className="text-gray-400 text-sm">No dates — not tracked</span>}
               </div>
@@ -156,7 +160,7 @@ function ItemViewModal({ item, currency, onClose }) {
 
           {hasActuals && variance !== null ? (
             <div className={`rounded-lg border p-3 ${isGood ? "border-green-100 bg-green-50" : "border-red-100 bg-red-50"}`}>
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Variance</div>
+              <div className="text-caption font-semibold uppercase tracking-wide text-gray-400">Variance</div>
               <div className={`mt-1 font-semibold text-base ${isGood ? "text-green-700" : "text-red-600"}`}>
                 {isGood ? "+" : "-"}{formatMoney(Math.abs(variance), currency)}
                 <span className="ml-2 text-xs font-normal text-gray-400">
@@ -167,7 +171,7 @@ function ItemViewModal({ item, currency, onClose }) {
           ) : null}
 
           <div>
-            <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">
+            <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide mb-1">
               {isExpense ? "Category" : "Income Source"}
             </div>
             <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm text-gray-700">
@@ -179,7 +183,7 @@ function ItemViewModal({ item, currency, onClose }) {
 
           {isExpense ? (
             <div>
-              <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Source</div>
+              <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide mb-1">Source</div>
               <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm text-gray-700">
                 {expenseSourceLabel(item.source)}
               </div>
@@ -188,7 +192,7 @@ function ItemViewModal({ item, currency, onClose }) {
 
           {(item?.dateFrom || item?.dateTo) ? (
             <div>
-              <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Item Period</div>
+              <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide mb-1">Item Period</div>
               <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm text-gray-700">
                 {[item.dateFrom && formatDate(item.dateFrom), item.dateTo && formatDate(item.dateTo)].filter(Boolean).join(" – ")}
               </div>
@@ -197,7 +201,7 @@ function ItemViewModal({ item, currency, onClose }) {
 
           {item?.allocatedTo?.entityType ? (
             <div>
-              <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Allocated To</div>
+              <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide mb-1">Allocated To</div>
               <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm text-gray-700">
                 <span className="font-semibold capitalize">{item.allocatedTo.entityType.replace("_", " ")}</span>
                 {item.allocatedTo.entityName ? <span className="text-gray-500"> — {item.allocatedTo.entityName}</span> : null}
@@ -207,7 +211,7 @@ function ItemViewModal({ item, currency, onClose }) {
 
           {isExpense && item?.purpose ? (
             <div>
-              <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Purpose</div>
+              <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide mb-1">Purpose</div>
               <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm text-gray-700">
                 {item.purpose}
                 {item.source === "welfare" ? (
@@ -218,7 +222,7 @@ function ItemViewModal({ item, currency, onClose }) {
           ) : null}
 
           <div>
-            <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Notes</div>
+            <div className="text-caption font-semibold text-gray-400 uppercase tracking-wide mb-1">Notes</div>
             <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 min-h-[40px]">
               {item?.notes || <span className="text-gray-400 italic text-xs">No notes</span>}
             </div>
@@ -226,13 +230,12 @@ function ItemViewModal({ item, currency, onClose }) {
         </div>
 
         <div className="border-t border-gray-100 px-5 py-3 flex justify-end">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 text-sm hover:bg-gray-50"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -370,11 +373,10 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
           {/* Type */}
           <div>
             <label className="block text-xs font-semibold text-gray-500 mb-1.5">Type</label>
-            <select value={type} onChange={(e) => { setType(e.target.value); setCategory(""); setAllocatedType(""); setAllocatedId(null); setAllocatedName(""); setAllocatedMembers([]); }}
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700">
+            <Select value={type} onChange={(e) => { setType(e.target.value); setCategory(""); setAllocatedType(""); setAllocatedId(null); setAllocatedName(""); setAllocatedMembers([]); }}>
               <option value="expense">Expense</option>
               <option value="income">Income</option>
-            </select>
+            </Select>
           </div>
 
           {/* Expense: pick the module (source), then a category that belongs
@@ -386,14 +388,13 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
                 <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                   Source <span className="text-red-500">*</span>
                 </label>
-                <select value={source} onChange={(e) => { setSource(e.target.value); setCategory(""); }}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700">
+                <Select value={source} onChange={(e) => { setSource(e.target.value); setCategory(""); }}>
                   {editing && !initialData?.source ? (
                     <option value="">All expense sources (existing item — pick one to scope it)</option>
                   ) : null}
                   {EXPENSE_SOURCES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                </select>
-                <p className="mt-1.5 text-[11px] text-gray-400">
+                </Select>
+                <p className="mt-1.5 text-caption text-gray-400">
                   Which module is this money spent through? Actuals are counted only from it.
                 </p>
               </div>
@@ -402,20 +403,18 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
                   Category <span className="text-red-500">*</span>
                 </label>
                 {categoryOptions.length ? (
-                  <select value={category} onChange={(e) => setCategory(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700">
+                  <Select value={category} onChange={(e) => setCategory(e.target.value)}>
                     <option value="">Select category</option>
                     {categoryOptions.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  </Select>
                 ) : (
                   <>
-                    <input
+                    <Input
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       placeholder="e.g. Transport, Materials"
-                      className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700"
-                    />
-                    <p className="mt-1.5 text-[11px] text-amber-600">
+                     />
+                    <p className="mt-1.5 text-caption text-amber-600">
                       No categories recorded in this source yet — use the exact label you'll record in the module, or actuals won't match.
                     </p>
                   </>
@@ -427,12 +426,11 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
               <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 Income Source <span className="text-red-500">*</span>
               </label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700">
+              <Select value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">Select income source</option>
                 {INCOME_CATEGORY_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-              </select>
-              <p className="mt-1.5 text-[11px] text-gray-400">
+              </Select>
+              <p className="mt-1.5 text-caption text-gray-400">
                 Each option is a real income module — actuals are counted from it automatically.
               </p>
             </div>
@@ -444,19 +442,18 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
               <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 Allocated To <span className="font-normal text-gray-400">(optional)</span>
               </label>
-              <p className="text-[11px] text-gray-400 mb-1.5">
+              <p className="text-caption text-gray-400 mb-1.5">
                 Limits actuals to records tied to a specific entity — leave as church-wide to count everything.
               </p>
               <div className="space-y-2">
-                <select
+                <Select
                   value={allocatedType}
                   onChange={(e) => { setAllocatedType(e.target.value); setAllocatedId(null); setAllocatedName(""); setAllocatedMembers([]); }}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700"
                 >
                   {ENTITY_TYPES.map((et) => (
                     <option key={et.value} value={et.value}>{et.label}</option>
                   ))}
-                </select>
+                </Select>
                 {allocMeta?.needsPicker && allocMeta?.multi ? (
                   <MemberMultiPicker
                     selected={allocatedMembers}
@@ -472,7 +469,7 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
                   />
                 ) : null}
                 {allocatedType === "member" ? (
-                  <p className="text-[11px] text-gray-400">
+                  <p className="text-caption text-gray-400">
                     Member allocations resolve on records that name a member — e.g. welfare disbursements to specific members.
                   </p>
                 ) : null}
@@ -487,13 +484,12 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
               <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 Purpose / Beneficiary <span className="font-normal text-gray-400">(optional)</span>
               </label>
-              <input
+              <Input
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
                 placeholder="e.g. Ama's school fees, Pastor's retreat"
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700"
-              />
-              <p className="mt-1.5 text-[11px] text-gray-400">
+               />
+              <p className="mt-1.5 text-caption text-gray-400">
                 {source === "welfare"
                   ? "Type the beneficiary's name to count only their disbursements — anything else is a record label."
                   : "A record label for who or what this is for — doesn't change how actuals are counted."}
@@ -504,14 +500,13 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
           {/* Amount */}
           <div>
             <label className="block text-xs font-semibold text-gray-500 mb-1.5">Amount</label>
-            <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00" min="0"
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700" />
+            <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)}
+              placeholder="0.00" min="0"  />
           </div>
 
           {/* Date range (required — drives actual tracking, bounded by the budget period) */}
           <div>
-            <p className="text-[11px] text-gray-400 mb-1.5">
+            <p className="text-caption text-gray-400 mb-1.5">
               Actuals are counted within this date range — prefilled with the budget period, and can't go outside it.
             </p>
           </div>
@@ -520,17 +515,15 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
               <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 Start Date <span className="text-red-500">*</span>
               </label>
-              <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} required
-                min={defaultPeriod?.from || undefined} max={defaultPeriod?.to || undefined}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700" />
+              <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} required
+                min={defaultPeriod?.from || undefined} max={defaultPeriod?.to || undefined}  />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 End Date <span className="text-red-500">*</span>
               </label>
-              <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} required
-                min={defaultPeriod?.from || undefined} max={defaultPeriod?.to || undefined}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700" />
+              <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} required
+                min={defaultPeriod?.from || undefined} max={defaultPeriod?.to || undefined}  />
             </div>
           </div>
 
@@ -539,21 +532,18 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
             <label className="block text-xs font-semibold text-gray-500 mb-1.5">
               Notes <span className="font-normal text-gray-400">(optional)</span>
             </label>
-            <input value={notes} onChange={(e) => setNotes(e.target.value.slice(0, 500))}
-              maxLength={500} placeholder="e.g. Transport for outreach"
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700" />
-            <div className="mt-0.5 text-right text-[10px] text-gray-400">{notes.length}/500</div>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value.slice(0, 500))}
+              maxLength={500} placeholder="e.g. Transport for outreach"  />
+            <div className="mt-0.5 text-right text-2xs text-gray-400">{notes.length}/500</div>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-1">
-            <button type="button" onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 text-sm hover:bg-gray-50">
+            <Button variant="secondary" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button type="submit" disabled={!category || !amount || !dateFrom || !dateTo || saving}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white text-sm hover:bg-blue-700 disabled:opacity-50">
+            </Button>
+            <Button variant="primary" type="submit" disabled={!category || !amount || !dateFrom || !dateTo || saving}>
               {saving ? "Saving…" : editing ? "Update Item" : "Add Item"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -565,7 +555,6 @@ function AddItemModal({ onAdd, onClose, saving, initialData, defaultPeriod }) {
 
 function BudgetDetailPageInner() {
   const guarded = useGuardedAction();
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(BudgetingContext);
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
@@ -575,7 +564,6 @@ function BudgetDetailPageInner() {
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const budgetId = params.get("id");
 
-  const canEdit = useMemo(() => (typeof can === "function" ? can("budgeting", "update") : false), [can]);
 
 
   const [loading, setLoading] = useState(false);
@@ -766,7 +754,7 @@ function BudgetDetailPageInner() {
                     {summary ? (
                       <div className={`font-semibold text-sm ${summary.varianceIncome >= 0 ? "text-green-700" : "text-red-600"}`}>
                         {summary.varianceIncome >= 0 ? "+" : ""}{formatMoney(summary.varianceIncome, currency)}
-                        <span className="ml-1.5 text-[11px] font-normal text-gray-400">
+                        <span className="ml-1.5 text-caption font-normal text-gray-400">
                           {summary.varianceIncome >= 0 ? "above plan" : "below plan"}
                         </span>
                       </div>
@@ -797,7 +785,7 @@ function BudgetDetailPageInner() {
                     {summary ? (
                       <div className={`font-semibold text-sm ${summary.varianceExpense >= 0 ? "text-green-700" : "text-red-600"}`}>
                         {summary.varianceExpense >= 0 ? "+" : ""}{formatMoney(summary.varianceExpense, currency)}
-                        <span className="ml-1.5 text-[11px] font-normal text-gray-400">
+                        <span className="ml-1.5 text-caption font-normal text-gray-400">
                           {summary.varianceExpense >= 0 ? "under budget" : "over budget"}
                         </span>
                       </div>
@@ -815,31 +803,27 @@ function BudgetDetailPageInner() {
                 <div className="font-semibold text-gray-900 text-sm">Budget Items vs Actuals</div>
                 <div className="mt-0.5 text-gray-500 text-xs">Add categories and planned amounts. Actuals are pulled automatically from matching finance records within each item's dates — prefilled with the budget period. "Allocated To" narrows actuals to a specific entity — leave as church-wide otherwise.</div>
               </div>
-              {(<button
+              {(<Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => setAddModalOpen(true), "budgeting", "update")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white text-xs hover:bg-blue-700 shrink-0"
                 >
                   <span className="text-base leading-none">+</span>
                   Add Item
-                </button>)}
+                </Button>)}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
-                <thead className="bg-slate-100">
-                  <tr className="text-left font-semibold text-gray-500 text-xs">
-                    <th className="sticky left-0 z-20 bg-slate-100 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                    <th className="py-2 whitespace-nowrap px-4 md:px-6">Category</th>
-                    <th className="py-2 whitespace-nowrap px-4 md:px-6">Allocated To</th>
-                    <th className="py-2 whitespace-nowrap px-4 md:px-6">Period</th>
-                    <th className="py-2 whitespace-nowrap px-4 md:px-6">Planned</th>
-                    <th className="py-2 whitespace-nowrap px-4 md:px-6">Actual</th>
-                    <th className="py-2 whitespace-nowrap px-4 md:px-6">Variance</th>
-                    <th className="py-2 whitespace-nowrap px-4 md:px-6 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <Table className="text-sm">
+                <THead>
+                    <Th sticky>Type</Th>
+                    <Th>Category</Th>
+                    <Th>Allocated To</Th>
+                    <Th>Period</Th>
+                    <Th>Planned</Th>
+                    <Th>Actual</Th>
+                    <Th>Variance</Th>
+                    <Th className="text-right">Actions</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {items.length ? items.map((it, idx) => {
                     const isExpense = it?.type === "expense";
                     const hasActuals = it?.actual !== null && it?.actual !== undefined;
@@ -848,19 +832,19 @@ function BudgetDetailPageInner() {
                     const isGood = variance !== null && (isExpense ? variance >= 0 : actual >= Number(it?.amount || 0));
 
                     return (
-                      <tr key={idx} className="text-gray-700 hover:bg-gray-50/50">
-                        <td className="sticky left-0 z-10 bg-white py-2.5 whitespace-nowrap px-4 md:px-6">
-                          <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${isExpense ? "bg-orange-50 text-orange-700" : "bg-green-50 text-green-700"}`}>
+                      <Tr key={idx} className="hover:bg-gray-50/50">
+                        <Td className="py-2.5" sticky>
+                          <span className={`inline-flex rounded-full px-2 py-0.5 text-2xs font-semibold capitalize ${isExpense ? "bg-orange-50 text-orange-700" : "bg-green-50 text-green-700"}`}>
                             {it?.type || "—"}
                           </span>
-                        </td>
-                        <td className="py-2.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td className="py-2.5">
                           <div className="font-semibold text-gray-900">{it?.category || "—"}</div>
                           {it?.type === "expense" && it?.purpose ? (
-                            <div className="mt-0.5 text-[10px] text-primary-500">For: {it.purpose}</div>
+                            <div className="mt-0.5 text-2xs text-primary-500">For: {it.purpose}</div>
                           ) : null}
-                        </td>
-                        <td className="py-2.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td className="py-2.5">
                           {it?.type === "income" ? (
                             <span className="text-gray-400 text-xs">Not specified</span>
                           ) : it?.allocatedTo?.entityType ? (
@@ -869,56 +853,55 @@ function BudgetDetailPageInner() {
                               {it.allocatedTo.entityName ? <span className="text-gray-400"> — {it.allocatedTo.entityName}</span> : null}
                             </span>
                           ) : <span className="text-gray-400 text-xs">Church-wide</span>}
-                        </td>
-                        <td className="py-2.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td className="py-2.5">
                           <span className="text-xs text-gray-600">{formatPeriod(it?.dateFrom, it?.dateTo) || <span className="text-gray-400">—</span>}</span>
-                        </td>
-                        <td className="py-2.5 whitespace-nowrap px-4 md:px-6">{formatMoney(it?.amount || 0, currency)}</td>
-                        <td className="py-2.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td className="py-2.5">{formatMoney(it?.amount || 0, currency)}</Td>
+                        <Td className="py-2.5">
                           {hasActuals
                             ? formatMoney(actual, currency)
                             : <span className="text-gray-400 text-xs">No dates set</span>}
-                        </td>
-                        <td className="py-2.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td className="py-2.5">
                           {variance !== null ? (
                             <span className={`font-semibold ${isGood ? "text-green-700" : "text-red-600"}`}>
                               {isGood ? "+" : "-"}{formatMoney(Math.abs(variance), currency)}
                             </span>
                           ) : <span className="text-gray-400 text-xs">—</span>}
-                        </td>
-                        <td className="py-2.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td className="py-2.5">
                           <div className="flex items-center justify-end gap-2">
-                            <button
+                            <Button variant="secondary"
                               onClick={() => setViewItem(it)}
-                              className="rounded px-2.5 py-1 border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50"
+                              className="px-2.5"
                             >
                               View
-                            </button>
-                            {(<button
+                            </Button>
+                            {(<Button variant="secondary"
                                 onClick={() => guarded(() => setEditItem({ idx, data: it }), "budgeting", "update")}
-                                className="rounded px-2.5 py-1 border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50"
+                                className="px-2.5"
                               >
                                 Edit
-                              </button>)}
+                              </Button>)}
                           </div>
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     );
                   }) : (
-                    <tr>
-                      <td colSpan={8} className="p-0">
+                    <Tr>
+                      <Td colSpan={8} className="p-0">
                         <EmptyState
                           compact
                           illustration="budgeting"
                           title="No budget items"
                           description="Click Add Item to start planning income and expenses."
                         />
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   )}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           </div>
 
         </div>

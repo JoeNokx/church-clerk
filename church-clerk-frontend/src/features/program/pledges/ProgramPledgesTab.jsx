@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { SkeletonTableRows } from "../../../shared/components/Skeleton/index.jsx";
 import ChurchContext from "../../church/church.store.js";
 import PermissionContext from "../../permissions/permission.store.js";
@@ -16,6 +16,8 @@ import { formatMoney } from "../../../shared/utils/formatMoney.js";
 import { resolveEmptyReason, buildRecoveryActions } from "../../../shared/utils/emptyState.js";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -54,8 +56,6 @@ function ProgramPledgesTab({ programId, programTitle }) {
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
   const canWrite = churchStore?.activeChurch?._id ? churchStore?.activeChurch?.canEdit !== false : true;
-  const { can } = useContext(PermissionContext) || {};
-  const canCreate = useMemo(() => (typeof can === "function" ? can("pledges", "create") : true), [can]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -136,14 +136,13 @@ function ProgramPledgesTab({ programId, programTitle }) {
           dateTo={dateTo}
           onDateApply={(from, to) => { setDateFrom(from); setDateTo(to); setPage(1); }}
         >
-          <button
+          <Button variant="primary"
             type="button"
             onClick={() => guarded(() => setCreateOpen(true), "pledges", "create")}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10"
           >
             <span className="leading-none text-lg">+</span>
             Add Pledge
-          </button>
+          </Button>
         </FilterBar>
         <MobileFilterBar
           searchValue={search}
@@ -180,13 +179,11 @@ function ProgramPledgesTab({ programId, programTitle }) {
 
       <div>
         {loading ? (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <TBody className="divide-y divide-gray-200">
                 <SkeletonTableRows rows={5} widths={["w-24", "w-24", "w-16", "w-16", "w-16", "w-14", "w-20", "w-20", "w-16", "w-10"]} cellClass="py-1.5 px-4 md:px-6" />
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         ) : null}
         {error ? (
           <div className="p-4 md:p-6 lg:p-8">
@@ -196,58 +193,54 @@ function ProgramPledgesTab({ programId, programTitle }) {
 
         {!loading && !error ? (
           rows.length ? (
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead className="bg-slate-100">
-                  <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                    <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Name</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Pledged</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Paid</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Balance</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date Pledged</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Deadline</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                    <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <Table>
+                <THead rowClassName="md:max-lg:text-sm">
+                    <Th sticky>Name</Th>
+                    <Th>Phone</Th>
+                    <Th>Pledged</Th>
+                    <Th>Paid</Th>
+                    <Th>Balance</Th>
+                    <Th>Status</Th>
+                    <Th>Date Pledged</Th>
+                    <Th>Deadline</Th>
+                    <Th>Ref ID</Th>
+                    <Th className="text-right">Actions</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {rows.map((row, idx) => {
                     const badge = statusBadge(row?.status);
                     return (
                       <tr key={row?._id ?? `p-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                        <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={row?.name || "—"}>
+                        <Td className="text-gray-900" title={row?.name || "—"} sticky>
                           <span className="sm:hidden">{truncateMobileName(row?.name)}</span>
                           <span className="hidden sm:inline">{truncateDesktopName(row?.name)}</span>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{row?.phoneNumber || "—"}</td>
-                        <td className="max-md:px-4 py-1.5 text-purple-700 whitespace-nowrap px-4 md:px-6">{formatMoney(row?.amount || 0, currency)}</td>
-                        <td className="max-md:px-4 py-1.5 text-green-700 whitespace-nowrap px-4 md:px-6">{formatMoney(row?.totalPaid || 0, currency)}</td>
-                        <td className="max-md:px-4 py-1.5 text-orange-600 whitespace-nowrap px-4 md:px-6">{formatMoney(row?.remainingBalance || 0, currency)}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td>{row?.phoneNumber || "—"}</Td>
+                        <Td className="text-purple-700">{formatMoney(row?.amount || 0, currency)}</Td>
+                        <Td className="text-green-700">{formatMoney(row?.totalPaid || 0, currency)}</Td>
+                        <Td className="text-orange-600">{formatMoney(row?.remainingBalance || 0, currency)}</Td>
+                        <Td>
                           <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-xs ${badge.cls}`}>{badge.label}</span>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.pledgeDate)}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.deadline)}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td>{formatDate(row?.pledgeDate)}</Td>
+                        <Td>{formatDate(row?.deadline)}</Td>
+                        <Td>
                           {row?.referenceId ? (
                             <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{row.referenceId}</span>
                           ) : <span className="text-gray-300 text-xs">—</span>}
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td>
                           <TableKebabMenu items={[
                             { label: "View", onClick: () => setPledgeModal({ id: row._id, view: "details" }), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" },
                             { label: "Pay", onClick: () => guarded(() => setPayPledge(row)), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" },
                             { label: "Edit", onClick: () => guarded(() => setEditPledgeRow(row)), desktopClassName: "rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-xs" }
                           ]} />
-                        </td>
+                        </Td>
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           ) : (
             (() => {
               const reason = resolveEmptyReason({ search, dateFrom, dateTo, filters: { pledgeStatus }, filterDefaults: { pledgeStatus: "" } });

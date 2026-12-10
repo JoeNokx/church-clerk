@@ -3,7 +3,8 @@ function buildSearchQuery(searchTerm, searchFields) {
     return {};
   }
 
-  const regex = new RegExp(searchTerm, "i");
+  const escaped = String(searchTerm).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(escaped, "i");
   const orConditions = searchFields.map((field) => ({ [field]: regex }));
   return { $or: orConditions };
 }

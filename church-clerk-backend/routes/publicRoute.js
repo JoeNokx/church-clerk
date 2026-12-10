@@ -1,9 +1,9 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
-import { getChurchByToken, selfRegisterMember } from "../controller/publicRegistrationController.js";
-import { getSelfCheckInInfo, selfMemberCheckIn } from "../controller/serviceIndividualAttendanceController.js";
-import { getAdvanceRegInfo, advanceRegisterAttendee, searchAdvanceRegMembers, getCheckInInfo, selfCheckInAttendee } from "../controller/programController/programAttendee.js";
-import { getOrgAttendanceByCheckInToken, orgMemberCheckIn } from "../controller/organisationController/organisationCheckInController.js";
+import { getChurchByToken, selfRegisterMember } from "../controllers/publicRegistrationController.js";
+import { getSelfCheckInInfo, selfMemberCheckIn } from "../controllers/serviceIndividualAttendanceController.js";
+import { getAdvanceRegInfo, advanceRegisterAttendee, searchAdvanceRegMembers, getCheckInInfo, selfCheckInAttendee } from "../controllers/programController/programAttendee.js";
+import { getOrgAttendanceByCheckInToken, orgMemberCheckIn } from "../controllers/organisationController/organisationCheckInController.js";
 import { uploadMemoryFile } from "../middleware/uploadMemoryFile.js";
 import { sendEmail } from "../services/emailService.js";
 

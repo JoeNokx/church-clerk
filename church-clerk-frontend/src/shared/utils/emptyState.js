@@ -26,7 +26,7 @@ export function resolveEmptyReason({
   filterDefaults = {},
   dateFrom = "",
   dateTo = "",
-  totalResult,
+  totalResult: _totalResult,
 } = {}) {
   const hasSearch = Boolean(String(search || "").trim());
   const hasDate = Boolean(dateFrom || dateTo);

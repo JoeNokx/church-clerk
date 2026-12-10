@@ -1,6 +1,6 @@
+import { motion } from "framer-motion";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth.js";
 import PriceCard from "../../../shared/components/PriceCard/index.jsx";
@@ -30,9 +30,12 @@ import { getUsdToGhsRate } from "../../../shared/utils/fx.js";
 import { getPlanDescriptionFeatures } from "../../../shared/utils/planDescription.js";
 import { formatPlanName, isFreeTierPlanName } from "../../../shared/utils/planDisplay.js";
 import { computeSavingsPct, computeIntervalSavingsMap } from "../../../shared/utils/planSavings.js";
-import { getSystemSettingsAdmin, updateSystemSettingsAdmin, toggleGovernanceFlags } from "../../settings/services/settings.api.js";
+import { getSystemSettingsAdmin, updateSystemSettingsAdmin } from "../../settings/services/settings.api.js";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import { isDelegateSession } from "../../../shared/utils/delegateSession.js";
+import Select from "../../../shared/components/Select";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function formatCurrency(amount, currency) {
   return formatMoney(amount, currency);
@@ -296,7 +299,7 @@ function BillingPage() {
 
   const plansRef = useRef(null);
 
-  const [payLoading, setPayLoading] = useState(false);
+  const [payLoading] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [manageLoading, setManageLoading] = useState(false);
   const [error, setError] = useState("");
@@ -337,8 +340,6 @@ function BillingPage() {
   const [sysLoading, setSysLoading] = useState(false);
   const [sysError, setSysError] = useState("");
   const [trialDays, setTrialDays] = useState(14);
-  const [enforceBackdating, setEnforceBackdating] = useState(false);
-  const [enforceImmutability, setEnforceImmutability] = useState(false);
 
   useEffect(() => {
     if (!isSystemAdmin) return;
@@ -351,14 +352,11 @@ function BillingPage() {
         if (cancelled) return;
         const s = res?.data?.settings || {};
         if (s?.trialDays !== undefined) setTrialDays(Number(s.trialDays));
-        setEnforceBackdating(Boolean(s?.enforceBackdating));
-        setEnforceImmutability(Boolean(s?.enforceImmutability));
       } catch (e) {
         if (cancelled) return;
         setSysError(e?.response?.data?.message || e?.message || "Failed to load system settings");
       } finally {
-        if (cancelled) return;
-        setSysLoading(false);
+        if (!(cancelled))setSysLoading(false);
       }
     })();
     return () => { cancelled = true; };
@@ -373,23 +371,6 @@ function BillingPage() {
       await updateSystemSettingsAdmin({ trialDays });
     } catch (e) {
       setSysError(e?.response?.data?.message || e?.message || "Failed to update trial days");
-    } finally {
-      setSysLoading(false);
-    }
-  };
-
-  const handleToggleGov = async (key, value) => {
-    setSysError("");
-    setSysLoading(true);
-    const prev = { enforceBackdating, enforceImmutability };
-    if (key === "enforceBackdating") setEnforceBackdating(value);
-    if (key === "enforceImmutability") setEnforceImmutability(value);
-    try {
-      await toggleGovernanceFlags({ [key]: value });
-    } catch (e) {
-      setSysError(e?.response?.data?.message || e?.message || "Failed to update governance flag");
-      setEnforceBackdating(prev.enforceBackdating);
-      setEnforceImmutability(prev.enforceImmutability);
     } finally {
       setSysLoading(false);
     }
@@ -542,11 +523,12 @@ function BillingPage() {
         if (cancelled) return;
         setError(e?.response?.data?.message || e?.message || "Failed to verify payment");
       } finally {
-        if (cancelled) return;
-        const clean = new URLSearchParams(location.search);
-        clean.delete("reference");
-        clean.delete("trxref");
-        window.history.replaceState(null, "", `${location.pathname}${clean.toString() ? `?${clean.toString()}` : ""}`);
+        if (!cancelled) {
+          const clean = new URLSearchParams(location.search);
+          clean.delete("reference");
+          clean.delete("trxref");
+          window.history.replaceState(null, "", `${location.pathname}${clean.toString() ? `?${clean.toString()}` : ""}`);
+        }
       }
     })();
 
@@ -828,15 +810,14 @@ function BillingPage() {
             <h3 className="text-base font-semibold text-slate-900">Need a fully customized solution?</h3>
             <p className="mt-1 text-sm text-slate-500">Ministry Plus is built around your church's specific workflows, scale, and integration needs.</p>
           </div>
-          <button
+          <Button variant="primary"
             type="button"
             onClick={() => {
               setShowCustomPlanModal(true);
             }}
-            className="shrink-0 rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
           >
             Contact us for Ministry Plus
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -847,29 +828,27 @@ function BillingPage() {
             <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">Every row below reflects the actual plan configuration — nothing hidden, nothing inflated.</p>
           </div>
           <div className="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  <th scope="col" className="sticky left-0 z-10 bg-white pl-2 pr-0.5 md:pl-5 md:pr-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400 max-w-[110px] md:max-w-none md:static">Features</th>
+            <Table className="w-full min-w-[720px] border-collapse text-left text-sm">
+              <THead rowClassName="border-b border-slate-200">
+                  <Th scope="col" className="z-10 bg-white pl-2 pr-0.5 md:pl-5 md:pr-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400 max-w-[110px] md:max-w-none md:static" sticky>Features</Th>
                   {plansSorted.map((p) => (
-                    <th key={p?._id || p?.name} scope="col" className="px-4 py-4 text-center">
+                    <Th key={p?._id || p?.name} scope="col" className="py-4 text-center">
                       <div className="text-sm font-bold text-slate-900">{formatPlanName(p?.name) || "—"}</div>
-                    </th>
+                    </Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+          </THead>
+              <TBody className="divide-y-0">
                 {visibleComparisonItems.map((item) => (
                   item.type === "group" ? (
-                    <tr key={item.key} className="bg-slate-50">
-                      <td className="sticky left-0 z-10 bg-slate-50 pl-2 pr-0.5 md:pl-5 md:pr-5 py-2.5 text-[11px] font-bold uppercase tracking-widest text-slate-500 max-w-[110px] md:max-w-none md:static">
+                    <Tr key={item.key} className="bg-slate-50">
+                      <Td className="bg-slate-50 pl-2 pr-0.5 md:pl-5 md:pr-5 py-2.5 text-caption font-bold uppercase tracking-widest text-slate-500 max-w-[110px] md:max-w-none md:static" sticky>
                         {item.title}
-                      </td>
-                      <td colSpan={plansSorted.length} className="bg-slate-50 py-2.5" />
-                    </tr>
+                      </Td>
+                      <Td colSpan={plansSorted.length} className="bg-slate-50 py-2.5"  />
+                    </Tr>
                   ) : (
-                    <tr key={item.key} className="border-t border-slate-100">
-                      <td className="sticky left-0 z-10 bg-white pl-2 pr-0.5 md:pl-5 md:pr-5 py-3 text-[13px] font-medium text-slate-700 max-w-[110px] md:max-w-none md:static">{item.row.label}</td>
+                    <Tr key={item.key} className="border-t border-slate-100">
+                      <Td className="pl-2 pr-0.5 md:pl-5 md:pr-5 py-3 text-note font-medium text-slate-700 max-w-[110px] md:max-w-none md:static" sticky>{item.row.label}</Td>
                       {plansSorted.map((p) => (
                         <td key={`${p?._id || p?.name}-${item.row.label}`} className="px-4 py-3 text-center">
                           {item.row.render ? (
@@ -881,11 +860,11 @@ function BillingPage() {
                           )}
                         </td>
                       ))}
-                    </tr>
+                    </Tr>
                   )
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
           {hiddenComparisonCount > 0 ? (
             <div className="mt-4 text-center">
@@ -920,24 +899,23 @@ function BillingPage() {
           </div>
         </div>
         {hasPendingCancel ? (
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => guarded(() => setShowResumeConfirm(true))}
             disabled={manageLoading}
-            className="rounded-lg border border-green-200 bg-white px-4 py-2 font-semibold text-green-700 hover:bg-green-50 disabled:opacity-60 text-xs"
+            className="border-green-200 text-green-700 hover:bg-green-50"
           >
             Resume Subscription
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button variant="dangerSoft"
             type="button"
             onClick={() => guarded(onCancel)}
             disabled={manageLoading || isFreeTrial}
             title={isFreeTrial ? "Cannot cancel during free trial" : undefined}
-            className="rounded-lg border border-red-200 bg-white px-4 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60 text-xs"
           >
             Cancel Subscription
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -964,65 +942,32 @@ function BillingPage() {
           ) : null}
 
           <div className="mt-4 space-y-4">
-            {/* Governance toggles placed right before Free Trial Duration */}
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="font-medium text-gray-900 text-sm">Enforce Backdating Control</div>
-                <div className="mt-0.5 text-gray-500 text-xs">Backdated creates require admin approval</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={enforceBackdating}
-                  onChange={(e) => handleToggleGov("enforceBackdating", e.target.checked)}
-                  disabled={sysLoading}
-                />
-                <span className="text-gray-700 text-sm">{enforceBackdating ? "On" : "Off"}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="font-medium text-gray-900 text-sm">Enforce Immutability</div>
-                <div className="mt-0.5 text-gray-500 text-xs">Updates/deletes are disabled; use adjustments</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={enforceImmutability}
-                  onChange={(e) => handleToggleGov("enforceImmutability", e.target.checked)}
-                  disabled={sysLoading}
-                />
-                <span className="text-gray-700 text-sm">{enforceImmutability ? "On" : "Off"}</span>
-              </div>
-            </div>
-
             {/* Free Trial Duration control */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Free Trial Duration (days)</label>
-                <select
+                <Select
                   value={trialDays}
                   onChange={(e) => setTrialDays(Number(e.target.value))}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                  className="mt-2 md:h-12"
                   disabled={sysLoading}
                 >
                   {TRIAL_OPTIONS.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-3">
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={applyTrialDays}
                 disabled={sysLoading}
-                className="rounded-lg bg-blue-700 px-4 md:px-5 lg:px-6 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-60 text-sm"
+                className="md:px-5 lg:px-6"
               >
                 {sysLoading ? "Saving..." : "Save Changes"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1106,14 +1051,14 @@ function BillingPage() {
                 }
               </div>
             </div>
-            <button
+            <Button variant="danger"
               type="button"
               onClick={() => guarded(() => { setPlanId(String(currentPlanId)); onPay(); })}
               disabled={!currentPlanId || manageLoading}
-              className="ml-2 flex-shrink-0 rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-60 text-xs"
+              className="ml-2 flex-shrink-0"
             >
               Renew Now
-            </button>
+            </Button>
           </div>
         )}
 
@@ -1127,14 +1072,14 @@ function BillingPage() {
                 <strong>Subscription suspended.</strong> Your grace period has ended and access to write actions is locked. Renew to restore full access.
               </div>
             </div>
-            <button
+            <Button variant="danger"
               type="button"
               onClick={() => guarded(() => { setPlanId(String(currentPlanId)); onPay(); })}
               disabled={!currentPlanId || manageLoading}
-              className="ml-2 flex-shrink-0 rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-60 text-xs"
+              className="ml-2 flex-shrink-0"
             >
               Renew Now
-            </button>
+            </Button>
           </div>
         )}
 
@@ -1205,13 +1150,12 @@ function BillingPage() {
             <div className="font-semibold text-gray-900 text-sm">Free Days Earned</div>
             <div className="text-gray-500 text-xs">Rewards from your successful referrals</div>
           </div>
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => toPage("referrals")}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
           >
             View Referral Program
-          </button>
+          </Button>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -1273,9 +1217,9 @@ function BillingPage() {
 
                     <div className="flex items-center gap-2">
                       {showFailedBadge ? (
-                        <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700">Failed</span>
+                        <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-caption font-semibold text-red-700">Failed</span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-700">Active</span>
+                        <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-caption font-semibold text-green-700">Active</span>
                       )}
 
                       <button
@@ -1325,32 +1269,30 @@ function BillingPage() {
               description="Your subscription payments and free day usage will appear here."
             />
           ) : (
-          <table className="min-w-full">
-            <thead className="bg-slate-100">
-              <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Payment Date</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Payment Method</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Currency</th>
-                <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Invoice</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
+          <Table>
+            <THead rowClassName="md:max-lg:text-sm">
+                <Th sticky>Payment Date</Th>
+                <Th>Type</Th>
+                <Th>Payment Method</Th>
+                <Th>Amount</Th>
+                <Th>Currency</Th>
+                <Th>Status</Th>
+                <Th className="text-right">Invoice</Th>
+          </THead>
+            <TBody className="divide-y divide-gray-200">
               {(Array.isArray(history) ? history : []).map((row, idx) => (
-                <tr key={row?._id || idx} className="max-md:text-xs text-gray-700 text-sm">
-                  <td className="sticky left-0 z-10 bg-white max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">{row?.createdAt ? formatShortDate(row.createdAt) : "—"}</td>
-                  <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">{row?.type === "free_month" ? "Free Days" : "Payment"}</td>
-                  <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">
+                <Tr key={row?._id || idx}>
+                  <Td className="py-2" sticky>{row?.createdAt ? formatShortDate(row.createdAt) : "—"}</Td>
+                  <Td className="py-2">{row?.type === "free_month" ? "Free Days" : "Payment"}</Td>
+                  <Td className="py-2">
                     {row?.paymentMethodType === "card" ? "Card" : row?.paymentMethodType === "mobile_money" ? "Mobile Money" : "—"}
-                  </td>
-                  <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">{row?.type === "free_month" ? "—" : (isGhana || !usdToGhs ? formatCurrency(row?.amount || 0, row?.currency || "GHS") : formatCurrency((row?.amount || 0) / Number(usdToGhs), "USD"))}</td>
-                  <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">{isGhana || !usdToGhs ? (row?.currency || "—") : "USD"}</td>
-                  <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="py-2">{row?.type === "free_month" ? "—" : (isGhana || !usdToGhs ? formatCurrency(row?.amount || 0, row?.currency || "GHS") : formatCurrency((row?.amount || 0) / Number(usdToGhs), "USD"))}</Td>
+                  <Td className="py-2">{isGhana || !usdToGhs ? (row?.currency || "—") : "USD"}</Td>
+                  <Td className="py-2">
                     <StatusPill value={row?.status || "—"}/>
-                  </td>
-                  <td className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="py-2 text-right">
                     {row?._id ? (
                       <a
                         href={getBillingInvoiceDownloadUrl(row._id)}
@@ -1363,11 +1305,11 @@ function BillingPage() {
                     ) : (
                       "—"
                     )}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
           )}
         </div>
 
@@ -1404,14 +1346,13 @@ function BillingPage() {
         </div>
 
         <div className="mt-5 flex items-center justify-end gap-3">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setShowCancelConfirm(false)}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
           >
             Keep Subscription
-          </button>
-          <button
+          </Button>
+          <Button variant="danger"
             type="button"
             onClick={async () => {
               setManageLoading(true);
@@ -1427,10 +1368,9 @@ function BillingPage() {
               }
             }}
             disabled={manageLoading}
-            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60 text-sm"
           >
             Confirm Cancellation
-          </button>
+          </Button>
         </div>
       </ModalShell>
 
@@ -1447,13 +1387,12 @@ function BillingPage() {
           </div>
         </div>
         <div className="mt-5 flex items-center justify-end gap-3">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setShowResumeConfirm(false)}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
           >
             Keep Cancellation
-          </button>
+          </Button>
           <button
             type="button"
             onClick={async () => {
@@ -1494,14 +1433,13 @@ function BillingPage() {
           </div>
         </div>
         <div className="mt-5 flex items-center justify-end gap-3">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => { setShowDowngradeConfirm(false); setPendingDowngradePlan(null); }}
             disabled={manageLoading}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Keep Current Plan
-          </button>
+          </Button>
           <button
             type="button"
             onClick={async () => {
@@ -1587,23 +1525,21 @@ function BillingPage() {
             </div>
 
             <div className="mt-5 flex items-center justify-end gap-3">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => { setShowProrationModal(false); setProrationData(null); }}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button variant="primary"
                 type="button"
                 onClick={() => {
                   setShowProrationModal(false);
                   onPay();
                 }}
-                className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm"
               >
                 Proceed to Payment — {display(proratedGhs)}
-              </button>
+              </Button>
             </div>
           </ModalShell>
         );
@@ -1706,26 +1642,25 @@ function BillingPage() {
         </div>
 
         <div className="mt-5 flex items-center justify-end gap-3">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setShowPaymentSummary(false)}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={() => {
               setShowPaymentSummary(false);
               setShowPaymentMethod(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 md:px-5 lg:px-6 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm"
+            className="cck-allow-icons md:px-5 lg:px-6"
           >
             Continue to Payment
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
               <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </button>
+          </Button>
         </div>
       </ModalShell>
 
@@ -1800,7 +1735,7 @@ function BillingPage() {
                     </div>
 
                     {showFailedBadge ? (
-                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700">Last payment failed</span>
+                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-caption font-semibold text-red-700">Last payment failed</span>
                     ) : null}
                   </label>
                 );
@@ -1811,19 +1746,18 @@ function BillingPage() {
           </div>
 
           <div className="mt-6 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => {
                 if (checkoutLoading) return;
                 setShowPaymentMethod(false);
                 setShowPaymentSummary(true);
               }}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50 text-sm"
               disabled={checkoutLoading}
             >
               Back
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="button"
               onClick={async () => {
                 if (!planId) {
@@ -1873,14 +1807,17 @@ function BillingPage() {
 
                   const amountMinor = Math.round(amountMajor * 100);
 
-                  const key =
-                    import.meta.env.VITE_TEST_PUBLIC_KEY ||
-                    import.meta.env.TEST_PUBLIC_KEY ||
-                    import.meta.env.VITE_PAYSTACK_PUBLIC_KEY ||
-                    "";
+                  const key = import.meta.env.PROD
+                    ? import.meta.env.VITE_LIVE_PUBLIC_KEY || import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || ""
+                    : import.meta.env.VITE_TEST_PUBLIC_KEY ||
+                      import.meta.env.TEST_PUBLIC_KEY ||
+                      import.meta.env.VITE_PAYSTACK_PUBLIC_KEY ||
+                      "";
                   if (!key) {
                     setCheckoutError(
-                      "Paystack public key is not configured. Set VITE_TEST_PUBLIC_KEY=pk_test_... in frontend .env, then restart the frontend."
+                      import.meta.env.PROD
+                        ? "Paystack public key is not configured. Set VITE_LIVE_PUBLIC_KEY=pk_live_... in frontend .env, then rebuild."
+                        : "Paystack public key is not configured. Set VITE_TEST_PUBLIC_KEY=pk_test_... in frontend .env, then restart the frontend."
                     );
                     return;
                   }
@@ -1941,7 +1878,7 @@ function BillingPage() {
                   });
 
                   if (wasCancelled) {
-                    try { await cancelPaystackPayment({ reference }); } catch {}
+                    try { await cancelPaystackPayment({ reference }); } catch { /* ignore */ }
                     setCheckoutError("Payment was cancelled");
                     return;
                   }
@@ -1972,7 +1909,7 @@ function BillingPage() {
                   setCheckoutLoading(false);
                 }
               }}
-              className="rounded-lg bg-blue-700 px-4 md:px-5 lg:px-6 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-60 text-sm"
+              className="md:px-5 lg:px-6"
               disabled={checkoutLoading}
             >
               {checkoutLoading
@@ -1982,7 +1919,7 @@ function BillingPage() {
                       ? formatCurrency(selectedPriceDisplay, "USD")
                       : formatCurrency(selectedPriceGhs ?? 0, "GHS")
                   }`}
-            </button>
+            </Button>
           </div>
         </div>
       </ModalShell>

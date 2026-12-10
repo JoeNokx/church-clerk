@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import Button from "./Button/index.jsx";
 

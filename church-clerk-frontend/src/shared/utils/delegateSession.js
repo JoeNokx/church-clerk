@@ -17,6 +17,20 @@
 const AUTH_TOKEN_KEY = "cckAuthToken";
 const ACTIVE_CHURCH_KEY = "activeChurch";
 
+// Decode a JWT payload without verifying the signature — the backend
+// does that on every request. This is only a sanity gate so a crafted
+// link can't inject an arbitrary token into a victim's session.
+function decodePayload(token) {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(b64));
+  } catch {
+    return null;
+  }
+}
+
 export function bootstrapDelegateSession() {
   if (typeof window === "undefined") return;
 
@@ -25,6 +39,19 @@ export function bootstrapDelegateSession() {
   const churchId = params.get("churchId");
 
   if (!delegateToken || !churchId) return;
+
+  // Reject anything that isn't a genuine, unexpired delegate token for
+  // this church — an attacker can't mint these, so this blocks the
+  // session-fixation vector where a link plants an attacker's token.
+  const payload = decodePayload(delegateToken);
+  const expired = !payload?.exp || payload.exp * 1000 <= Date.now();
+  if (expired || payload?.delegate !== true || String(payload?.delegateChurch) !== String(churchId)) {
+    params.delete("delegateToken");
+    params.delete("churchId");
+    const remaining = params.toString();
+    window.history.replaceState({}, "", window.location.pathname + (remaining ? `?${remaining}` : "") + window.location.hash);
+    return;
+  }
 
   // Store the delegated token in sessionStorage so it dies with the tab.
   sessionStorage.setItem(AUTH_TOKEN_KEY, delegateToken);

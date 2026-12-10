@@ -4,10 +4,13 @@ import AttendanceContext from "../attendance.store.js";
 import { getVisitors, getServiceIndividualAttendances, getProgramGuests } from "../services/attendance.api.js";
 import { getAllProspects } from "../../outreach/services/outreach.api.js";
 import debounce from "../../../shared/utils/debounce.js";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import Button from "../../../shared/components/Button/index.jsx";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
 
 function formatSessionDate(value) {
   if (!value) return "-";
@@ -356,24 +359,23 @@ function VisitorForm({ open, mode, initialData, session, onClose, onSuccess }) {
                 <div className="text-blue-800 text-sm">
                   Adding to session: <span className="font-semibold">{pickedSession.serviceType || "-"}</span> — {formatSessionDate(pickedSession.date)}
                 </div>
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => setPickedSession(null)}
-                  className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
                 >
                   Change
-                </button>
+                </Button>
               </div>
             </div>
           ) : mode !== "edit" ? (
             <div className="mb-4">
               <label className="block font-semibold text-gray-500 text-xs">Service Session</label>
-              <input
+              <Input
                 value={sessionQuery}
                 onChange={onSessionSearchChange}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="Search service sessions — e.g. Sunday Service"
-              />
+               />
               {sessionLoading ? (
                 <div className="mt-2 text-gray-500 text-xs">Searching…</div>
               ) : null}
@@ -406,12 +408,12 @@ function VisitorForm({ open, mode, initialData, session, onClose, onSuccess }) {
           {mode !== "edit" ? (
             <div className="mb-4">
               <label className="block font-semibold text-gray-500 text-xs">Search existing visitor, outreach person, or program guest first</label>
-              <input
+              <Input
                 value={searchQuery}
                 onChange={onSearchChange}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="Search by name or phone"
-              />
+               />
               {searchLoading ? (
                 <div className="mt-2 text-gray-500 text-xs">Searching…</div>
               ) : null}
@@ -432,11 +434,11 @@ function VisitorForm({ open, mode, initialData, session, onClose, onSuccess }) {
                       </span>
                       <span className="flex items-center gap-2 shrink-0">
                         {v.kind === "prospect" ? (
-                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 text-[10px]">Prospect</span>
+                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 text-2xs">Prospect</span>
                         ) : v.kind === "programGuest" ? (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 text-[10px]">Program Guest</span>
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 text-2xs">Program Guest</span>
                         ) : (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 text-[10px]">Visitor</span>
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 text-2xs">Visitor</span>
                         )}
                         <span className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 text-xs">Select</span>
                       </span>
@@ -464,13 +466,12 @@ function VisitorForm({ open, mode, initialData, session, onClose, onSuccess }) {
                   <div className="text-green-700 text-xs">{selectedExisting.phoneNumber || "-"}</div>
                   <div className="mt-1 text-green-700 text-xs">This visitor already exists. Saving will add them to this session.</div>
                 </div>
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => setSelectedExisting(null)}
-                  className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
                 >
                   Change
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
@@ -481,21 +482,20 @@ function VisitorForm({ open, mode, initialData, session, onClose, onSuccess }) {
                 <div className="min-w-0">
                   <div className="font-semibold text-indigo-900 text-sm">
                     {`${selectedProspect.firstName || ""} ${selectedProspect.lastName || ""}`.trim()}
-                    <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 align-middle">Prospect</span>
+                    <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-2xs font-semibold text-indigo-700 align-middle">Prospect</span>
                   </div>
                   <div className="mt-1 text-indigo-700 text-xs">Already in Outreach — their details are filled and locked. To change them, edit the visitor after saving; the outreach record updates too.</div>
                 </div>
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => {
                     setSelectedProspect(null);
                     setLockedFields({});
                     setFullName(""); setPhoneNumber(""); setEmail(""); setLocation(""); setSource(""); setNote("");
                   }}
-                  className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
                 >
                   Clear
-                </button>
+                </Button>
               </div>
             </div>
           ) : null}
@@ -549,20 +549,20 @@ function VisitorForm({ open, mode, initialData, session, onClose, onSuccess }) {
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Invited By</label>
-              <input
+              <Input
                 value={invitedBy}
                 onChange={(e) => setInvitedBy(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
                 placeholder="e.g. John Doe"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">How did you hear about the church?</label>
-              <select
+              <Select
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="mt-2 md:h-12"
               >
                 <option value="">Select a source</option>
                 <option value="Church member">Church member</option>
@@ -576,31 +576,30 @@ function VisitorForm({ open, mode, initialData, session, onClose, onSuccess }) {
                 <option value="Radio or television">Radio or television</option>
                 <option value="Passed by">Passed by</option>
                 <option value="Other">Other</option>
-              </select>
+              </Select>
             </div>
 
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-              <textarea
+              <Textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+                className="mt-2"
                 rows={3}
                 placeholder="e.g. Enjoyed the service"
-              />
+               />
             </div>
           </div>
           </>
           )}
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             <Button
               type="submit"

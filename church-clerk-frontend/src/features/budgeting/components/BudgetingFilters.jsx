@@ -5,6 +5,7 @@ import debounce from "../../../shared/utils/debounce.js";
 import FilterBar from "../../../shared/components/FilterBar/index.jsx";
 import MobileFilterBar from "../../../shared/components/MobileFilterBar/index.jsx";
 import { getBudgets } from "../services/budgeting.api.js";
+import Input from "../../../shared/components/Input";
 
 function BudgetingFilters() {
   const store = useContext(BudgetingContext);
@@ -120,15 +121,15 @@ function BudgetingFilters() {
         searchWidth="md:w-[320px]"
         selects={selectConfigs}
       >
-        <input
+        <Input
           type="number"
           value={year}
           onChange={(e) => onFiscalYearChange(e.target.value)}
           placeholder="e.g. 2026"
           min="1900"
           max="2999"
-          className="h-10 w-full md:w-[110px] rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm outline-none focus:ring-2 focus:ring-blue-100"
-        />
+          className="md:w-[110px]"
+         />
       </FilterBar>
       <MobileFilterBar
         searchValue={search}

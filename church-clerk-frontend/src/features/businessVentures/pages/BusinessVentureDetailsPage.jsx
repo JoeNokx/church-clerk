@@ -39,6 +39,9 @@ import {
 } from "../expenses/services/businessExpenses.api.js";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 function formatCurrency(value, currency) {
   return formatMoney(value, currency);
@@ -191,10 +194,10 @@ function DateRangeFilter({ appliedFrom, appliedTo, onApply, onClear }) {
 
   return (
     <div className="relative" ref={datePickerRef}>
-      <button
+      <Button variant="secondary" size="lg"
         type="button"
         onClick={togglePicker}
-        className="inline-flex h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 font-semibold text-gray-700 hover:bg-gray-50 md:h-12 text-sm"
+        className="cck-allow-icons md:h-12"
       >
         <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-gray-500">
           <path d="M7 3v3M17 3v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -202,7 +205,7 @@ function DateRangeFilter({ appliedFrom, appliedTo, onApply, onClear }) {
           <path d="M6 6h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2Z" stroke="currentColor" strokeWidth="1.8" />
         </svg>
         <span className="text-gray-700">{labelText}</span>
-      </button>
+      </Button>
 
       {datePickerOpen && (
         <div
@@ -219,23 +222,23 @@ function DateRangeFilter({ appliedFrom, appliedTo, onApply, onClear }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <div className="font-semibold text-gray-500 text-xs">From</div>
-              <input
+              <Input
                 type="date"
                 value={draftFrom}
                 onChange={(e) => onDraftFromChange(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-              />
+                className="mt-2 md:h-12"
+               />
             </div>
 
             <div>
               <div className="font-semibold text-gray-500 text-xs">To</div>
-              <input
+              <Input
                 type="date"
                 value={draftTo}
                 min={draftFrom || undefined}
                 onChange={(e) => setDraftTo(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-              />
+                className="mt-2 md:h-12"
+               />
             </div>
           </div>
 
@@ -244,13 +247,13 @@ function DateRangeFilter({ appliedFrom, appliedTo, onApply, onClear }) {
           </div>
 
           <div className="pt-3 flex items-center justify-end">
-            <button
+            <Button variant="primary" size="lg"
               type="button"
               onClick={applyDates}
-              className="h-11 rounded-lg bg-blue-600 px-4 font-semibold text-white shadow-sm hover:bg-blue-700 md:h-12 text-sm"
+              className="md:h-12"
             >
               Apply
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -284,7 +287,7 @@ function IncomeFormModal({ open, mode, initialData, onClose, onSubmit, title, cu
   const [receiptRemoved, setReceiptRemoved] = useState(false);
   const [receiptLightbox, setReceiptLightbox] = useState(null);
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [, setSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { values: lookupCategories, reload: reloadCategories } = useLookupValues("businessIncomeCategory");
@@ -368,12 +371,12 @@ function IncomeFormModal({ open, mode, initialData, onClose, onSubmit, title, cu
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Received From</label>
-          <input
+          <Input
             value={recievedFrom}
             onChange={(e) => setRecievedFrom(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. Sunday book sales"
-          />
+           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -389,10 +392,10 @@ function IncomeFormModal({ open, mode, initialData, onClose, onSubmit, title, cu
                 }}
               />
             </div>
-            <select
+            <Select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
             >
               <option value="">Select category</option>
               {categoryOptions.map((c) => (
@@ -400,54 +403,54 @@ function IncomeFormModal({ open, mode, initialData, onClose, onSubmit, title, cu
                   {c}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Payment Method</label>
-            <select
+            <Select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
             >
               {INCOME_PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
                   {m}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">{currency ? `Amount (${currency})` : "Amount"}</label>
-            <input
+            <Input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="number"
               placeholder="0.00"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-            <input
+            <Input
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-          <input
+          <Input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. Sold 20 hymn books"
-          />
+           />
         </div>
 
         <ReceiptPicker
@@ -471,13 +474,12 @@ function IncomeFormModal({ open, mode, initialData, onClose, onSubmit, title, cu
         />
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -505,7 +507,7 @@ function ExpenseFormModal({ open, mode, initialData, onClose, onSubmit, title, c
   const [receiptRemoved, setReceiptRemoved] = useState(false);
   const [receiptLightbox, setReceiptLightbox] = useState(null);
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [, setSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -602,21 +604,21 @@ function ExpenseFormModal({ open, mode, initialData, onClose, onSubmit, title, c
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Spent By</label>
-            <input
+            <Input
               value={spentBy}
               onChange={(e) => setSpentBy(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. John Doe"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Expense Name</label>
-            <input
+            <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. Books, Pens"
-            />
+             />
           </div>
         </div>
 
@@ -633,10 +635,10 @@ function ExpenseFormModal({ open, mode, initialData, onClose, onSubmit, title, c
                 }}
               />
             </div>
-            <select
+            <Select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
             >
               <option value="">Select category</option>
               {categoryOptions.map((c) => (
@@ -644,38 +646,38 @@ function ExpenseFormModal({ open, mode, initialData, onClose, onSubmit, title, c
                   {c}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Date Spent</label>
-            <input
+            <Input
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block font-semibold text-gray-500 text-xs">{currency ? `Amount (${currency})` : "Amount"}</label>
-            <input
+            <Input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="number"
               placeholder="0.00"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-            <input
+            <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. Restocked shop shelves"
-            />
+             />
           </div>
         </div>
 
@@ -700,13 +702,12 @@ function ExpenseFormModal({ open, mode, initialData, onClose, onSubmit, title, c
         />
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -758,12 +759,12 @@ function SearchInput({ activeTab, incomeSearch, expenseSearch, incomeSearchRef, 
   };
 
   return (
-    <input
+    <Input
       value={value}
       onChange={onChange}
       placeholder={placeholder}
-      className="h-11 flex-1 min-w-0 rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 md:flex-none md:w-64 text-sm"
-    />
+      className="flex-1 min-w-0 md:h-12 md:flex-none md:w-64"
+     />
   );
 }
 
@@ -775,7 +776,6 @@ function BusinessVentureDetailsPage() {
 
   const churchCtx = useContext(ChurchContext);
   const currency = String(churchCtx?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
-  const activeChurch = churchCtx?.activeChurch;
 
   const businessId = useMemo(() => new URLSearchParams(location.search).get("id") || "", [location.search]);
   const tabParam = useMemo(() => new URLSearchParams(location.search).get("tab") || "", [location.search]);
@@ -1047,13 +1047,11 @@ function BusinessVentureDetailsPage() {
               </div>
               <div className="h-9 w-20 rounded-lg bg-gray-200 animate-pulse" />
             </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <tbody className="divide-y divide-gray-200">
+            <Table>
+                <TBody className="divide-y divide-gray-200">
                   <SkeletonTableRows rows={5} widths={["w-28", "w-20", "w-20", "w-24", "w-16"]} cellClass="px-4 py-2.5 md:px-6" />
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           </div>
         </>
       ) : (
@@ -1087,23 +1085,23 @@ function BusinessVentureDetailsPage() {
                 )}
               </div>
               {activeTab === "incomes" ? (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => setAddIncomeOpen(true))}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10 md:hidden"
+                  className="md:hidden"
                 >
                   <span className="leading-none text-lg">+</span>
                   Add
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => setAddExpenseOpen(true))}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10 md:hidden"
+                  className="md:hidden"
                 >
                   <span className="leading-none text-lg">+</span>
                   Add
-                </button>
+                </Button>
               )}
             </div>
 
@@ -1151,23 +1149,21 @@ function BusinessVentureDetailsPage() {
               }}
             >
               {activeTab === "incomes" ? (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => setAddIncomeOpen(true))}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10"
                 >
                   <span className="leading-none text-lg">+</span>
                   Add Income
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => setAddExpenseOpen(true))}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10"
                 >
                   <span className="leading-none text-lg">+</span>
                   Add Expense
-                </button>
+                </Button>
               )}
             </FilterBar>
 
@@ -1240,43 +1236,39 @@ function BusinessVentureDetailsPage() {
           {activeTab === "incomes" ? (
             <div>
               {incomeRows.length ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Received From</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Category</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Payment Method</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date Received</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                        <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Received From</Th>
+                        <Th>Category</Th>
+                        <Th>Payment Method</Th>
+                        <Th>Date Received</Th>
+                        <Th>Amount</Th>
+                        <Th>Ref ID</Th>
+                        <Th className="text-right">Actions</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {incomeRows.map((row, idx) => (
                         <tr key={row?._id ?? `i-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={row?.recievedFrom || "—"}><span className="sm:hidden">{truncateMobileName(row?.recievedFrom || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.recievedFrom || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6" title={row?.category || "—"}><span className="sm:hidden">{truncateMobileName(row?.category || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.category || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{row?.paymentMethod || "—"}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.date)}</td>
-                          <td className="max-md:px-4 py-1.5 text-green-700 whitespace-nowrap px-4 md:px-6">{formatCurrency(row?.amount, currency)}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          <Td className="text-gray-900" title={row?.recievedFrom || "—"} sticky><span className="sm:hidden">{truncateMobileName(row?.recievedFrom || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.recievedFrom || "—")}</span></Td>
+                          <Td className="text-gray-600" title={row?.category || "—"}><span className="sm:hidden">{truncateMobileName(row?.category || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.category || "—")}</span></Td>
+                          <Td className="text-gray-600">{row?.paymentMethod || "—"}</Td>
+                          <Td>{formatDate(row?.date)}</Td>
+                          <Td className="text-green-700">{formatCurrency(row?.amount, currency)}</Td>
+                          <Td>
                             {row?.referenceId ? (
                               <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{row.referenceId}</span>
                             ) : <span className="text-gray-300 text-xs">—</span>}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td>
                             <TableKebabMenu items={[
                               { label: "View", onClick: () => { setViewIncomeRow(row); setViewIncomeOpen(true); } },
                               { label: "Edit", onClick: () => guarded(() => { setEditIncomeRow(row); setEditIncomeOpen(true); }, "businessVentures", "update") }
                             ]} />
-                          </td>
+                          </Td>
                         </tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
               ) : (
                 <EmptyState compact illustration="income" title="No income records found" description="Income from this venture will appear here." />
               )}
@@ -1300,43 +1292,39 @@ function BusinessVentureDetailsPage() {
           ) : (
             <div>
               {expenseRows.length ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Spent By</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Expense Name</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Category</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date Spent</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                        <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Spent By</Th>
+                        <Th>Expense Name</Th>
+                        <Th>Category</Th>
+                        <Th>Date Spent</Th>
+                        <Th>Amount</Th>
+                        <Th>Ref ID</Th>
+                        <Th className="text-right">Actions</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {expenseRows.map((row, idx) => (
                         <tr key={row?._id ?? `e-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={row?.spentBy || "—"}><span className="sm:hidden">{truncateMobileName(row?.spentBy || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.spentBy || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={row?.name || "—"}><span className="sm:hidden">{truncateMobileName(row?.name || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.name || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6" title={row?.category || "—"}><span className="sm:hidden">{truncateMobileName(row?.category || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.category || "—")}</span></td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.date)}</td>
-                          <td className="max-md:px-4 py-1.5 text-orange-600 whitespace-nowrap px-4 md:px-6">{formatCurrency(row?.amount, currency)}</td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          <Td className="text-gray-900" title={row?.spentBy || "—"} sticky><span className="sm:hidden">{truncateMobileName(row?.spentBy || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.spentBy || "—")}</span></Td>
+                          <Td className="text-gray-700" title={row?.name || "—"}><span className="sm:hidden">{truncateMobileName(row?.name || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.name || "—")}</span></Td>
+                          <Td className="text-gray-600" title={row?.category || "—"}><span className="sm:hidden">{truncateMobileName(row?.category || "—")}</span><span className="hidden sm:inline">{truncateDesktopName(row?.category || "—")}</span></Td>
+                          <Td>{formatDate(row?.date)}</Td>
+                          <Td className="text-orange-600">{formatCurrency(row?.amount, currency)}</Td>
+                          <Td>
                             {row?.referenceId ? (
                               <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{row.referenceId}</span>
                             ) : <span className="text-gray-300 text-xs">—</span>}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td>
                             <TableKebabMenu items={[
                               { label: "View", onClick: () => { setViewExpenseRow(row); setViewExpenseOpen(true); } },
                               { label: "Edit", onClick: () => guarded(() => { setEditExpenseRow(row); setEditExpenseOpen(true); }, "businessVentures", "update") }
                             ]} />
-                          </td>
+                          </Td>
                         </tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
               ) : (
                 <EmptyState compact illustration="expenses" title="No expense records found" description="Expenses for this venture will appear here." />
               )}

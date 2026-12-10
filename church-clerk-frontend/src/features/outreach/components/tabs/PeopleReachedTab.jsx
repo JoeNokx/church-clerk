@@ -12,6 +12,11 @@ import {
   getAllProspects, createProspect, createProspectDirect, updateProspectDirect, deleteProspectDirect,
   checkDuplicate, getOutreachEvents,
 } from "../../services/outreach.api.js";
+import Input from "../../../../shared/components/Input";
+import Select from "../../../../shared/components/Select";
+import Textarea from "../../../../shared/components/Textarea";
+import Button from "../../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../../shared/components/Table";
 
 const INP = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500";
 const SEL = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500 bg-white";
@@ -40,7 +45,7 @@ function fmtDate(v) {
 
 function StageBadge({ stage }) {
   const s = STAGES.find((x) => x.key === stage) || STAGES[0];
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${s.color}`}>{s.label}</span>;
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-caption font-semibold ${s.color}`}>{s.label}</span>;
 }
 
 // ── Duplicate Alert ───────────────────────────────────────────────
@@ -58,7 +63,7 @@ function DuplicateAlert({ duplicates, onProceed, onCancel }) {
                 <span className="font-semibold">{d.firstName} {d.lastName}</span>
                 {d.phone ? ` · ${d.phone}` : ""}
                 {d.outreachEvent ? ` · ${d.outreachEvent.title}` : ""}
-                <span className="ml-2 text-[10px] text-amber-600">{fmtDate(d.createdAt)}</span>
+                <span className="ml-2 text-2xs text-amber-600">{fmtDate(d.createdAt)}</span>
               </div>
             ))}
           </div>
@@ -239,7 +244,7 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
                 }
                 className="w-full h-11 rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-500 cursor-not-allowed select-none"
               />
-              <p className="mt-1 text-[11px] text-gray-400">Automatically linked to this outreach — cannot be changed here</p>
+              <p className="mt-1 text-caption text-gray-400">Automatically linked to this outreach — cannot be changed here</p>
             </div>
           ) : mode === "edit" ? (
             /* ── Edit: show the linked outreach, read-only ── */
@@ -279,7 +284,7 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
                     />
                     <div>
                       <div className="text-xs font-semibold text-gray-700">{opt.label}</div>
-                      <div className="text-[11px] text-gray-400 mt-0.5">{opt.desc}</div>
+                      <div className="text-caption text-gray-400 mt-0.5">{opt.desc}</div>
                     </div>
                   </label>
                 ))}
@@ -293,7 +298,7 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
               ) : (
                 <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5">
                   <p className="text-sm font-medium text-gray-600">Personal Soul-Winning</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">
+                  <p className="text-caption text-gray-400 mt-0.5">
                     This person was reached by a church member personally — e.g. at work, in the community, through a conversation — and is not tied to any organised outreach event.
                   </p>
                 </div>
@@ -305,70 +310,70 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>First Name <span className="text-red-500">*</span></label>
-              <input value={form.firstName} onChange={(e) => { set("firstName", e.target.value); clearTimeout(dupTimer.current); dupTimer.current = setTimeout(() => runDupCheck(form.phone, form.email, e.target.value, form.lastName), 700); }} placeholder="e.g. Kwame" className={INP} />
+              <Input value={form.firstName} onChange={(e) => { set("firstName", e.target.value); clearTimeout(dupTimer.current); dupTimer.current = setTimeout(() => runDupCheck(form.phone, form.email, e.target.value, form.lastName), 700); }} placeholder="e.g. Kwame" className={INP}  />
             </div>
             <div>
               <label className={LBL}>Last Name</label>
-              <input value={form.lastName} onChange={(e) => set("lastName", e.target.value)} placeholder="e.g. Mensah" className={INP} />
+              <Input value={form.lastName} onChange={(e) => set("lastName", e.target.value)} placeholder="e.g. Mensah" className={INP}  />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Phone</label>
-              <input value={form.phone} onChange={(e) => handlePhoneChange(e.target.value)} placeholder="e.g. 0551234567" className={INP} />
+              <Input value={form.phone} onChange={(e) => handlePhoneChange(e.target.value)} placeholder="e.g. 0551234567" className={INP}  />
             </div>
             <div>
               <label className={LBL}>Alt. Phone</label>
-              <input value={form.alternativePhone} onChange={(e) => set("alternativePhone", e.target.value)} placeholder="e.g. 0551234567" className={INP} />
+              <Input value={form.alternativePhone} onChange={(e) => set("alternativePhone", e.target.value)} placeholder="e.g. 0551234567" className={INP}  />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Email</label>
-              <input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="e.g. name@example.com" className={INP} />
+              <Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="e.g. name@example.com" className={INP}  />
             </div>
             <div>
               <label className={LBL}>Occupation</label>
-              <input value={form.occupation} onChange={(e) => set("occupation", e.target.value)} placeholder="e.g. Teacher" className={INP} />
+              <Input value={form.occupation} onChange={(e) => set("occupation", e.target.value)} placeholder="e.g. Teacher" className={INP}  />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className={LBL}>Gender</label>
-              <select value={form.gender} onChange={(e) => set("gender", e.target.value)} className={SEL}>
+              <Select value={form.gender} onChange={(e) => set("gender", e.target.value)} className={SEL}>
                 <option value="">Select</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Age Group</label>
-              <select value={form.ageGroup} onChange={(e) => set("ageGroup", e.target.value)} className={SEL}>
+              <Select value={form.ageGroup} onChange={(e) => set("ageGroup", e.target.value)} className={SEL}>
                 <option value="">Select</option>
                 <option value="child">Child</option>
                 <option value="teenager">Teenager</option>
                 <option value="youth">Youth</option>
                 <option value="adult">Adult</option>
                 <option value="elderly">Elderly</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Interest Level</label>
-              <select value={form.interestLevel} onChange={(e) => set("interestLevel", e.target.value)} className={SEL}>
+              <Select value={form.interestLevel} onChange={(e) => set("interestLevel", e.target.value)} className={SEL}>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
-              </select>
+              </Select>
             </div>
           </div>
           <div>
             <label className={LBL}>Location / Address</label>
-            <input value={form.address} onChange={(e) => set("address", e.target.value)} placeholder="Where they live — e.g. Ablekuma, near the lorry station" className={INP} />
+            <Input value={form.address} onChange={(e) => set("address", e.target.value)} placeholder="Where they live — e.g. Ablekuma, near the lorry station" className={INP}  />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>How Reached</label>
-              <select value={form.howReached} onChange={(e) => set("howReached", e.target.value)} className={SEL}>
+              <Select value={form.howReached} onChange={(e) => set("howReached", e.target.value)} className={SEL}>
                 <option value="street">Street</option>
                 <option value="house-visit">House Visit</option>
                 <option value="referral">Referral</option>
@@ -376,28 +381,28 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
                 <option value="phone">Phone</option>
                 <option value="event">Event</option>
                 <option value="other">Other</option>
-              </select>
+              </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Preferred Contact</label>
-              <select value={form.preferredContact} onChange={(e) => set("preferredContact", e.target.value)} className={SEL}>
+              <Select value={form.preferredContact} onChange={(e) => set("preferredContact", e.target.value)} className={SEL}>
                 <option value="call">Call</option>
                 <option value="whatsapp">WhatsApp</option>
                 <option value="sms">SMS</option>
                 <option value="visit">Visit</option>
                 <option value="email">Email</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Church Status</label>
-              <select value={form.existingChurchStatus} onChange={(e) => set("existingChurchStatus", e.target.value)} className={SEL}>
+              <Select value={form.existingChurchStatus} onChange={(e) => set("existingChurchStatus", e.target.value)} className={SEL}>
                 <option value="none">None / Unchurched</option>
                 <option value="another-church">Another Church</option>
                 <option value="lapsed">Lapsed Christian</option>
                 <option value="unknown">Unknown</option>
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -426,21 +431,21 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Journey Stage</label>
-              <select value={form.stage} onChange={(e) => set("stage", e.target.value)} className={SEL}>
+              <Select value={form.stage} onChange={(e) => set("stage", e.target.value)} className={SEL}>
                 {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Decision</label>
-              <select value={form.decision} onChange={(e) => set("decision", e.target.value)} className={SEL}>
+              <Select value={form.decision} onChange={(e) => set("decision", e.target.value)} className={SEL}>
                 {DECISIONS.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
 
           <div>
             <label className={LBL}>Notes (optional)</label>
-            <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} placeholder="e.g. Interested in joining the youth fellowship" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} placeholder="e.g. Interested in joining the youth fellowship" className="text-gray-800 resize-none"  />
           </div>
 
           {mode === "create" && duplicates && duplicates.length > 0 && step === "form" ? (
@@ -451,10 +456,10 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
           {error ? <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg bg-blue-700 px-6 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+          <Button variant="secondary" size="lg" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" onClick={handleSubmit} disabled={saving} className="px-6">
             {saving ? "Saving…" : mode === "edit" ? "Save Changes" : "Record Person"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -462,9 +467,9 @@ export function PersonFormModal({ open, mode, initialData, events, defaultOutrea
 }
 
 // ── Convert Modal ─────────────────────────────────────────────────
-export function ConvertModal({ open, prospect, onClose, onDone }) {
+export function ConvertModal({ open, prospect, onClose }) {
   const { toPage } = useDashboardNavigator();
-  const [mode, setMode] = useState(""); // "member" | "visitor"
+  const [, setMode] = useState(""); // "member" | "visitor"
 
   useEffect(() => { if (open) { setMode(""); } }, [open]);
 
@@ -555,7 +560,7 @@ export function ConvertModal({ open, prospect, onClose, onDone }) {
 }
 
 // ── Person Row ────────────────────────────────────────────────────
-function PersonRow({ person, onEdit, onConvert, onDelete, onView, canWrite, canDelete }) {
+function PersonRow({ person, onEdit, onConvert, onDelete, onView }) {
   const guarded = useGuardedAction();
   return (
     <tr className="max-md:text-xs text-gray-700 text-sm">
@@ -628,10 +633,10 @@ export default function PeopleReachedTab({ setHeaderAction }) {
   useEffect(() => {
     if (!setHeaderAction) return;
     setHeaderAction(
-      <button onClick={() => guarded(() => { setEditingPerson(null); setFormMode("create"); setFormOpen(true); }, "outreach", "create")} className="cck-allow-icons h-9 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 shrink-0">
+      <Button variant="primary" size="sm" onClick={() => guarded(() => { setEditingPerson(null); setFormMode("create"); setFormOpen(true); }, "outreach", "create")} className="cck-allow-icons">
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         Record Person
-      </button>
+      </Button>
     );
     return () => setHeaderAction(null);
   }, [setHeaderAction]);
@@ -652,7 +657,7 @@ export default function PeopleReachedTab({ setHeaderAction }) {
     if (!deleteTarget) return;
     setDeleting(true);
     try { await deleteProspectDirect(deleteTarget._id); setDeleteTarget(null); fetchProspects(pagination.page); }
-    catch { } finally { setDeleting(false); }
+    catch { /* ignore */ } finally { setDeleting(false); }
   };
 
   return (
@@ -710,21 +715,19 @@ export default function PeopleReachedTab({ setHeaderAction }) {
         </div>
         {loading ? (
           <div className="overflow-x-auto animate-pulse">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left font-semibold text-gray-500 text-xs">
-                  {[0,1,2,3,4,5].map(i => <th key={i} className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6"><div className="h-3 w-12 rounded bg-gray-200" /></th>)}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <Table>
+              <THead>
+                  {[0,1,2,3,4,5].map(i => <Th key={i}><div className="h-3 w-12 rounded bg-gray-200" /></Th>)}
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {[0,1,2,3,4].map(i => (
-                  <tr key={i} className="text-sm">
-                    <td className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6"><div className="flex items-center gap-3"><div className="h-11 rounded-full bg-gray-200 w-11 md:w-12" /><div className="h-4 w-24 rounded bg-gray-200" /></div></td>
-                    {[0,1,2,3,4].map(j => <td key={j} className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-20 rounded bg-gray-200" /></td>)}
-                  </tr>
+                  <Tr key={i}>
+                    <Td className="py-3"><div className="flex items-center gap-3"><div className="h-11 rounded-full bg-gray-200 w-11 md:w-12" /><div className="h-4 w-24 rounded bg-gray-200" /></div></Td>
+                    {[0,1,2,3,4].map(j => <Td key={j} className="py-3"><div className="h-4 w-20 rounded bg-gray-200" /></Td>)}
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
         ) : prospects.length === 0 ? (
           (() => {
@@ -742,19 +745,16 @@ export default function PeopleReachedTab({ setHeaderAction }) {
             );
           })()
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Person</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreach</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Recorded</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead rowClassName="md:max-lg:text-sm">
+                  <Th sticky>Person</Th>
+                  <Th>Phone</Th>
+                  <Th>Location</Th>
+                  <Th>Outreach</Th>
+                  <Th>Recorded</Th>
+                  <Th>Actions</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {prospects.map((p) => (
                   <PersonRow
                     key={p._id} person={p}
@@ -765,9 +765,8 @@ export default function PeopleReachedTab({ setHeaderAction }) {
                     canWrite={canWrite} canDelete={canDelete}
                   />
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         )}
         <Pagination
           pagination={{

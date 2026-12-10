@@ -11,7 +11,7 @@ import {
   searchBusinessVentureMembers,
   updateBusinessVenture
 } from "../services/businessVentures.api.js";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
@@ -22,6 +22,8 @@ import Button from "../../../shared/components/Button/index.jsx";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Card from "../../../shared/components/Card/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Textarea from "../../../shared/components/Textarea";
 
 function BaseModal({ open, title, subtitle, children, onClose }) {
   if (!open) return null;
@@ -121,13 +123,13 @@ function ManagerMemberSearch({ selected, onSelect }) {
 
   return (
     <div className="relative" ref={boxRef}>
-      <input
+      <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => { if (results.length) setOpen(true); }}
-        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+        className="mt-2 md:h-12"
         placeholder="Search members by name, phone, or email"
-      />
+       />
       {open ? (
         <div className="absolute left-0 right-0 z-20 mt-1 max-h-52 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
           {searching ? (
@@ -162,7 +164,7 @@ function AddBusinessModal({ open, onClose, onSuccess }) {
   const [location, setLocation] = useState("");
   const [startDate, setStartDate] = useState("");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [, setSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -230,22 +232,22 @@ function AddBusinessModal({ open, onClose, onSuccess }) {
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Business Name</label>
-          <input
+          <Input
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. Bookshop"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-          <textarea
+          <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-2 min-h-24 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+            className="mt-2 min-h-24"
             placeholder="What does this venture do?"
-          />
+           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -261,12 +263,12 @@ function AddBusinessModal({ open, onClose, onSuccess }) {
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Manager (optional)</label>
-            <input
+            <Input
               value={manager}
               onChange={(e) => setManager(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. John Doe"
-            />
+             />
           </div>
         </div>
 
@@ -279,32 +281,31 @@ function AddBusinessModal({ open, onClose, onSuccess }) {
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Location (optional)</label>
-            <input
+            <Input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. Accra, Osu"
-            />
+             />
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Venture Start Date</label>
-            <input
+            <Input
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               type="date"
-            />
+             />
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -328,7 +329,7 @@ function EditBusinessModal({ open, initialData, onClose, onSuccess }) {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [, setSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -395,22 +396,22 @@ function EditBusinessModal({ open, initialData, onClose, onSuccess }) {
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Business Name</label>
-          <input
+          <Input
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="mt-2 md:h-12"
             placeholder="e.g. Bookshop"
-          />
+           />
         </div>
 
         <div>
           <label className="block font-semibold text-gray-500 text-xs">Description (optional)</label>
-          <textarea
+          <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-2 min-h-24 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm"
+            className="mt-2 min-h-24"
             placeholder="What does this venture do?"
-          />
+           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -426,12 +427,12 @@ function EditBusinessModal({ open, initialData, onClose, onSuccess }) {
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Manager (optional)</label>
-            <input
+            <Input
               value={manager}
               onChange={(e) => setManager(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. John Doe"
-            />
+             />
           </div>
         </div>
 
@@ -444,23 +445,22 @@ function EditBusinessModal({ open, initialData, onClose, onSuccess }) {
           </div>
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Location (optional)</label>
-            <input
+            <Input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. Accra, Osu"
-            />
+             />
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -496,7 +496,6 @@ function BusinessVenturesPage() {
   const churchCtx = useContext(ChurchContext);
   const activeChurch = churchCtx?.activeChurch;
   const currency = String(activeChurch?.currency || "").trim().toUpperCase() || "GHS";
-  const canEdit = activeChurch?._id ? activeChurch?.canEdit !== false : true;
 
   const { can } = useContext(PermissionContext) || {};
   const canView = useMemo(() => (typeof can === "function" ? can("businessVentures", "read") : false), [can]);
@@ -602,14 +601,14 @@ function BusinessVenturesPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {(<button
+          {(<Button variant="primary"
               type="button"
               onClick={() => guarded(() => setAddOpen(true))}
-              className="hidden md:inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 md:px-5 lg:px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm"
+              className="hidden md:inline-flex md:px-5 lg:px-6"
             >
               <span className="leading-none text-lg">+</span>
               Add Business
-            </button>)}
+            </Button>)}
         </div>
       </div>
 
@@ -687,14 +686,14 @@ function BusinessVenturesPage() {
               <div className="font-semibold text-gray-900 text-sm">Business Ventures</div>
               <div className="text-gray-500 text-xs">All ventures and financials</div>
             </div>
-            {(<button
+            {(<Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => setAddOpen(true))}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 text-sm h-10 md:hidden"
+                className="md:hidden"
               >
                 <span className="leading-none text-lg">+</span>
                 Add
-              </button>)}
+              </Button>)}
           </div>
           <FilterBar
             searchValue={searchValue}
@@ -714,7 +713,7 @@ function BusinessVenturesPage() {
             dateTo={dateTo}
             onDateApply={(from, to) => { setDateFrom(from); setDateTo(to); }}
             resultCount={filteredVentures.length}
-            getLiveCount={async ({ dateFrom: dFrom, dateTo: dTo }) => {
+            getLiveCount={async () => {
               let rows = ventures;
               const lower = searchValue.toLowerCase().trim();
               if (lower) {
@@ -802,15 +801,15 @@ function BusinessVenturesPage() {
                 {metaItems.length ? <Card.Meta items={metaItems} /> : null}
                 <div className="grid grid-cols-3 gap-0 divide-x divide-gray-100">
                   <div className="pr-3">
-                    <div className="font-semibold text-gray-500 text-[11px]">Income</div>
+                    <div className="font-semibold text-gray-500 text-caption">Income</div>
                     <div className="mt-0.5 font-semibold text-green-700 text-xs">{formatCompactMoney(v?.totalIncome, currency)}</div>
                   </div>
                   <div className="px-3">
-                    <div className="font-semibold text-gray-500 text-[11px]">Expenses</div>
+                    <div className="font-semibold text-gray-500 text-caption">Expenses</div>
                     <div className="mt-0.5 font-semibold text-orange-600 text-xs">{formatCompactMoney(v?.totalExpenses, currency)}</div>
                   </div>
                   <div className="pl-3">
-                    <div className="font-semibold text-gray-500 text-[11px]">Net</div>
+                    <div className="font-semibold text-gray-500 text-caption">Net</div>
                     <div className="mt-0.5 font-semibold text-blue-900 text-xs">{formatCompactMoney(v?.net, currency)}</div>
                   </div>
                 </div>

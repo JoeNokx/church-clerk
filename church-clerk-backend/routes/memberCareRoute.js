@@ -18,7 +18,7 @@ import {
   createCareCase,
   updateCareCase,
   deleteCareCase
-} from "../controller/memberCareController/careCaseController.js";
+} from "../controllers/memberCareController/careCaseController.js";
 
 import {
   getAllCareVisits,
@@ -27,9 +27,9 @@ import {
   createCasualCareVisit,
   updateCareVisit,
   deleteCareVisit
-} from "../controller/memberCareController/careVisitController.js";
+} from "../controllers/memberCareController/careVisitController.js";
 
-import getMemberCareKPI from "../controller/memberCareController/memberCareKPIController.js";
+import getMemberCareKPI from "../controllers/memberCareController/memberCareKPIController.js";
 
 import {
   getAllPastoralAppointments,
@@ -38,7 +38,7 @@ import {
   createPastoralAppointment,
   updatePastoralAppointment,
   deletePastoralAppointment
-} from "../controller/memberCareController/pastoralAppointmentController.js";
+} from "../controllers/memberCareController/pastoralAppointmentController.js";
 
 import {
   createCareCaseSchema,

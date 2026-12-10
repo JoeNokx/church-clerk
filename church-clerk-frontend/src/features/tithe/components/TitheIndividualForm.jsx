@@ -5,6 +5,8 @@ import ChurchContext from "../../church/church.store.js";
 import { formatMoney } from "../../../shared/utils/formatMoney.js";
 import Button from "../../../shared/components/Button/index.jsx";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
 
 const PAYMENT_METHODS = ["Cash", "Mobile Money", "Bank Transfer", "Cheque", "Card"];
 
@@ -297,49 +299,49 @@ function TitheIndividualForm({ open, mode, initialData, onClose, onSuccess }) {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-              <input
+              <Input
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 type="number"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="0.00"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Payment Method</label>
-              <select
+              <Select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
               >
                 {PAYMENT_METHODS.map((pm) => (
                   <option key={pm} value={pm}>
                     {pm}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-              <input
+              <Input
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 type="date"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-              />
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+               />
             </div>
 
             <div className="md:col-span-3">
               <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-              <input
+              <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 type="text"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="e.g. Paid for two weeks"
-              />
+               />
             </div>
           </div>
 
@@ -347,7 +349,7 @@ function TitheIndividualForm({ open, mode, initialData, onClose, onSuccess }) {
             <div className="mt-5">
               <label className="block font-semibold text-gray-500 text-xs">Members</label>
 
-              <input
+              <Input
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -358,8 +360,8 @@ function TitheIndividualForm({ open, mode, initialData, onClose, onSuccess }) {
                 }}
                 type="text"
                 placeholder="Search by name, phone, or email..."
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-              />
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+               />
 
               {selectedMemberId && selectedMember ? (
                 <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5">
@@ -428,23 +430,21 @@ function TitheIndividualForm({ open, mode, initialData, onClose, onSuccess }) {
           ) : null}
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             {mode !== "edit" ? (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={addAnother}
                 disabled={store?.loading}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50 text-sm"
               >
                 Add Another
-              </button>
+              </Button>
             ) : null}
 
             <Button

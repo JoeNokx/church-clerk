@@ -1,5 +1,5 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import { useAuth } from "../../auth/useAuth.js";
@@ -14,7 +14,7 @@ import { AFRICAN_COUNTRY_CODES } from "../../../shared/utils/africanCountries.js
 import { AFRICAN_CURRENCY_CODES } from "../../../shared/utils/africanCurrencies.js";
 import { updateMyPassword, updateMyProfile } from "../../auth/services/auth.api.js";
 import { getActivityLogMeta, getActivityLogs } from "../../activityLog/services/activityLog.api.js";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import TableKebabMenu from "../../../shared/components/TableKebabMenu/index.jsx";
 import PageTabs from "../../../shared/components/PageTabs/index.jsx";
@@ -26,7 +26,7 @@ import { SkeletonTableRows } from "../../../shared/components/Skeleton/index.jsx
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { isDelegateSession } from "../../../shared/utils/delegateSession.js";
-import { showSuccess } from "../../../utils/toast.js";
+import { showSuccess } from "../../../shared/utils/toast.js";
 import ApprovalsTab from "../../governance/pages/ApprovalsPage.jsx";
 import { getApprovals, getGovernanceFlags, updateGovernanceFlags } from "../../governance/services/governance.api.js";
 import {
@@ -39,11 +39,11 @@ import {
   createChurchCustomRole,
   listChurchCustomRoles,
   updateChurchCustomRole,
-  getGovernanceFlagsSnapshot,
-  toggleGovernanceFlags
 } from "../services/settings.api.js";
 import { getMembers } from "../../member/services/member.api.js";
 import { roleLabel, normalizeRoleKey } from "../../../config/roles.js";
+import Input from "../../../shared/components/Input";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const MODULE_NAME_OVERRIDES = {
   memberCare: "Followup & Care"
@@ -124,7 +124,6 @@ function SettingsPage() {
   const location = useLocation();
   const { user, refreshUser } = useAuth();
   const guarded = useGuardedAction();
-  const navigate = useNavigate();
   const churchCtx = useContext(ChurchContext);
   const activeChurch = churchCtx?.activeChurch;
   const switchChurch = churchCtx?.switchChurch;
@@ -132,28 +131,13 @@ function SettingsPage() {
   const { can } = useContext(PermissionContext) || {};
   const canRead = useMemo(() => (typeof can === "function" ? can("settings", "read") : true), [can]);
   const canWrite = useMemo(() => (typeof can === "function" ? can("settings", "update") : true), [can]);
-  const canDeactivateUsers = useMemo(
-    () => (typeof can === "function" ? can("settingsUsersRoles", "deactivate") : false),
-    [can]
-  );
-  const canCreateUsersRoles = useMemo(
-    () => (typeof can === "function" ? can("settingsUsersRoles", "create") : false),
-    [can]
-  );
-  const canUpdateUsersRoles = useMemo(
-    () => (typeof can === "function" ? can("settingsUsersRoles", "update") : false),
-    [can]
-  );
-  const canManageUsers = useMemo(
-    () => canUpdateUsersRoles || canDeactivateUsers,
-    [canUpdateUsersRoles, canDeactivateUsers]
-  );
-  const canManageRoles = canManageUsers;
+
+
 
   const [tab, setTab] = useState("my-profile");
   const [usersRolesTab, setUsersRolesTab] = useState("users");
 
-  const [myProfileLoading, setMyProfileLoading] = useState(false);
+  const [, setMyProfileLoading] = useState(false);
   const [isSubmittingProfile, setIsSubmittingProfile] = useState(false);
   const [myProfileError, setMyProfileError] = useState("");
   const [myProfileSuccess, setMyProfileSuccess] = useState("");
@@ -176,7 +160,7 @@ function SettingsPage() {
   const [pwOld, setPwOld] = useState("");
   const [pwNew, setPwNew] = useState("");
   const [pwConfirm, setPwConfirm] = useState("");
-  const [pwLoading, setPwLoading] = useState(false);
+  const [, setPwLoading] = useState(false);
   const [isSubmittingPassword, setIsSubmittingPassword] = useState(false);
   const [pwError, setPwError] = useState("");
   const [pwSuccess, setPwSuccess] = useState("");
@@ -209,10 +193,6 @@ function SettingsPage() {
 
   const canSeeApprovals = useMemo(
     () => (typeof can === "function" ? can("financeGovernance", "read") : false),
-    [can]
-  );
-  const canUpdateGovFlags = useMemo(
-    () => (typeof can === "function" ? can("financeGovernance", "update") : false),
     [can]
   );
 
@@ -333,7 +313,7 @@ function SettingsPage() {
     return () => clearTimeout(t);
   }, [location.search, tab]);
 
-  const [profileLoading, setProfileLoading] = useState(false);
+  const [, setProfileLoading] = useState(false);
   const [isSubmittingChurchProfile, setIsSubmittingChurchProfile] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState("");
@@ -788,8 +768,7 @@ function SettingsPage() {
         if (cancelled) return;
         setProfileError(e?.response?.data?.message || e?.message || "Failed to load church profile");
       } finally {
-        if (cancelled) return;
-        setProfileLoading(false);
+        if (!(cancelled))setProfileLoading(false);
       }
     };
 
@@ -1020,14 +999,14 @@ function SettingsPage() {
 
   const auditDatePickerRef = useRef(null);
   const [auditDatePickerOpen, setAuditDatePickerOpen] = useState(false);
-  const [auditDraftFrom, setAuditDraftFrom] = useState("");
-  const [auditDraftTo, setAuditDraftTo] = useState("");
+  const [, setAuditDraftFrom] = useState("");
+  const [, setAuditDraftTo] = useState("");
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmUser, setConfirmUser] = useState(null);
 
   const [addOpen, setAddOpen] = useState(false);
-  const [addLoading, setAddLoading] = useState(false);
+  const [, setAddLoading] = useState(false);
   const [isSubmittingUser, setIsSubmittingUser] = useState(false);
   const [addError, setAddError] = useState("");
   const [newFullName, setNewFullName] = useState("");
@@ -1047,59 +1026,11 @@ function SettingsPage() {
   const [userLimitMessage, setUserLimitMessage] = useState("");
 
   const [editOpen, setEditOpen] = useState(false);
-  const [editLoading, setEditLoading] = useState(false);
+  const [, setEditLoading] = useState(false);
   const [isSubmittingEditUser, setIsSubmittingEditUser] = useState(false);
   const [editError, setEditError] = useState("");
   const [editUser, setEditUser] = useState(null);
   const [editRole, setEditRole] = useState("");
-
-  // Governance flags state (System tab)
-  const [govLoading, setGovLoading] = useState(false);
-  const [govError, setGovError] = useState("");
-  const [enforceBackdating, setEnforceBackdating] = useState(false);
-  const [enforceImmutability, setEnforceImmutability] = useState(false);
-
-  useEffect(() => {
-    if (!isSystemAdmin) return;
-    if (tab !== "system") return;
-    let cancelled = false;
-    (async () => {
-      setGovLoading(true);
-      setGovError("");
-      try {
-        const res = await getGovernanceFlagsSnapshot();
-        if (cancelled) return;
-        const data = res?.data || {};
-        setEnforceBackdating(Boolean(data?.enforceBackdating));
-        setEnforceImmutability(Boolean(data?.enforceImmutability));
-      } catch (e) {
-        if (cancelled) return;
-        setGovError(e?.response?.data?.message || e?.message || "Failed to load governance flags");
-      } finally {
-        if (cancelled) return;
-        setGovLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [tab, isSystemAdmin]);
-
-  const handleToggleFlag = async (key, value) => {
-    if (!isSystemAdmin) return;
-    setGovError("");
-    setGovLoading(true);
-    const prev = { enforceBackdating, enforceImmutability };
-    if (key === "enforceBackdating") setEnforceBackdating(value);
-    if (key === "enforceImmutability") setEnforceImmutability(value);
-    try {
-      await toggleGovernanceFlags({ [key]: value });
-    } catch (e) {
-      setGovError(e?.response?.data?.message || e?.message || "Failed to update flag");
-      setEnforceBackdating(prev.enforceBackdating);
-      setEnforceImmutability(prev.enforceImmutability);
-    } finally {
-      setGovLoading(false);
-    }
-  };
 
   const loadRoles = async () => {
     setRolesLoading(true);
@@ -1536,7 +1467,7 @@ function SettingsPage() {
           .filter(Boolean)
           .sort((a, b) => a.localeCompare(b));
         setAuditModuleOptions(cleaned.length ? cleaned : fallback);
-      } catch (e) {
+      } catch {
         setAuditModuleOptions(fallback);
       }
     })();
@@ -1857,8 +1788,8 @@ function SettingsPage() {
                         <div className="p-5">
                           <p className="text-gray-600 text-sm">Are you sure you want to remove your profile photo? This will be applied when you save your profile.</p>
                           <div className="mt-5 flex items-center justify-end gap-3">
-                            <button type="button" onClick={() => setRemoveAvatarConfirmOpen(false)} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm">Cancel</button>
-                            <button
+                            <Button variant="secondary" type="button" onClick={() => setRemoveAvatarConfirmOpen(false)}>Cancel</Button>
+                            <Button variant="danger"
                               type="button"
                               onClick={() => {
                                 setAvatarFile(null);
@@ -1867,10 +1798,9 @@ function SettingsPage() {
                                 if (avatarInputRef.current) avatarInputRef.current.value = "";
                                 setRemoveAvatarConfirmOpen(false);
                               }}
-                              className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-red-700 text-sm"
                             >
                               Remove Photo
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       </div>
@@ -1912,28 +1842,28 @@ function SettingsPage() {
               <form onSubmit={(e) => { e.preventDefault(); guarded(() => handleSaveMyProfile(e)); }} className="flex-1 min-w-[260px] space-y-4">
                 <div>
                   <label className="block font-medium text-gray-700 mb-1 text-sm">Full Name</label>
-                  <input
+                  <Input
                     type="text"
                     value={myFullName}
                     placeholder="e.g. John Doe"
                     onChange={(e) => setMyFullName(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                    className="focus:ring-blue-900 focus:border-blue-900"
                     required
                     disabled={!isUserActive}
-                  />
+                   />
                 </div>
 
                 <div>
                   <label className="block font-medium text-gray-700 mb-1 text-sm">Email</label>
-                  <input
+                  <Input
                     type="email"
                     value={myEmail}
                     placeholder="e.g. name@example.com"
                     onChange={(e) => setMyEmail(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                    className="focus:ring-blue-900 focus:border-blue-900"
                     required
                     disabled={!isUserActive}
-                  />
+                   />
                 </div>
 
                 <div>
@@ -1949,12 +1879,11 @@ function SettingsPage() {
 
                 <div>
                   <label className="block font-medium text-gray-700 mb-1 text-sm">Role</label>
-                  <input
+                  <Input
                     type="text"
                     value={myRole}
                     readOnly
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-gray-700 bg-gray-50 text-sm"
-                  />
+                   />
                 </div>
 
                 <div className="flex justify-end">
@@ -1991,15 +1920,15 @@ function SettingsPage() {
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Old Password</label>
                 <div className="relative">
-                  <input
+                  <Input
                     type={pwOldShow ? "text" : "password"}
                     value={pwOld}
                     placeholder="Enter your current password"
                     onChange={(e) => setPwOld(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2.5 pr-10 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                    className="pr-10 focus:ring-blue-900 focus:border-blue-900"
                     required
                     disabled={!isUserActive}
-                  />
+                   />
                   <button type="button" aria-label="Toggle password visibility" onClick={() => setPwOldShow((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">
                     {pwOldShow ? <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M1 1l22 22" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg> : <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/></svg>}
                   </button>
@@ -2010,15 +1939,15 @@ function SettingsPage() {
                 <div>
                   <label className="block font-medium text-gray-700 mb-1 text-sm">New Password</label>
                   <div className="relative">
-                    <input
+                    <Input
                       type={pwNewShow ? "text" : "password"}
                       value={pwNew}
                       placeholder="Create a new password (min. 8 characters)"
                       onChange={(e) => setPwNew(e.target.value)}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 pr-10 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                      className="pr-10 focus:ring-blue-900 focus:border-blue-900"
                       required
                       disabled={!isUserActive}
-                    />
+                     />
                     <button type="button" aria-label="Toggle password visibility" onClick={() => setPwNewShow((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">
                       {pwNewShow ? <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M1 1l22 22" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg> : <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/></svg>}
                     </button>
@@ -2027,15 +1956,15 @@ function SettingsPage() {
                 <div>
                   <label className="block font-medium text-gray-700 mb-1 text-sm">Confirm Password</label>
                   <div className="relative">
-                    <input
+                    <Input
                       type={pwConfirmShow ? "text" : "password"}
                       value={pwConfirm}
                       placeholder="Confirm your new password"
                       onChange={(e) => setPwConfirm(e.target.value)}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 pr-10 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                      className="pr-10 focus:ring-blue-900 focus:border-blue-900"
                       required
                       disabled={!isUserActive}
-                    />
+                     />
                     <button type="button" aria-label="Toggle password visibility" onClick={() => setPwConfirmShow((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">
                       {pwConfirmShow ? <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M1 1l22 22" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg> : <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/></svg>}
                     </button>
@@ -2070,13 +1999,12 @@ function SettingsPage() {
                 <div className="font-semibold text-gray-900 text-lg">Audit Log Details</div>
                 <div className="mt-1 text-gray-500 text-xs">All captured fields for this activity.</div>
               </div>
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setAuditDetailOpen(false)}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Close
-              </button>
+              </Button>
             </div>
 
             <div className="p-4 md:p-6 lg:p-8">
@@ -2208,42 +2136,42 @@ function SettingsPage() {
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Church Name</label>
-                <input
+                <Input
                   type="text"
                   placeholder="e.g. Grace Assembly Church"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   required
                   disabled={!canWrite}
-                />
+                 />
               </div>
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Pastor's Name</label>
-                <input
+                <Input
                   type="text"
                   placeholder="e.g. Rev. John Mensah"
                   value={pastor}
                   onChange={(e) => setPastor(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   required
                   disabled={!canWrite}
-                />
+                 />
               </div>
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Church Type</label>
-                <select
+                <Select
                   value={type}
                   onChange={(e) => setType(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   disabled={!canWrite}
                 >
                   <option value="Headquarters">Headquarters</option>
                   <option value="Branch">Branch</option>
                   <option value="Independent">Independent</option>
-                </select>
+                </Select>
                 {type === "Headquarters" && activeChurch?.type !== "Headquarters" && (
                   <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800 text-xs">
                     <svg viewBox="0 0 24 24" fill="none" className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-700" aria-hidden="true">
@@ -2277,15 +2205,15 @@ function SettingsPage() {
                       ))}
                     </div>
                   )}
-                  <input
+                  <Input
                     type="text"
                     placeholder="Search branch churches to link"
                     value={branchSearch}
                     onChange={(e) => { setBranchSearch(e.target.value); setBranchDropdownOpen(true); }}
                     onFocus={(e) => { if (!guarded(() => setBranchDropdownOpen(true), "branches", "create")) e.target.blur(); }}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                    className="focus:ring-blue-900 focus:border-blue-900"
                     disabled={!canWrite}
-                  />
+                   />
                   {branchDropdownOpen && (
                     <div className="absolute z-20 mt-2 w-full rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden">
                       <div className="max-h-72 overflow-y-auto">
@@ -2325,7 +2253,7 @@ function SettingsPage() {
                                     {`${c.city || ""}${c.region ? `, ${c.region}` : ""}`.trim() || "—"}
                                   </div>
                                   {takenBy ? (
-                                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-2xs font-medium text-amber-700">
                                       <svg viewBox="0 0 16 16" fill="none" className="h-2.5 w-2.5 shrink-0" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                                         <path d="M5 8h2a1 1 0 000-2H5a2 2 0 000 4h2M11 8H9a1 1 0 010 2h2a2 2 0 000-4H9"/>
                                       </svg>
@@ -2348,7 +2276,7 @@ function SettingsPage() {
                 <div ref={hqBoxRef} className="relative">
                   <label className="block font-medium text-gray-700 mb-1 text-sm">Parent Church ID (HQ) (optional)</label>
                   <input type="hidden" name="parentId" value={parentChurchId} />
-                  <input
+                  <Input
                     type="text"
                     placeholder="Search headquarters church (optional)"
                     value={hqSearch}
@@ -2359,9 +2287,9 @@ function SettingsPage() {
                       setHqDropdownOpen(true);
                     }}
                     onFocus={() => setHqDropdownOpen(true)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                    className="focus:ring-blue-900 focus:border-blue-900"
                     disabled={!canWrite}
-                  />
+                   />
 
                   {selectedHqLabel && parentChurchId ? (
                     <div className="mt-1 text-gray-500 text-xs">Selected: {selectedHqLabel}</div>
@@ -2418,14 +2346,14 @@ function SettingsPage() {
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Church Email (optional)</label>
-                <input
+                <Input
                   type="email"
                   placeholder="e.g. name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   disabled={!canWrite}
-                />
+                 />
               </div>
 
               <div>
@@ -2508,15 +2436,15 @@ function SettingsPage() {
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Location</label>
-                <input
+                <Input
                   type="text"
                   placeholder="e.g. Accra"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   required
                   disabled={!canWrite}
-                />
+                 />
               </div>
 
               <div>
@@ -2560,25 +2488,25 @@ function SettingsPage() {
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Founded Date (optional)</label>
-                <input
+                <Input
                   type="date"
                   value={foundedDate}
                   onChange={(e) => setFoundedDate(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   disabled={!canWrite}
-                />
+                 />
               </div>
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Referral Code (optional)</label>
-                <input
+                <Input
                   type="text"
                   placeholder="e.g. GRACE2026"
                   value={referralCodeInput}
                   onChange={(e) => setReferralCodeInput(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   disabled
-                />
+                 />
               </div>
 
               <div className="flex justify-end">
@@ -2675,21 +2603,21 @@ function SettingsPage() {
 
                 <div className="mt-auto">
                   <label className="block font-medium text-gray-700 mb-1 text-sm">New Sender ID</label>
-                  <input
+                  <Input
                     value={senderIdInput}
                     onChange={(e) => setSenderIdInput(String(e.target.value || "").toUpperCase())}
                     maxLength={11}
                     placeholder="e.g. MYCHURCH"
-                    className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                    className="focus:ring-blue-900 focus:border-blue-900"
                     disabled={senderIdLoading}
-                  />
+                   />
                   <div className="mt-1 text-gray-500 text-xs">
                     Max 11 characters. Letters and numbers only. {senderIdInputLen}/11 ({senderIdCharsLeft} left)
                   </div>
 
                   {( (
                   <div className="mt-3 flex items-center justify-end gap-2">
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => guarded(() => {
                         setSenderIdError("");
@@ -2697,18 +2625,16 @@ function SettingsPage() {
                         setSenderIdInput("");
                       }, "settings", "update")}
                       disabled={senderIdLoading}
-                      className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
                     >
                       Clear
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="primary"
                       type="button"
                       onClick={() => guarded(handleRequestSenderId, "settings", "update")}
                       disabled={senderIdLoading || !String(senderIdInput || "").trim()}
-                      className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
                     >
                       {senderIdLoading ? "Submitting..." : senderStatusMeta.raw === "pending" ? "Resubmit Request" : "Request Sender ID"}
-                    </button>
+                    </Button>
                   </div>
                   ) )}
                 </div>
@@ -2792,13 +2718,13 @@ function SettingsPage() {
                   <div className="mt-1 text-gray-500 text-xs">Manage user accounts and their assigned roles.</div>
                 </div>
                 {( (
-                  <button
+                  <Button variant="primary"
                     type="button"
                     onClick={() => guarded(() => handleOpenAdd(), "settingsUsersRoles", "create")}
-                    className="md:hidden inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm h-10"
+                    className="md:hidden"
                   >
                     Add User
-                  </button>
+                  </Button>
                 ) )}
               </div>
               <FilterBar
@@ -2817,13 +2743,12 @@ function SettingsPage() {
                 ]}
               >
                 {( (
-                  <button
+                  <Button variant="primary"
                     type="button"
                     onClick={() => guarded(() => handleOpenAdd(), "settingsUsersRoles", "create")}
-                    className="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm h-10"
                   >
                     Add User
-                  </button>
+                  </Button>
                 ) )}
               </FilterBar>
               <MobileFilterBar
@@ -2858,60 +2783,56 @@ function SettingsPage() {
 
             {usersLoading ? (
               <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
-                <table className="min-w-full">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                      <th className="px-4 py-3"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                      <th className="px-4 py-3"><div className="h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></th>
-                      <th className="px-4 py-3"><div className="h-3 w-10 rounded bg-gray-300/60 animate-pulse" /></th>
-                      <th className="px-4 py-3"><div className="h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></th>
-                      <th className="px-4 py-3"><div className="ml-auto h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+                <Table>
+                  <THead className="bg-gray-50">
+                      <Th className="py-3"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                      <Th className="py-3"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                      <Th className="py-3"><div className="h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></Th>
+                      <Th className="py-3"><div className="h-3 w-10 rounded bg-gray-300/60 animate-pulse" /></Th>
+                      <Th className="py-3"><div className="h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></Th>
+                      <Th className="py-3"><div className="ml-auto h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     <SkeletonTableRows rows={5} widths={["w-24", "w-36", "w-24", "w-16", "w-16", "w-12"]} cellClass="px-4 py-3" />
-                  </tbody>
-                </table>
+                  </TBody>
+                </Table>
               </div>
             ) : (
               <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-600">
-                    <tr>
-                      <th className="sticky left-0 z-20 bg-gray-50 px-4 py-3 text-left font-semibold">Name</th>
-                      <th className="px-4 py-3 text-left font-semibold">Email</th>
-                      <th className="px-4 py-3 text-left font-semibold">Phone</th>
-                      <th className="px-4 py-3 text-left font-semibold">Role</th>
-                      <th className="px-4 py-3 text-left font-semibold">Status</th>
-                      <th className="px-4 py-3 text-right font-semibold">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+                <Table className="text-sm">
+                  <THead className="bg-gray-50 text-gray-600">
+                      <Th className="bg-gray-50 py-3 text-left font-semibold" sticky>Name</Th>
+                      <Th className="py-3 text-left font-semibold">Email</Th>
+                      <Th className="py-3 text-left font-semibold">Phone</Th>
+                      <Th className="py-3 text-left font-semibold">Role</Th>
+                      <Th className="py-3 text-left font-semibold">Status</Th>
+                      <Th className="py-3 text-right font-semibold">Actions</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {users.length ? (
                       users.slice((usersPage - 1) * usersLimit, usersPage * usersLimit).map((row) => {
                         const isActive = row?.isActive !== false;
                         return (
-                          <tr key={row?._id} className="hover:bg-gray-50">
-                            <td className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold text-gray-900" title={row?.fullName || "—"}>
+                          <Tr key={row?._id} className="hover:bg-gray-50">
+                            <Td className="py-3 font-semibold text-gray-900" title={row?.fullName || "—"} sticky>
                               <span className="sm:hidden">{truncateMobileName(row?.fullName || "—")}</span>
                               <span className="hidden sm:inline">{truncateDesktopName(row?.fullName || "—")}</span>
-                            </td>
-                            <td className="px-4 py-3 text-gray-700" title={row?.email || "—"}>
+                            </Td>
+                            <Td className="py-3 text-gray-700" title={row?.email || "—"}>
                               <span className="sm:hidden">{truncateMobileName(row?.email || "—")}</span>
                               <span className="hidden sm:inline">{truncateDesktopName(row?.email || "—")}</span>
-                            </td>
-                            <td className="px-4 py-3 text-gray-700">{row?.phoneNumber || "—"}</td>
-                            <td className="px-4 py-3 text-gray-700" title={roleDisplay(row?.role) || "—"}>
+                            </Td>
+                            <Td className="py-3 text-gray-700">{row?.phoneNumber || "—"}</Td>
+                            <Td className="py-3 text-gray-700" title={roleDisplay(row?.role) || "—"}>
                               <span className="sm:hidden">{truncateMobileName(roleDisplay(row?.role) || "—")}</span>
                               <span className="hidden sm:inline">{truncateDesktopName(roleDisplay(row?.role) || "—")}</span>
-                            </td>
-                            <td className="px-4 py-3">
+                            </Td>
+                            <Td className="py-3">
                               <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold ${isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"} text-xs`}>
                                 {isActive ? "Active" : "Deactivated"}
                               </span>
-                            </td>
-                            <td className="px-4 py-3">
+                            </Td>
+                            <Td className="py-3">
                               {normalizeRoleKey(row?.role) === "churchclerkadmin" ? (
                                 <div className="text-right text-gray-400 text-xs">—</div>
                               ) : (
@@ -2922,13 +2843,13 @@ function SettingsPage() {
                                 ]} />
                               </div>
                               )}
-                            </td>
-                          </tr>
+                            </Td>
+                          </Tr>
                         );
                       })
                     ) : (
-                      <tr>
-                        <td colSpan={6} className="px-4">
+                      <Tr>
+                        <Td colSpan={6}>
                           <EmptyState
                             compact
                             illustration={userSearch || userRoleFilter ? "search" : "users"}
@@ -2939,11 +2860,11 @@ function SettingsPage() {
                             actionLabel={userSearch || userRoleFilter ? "Clear Filters" : null}
                             onAction={userSearch || userRoleFilter ? () => { setUserSearch(""); setUserRoleFilter(""); } : undefined}
                           />
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     )}
-                  </tbody>
-                </table>
+                  </TBody>
+                </Table>
               </div>
             )}
 
@@ -2980,74 +2901,68 @@ function SettingsPage() {
                 <div className="mt-1 text-gray-500 text-xs">Roles in your church and the users assigned to them</div>
               </div>
               {( (
-                <button
+                <Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => openCreateRole(), "settingsUsersRoles", "create")}
-                  className="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm h-10"
                 >
                   Create Role
-                </button>
+                </Button>
               ) )}
             </div>
 
             {rolesLoading ? (
               <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-600">
-                    <tr>
-                      <th className="px-4 py-3 text-left font-semibold">Role Name</th>
-                      <th className="px-4 py-3 text-left font-semibold">Assigned Users</th>
-                      <th className="px-4 py-3 text-left font-semibold">Status</th>
-                      <th className="px-4 py-3 text-right font-semibold">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+                <Table className="text-sm">
+                  <THead className="bg-gray-50 text-gray-600">
+                      <Th className="py-3 text-left font-semibold">Role Name</Th>
+                      <Th className="py-3 text-left font-semibold">Assigned Users</Th>
+                      <Th className="py-3 text-left font-semibold">Status</Th>
+                      <Th className="py-3 text-right font-semibold">Actions</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     <SkeletonTableRows rows={3} widths={["w-24", "w-12", "w-16", "w-28"]} />
-                  </tbody>
-                </table>
+                  </TBody>
+                </Table>
               </div>
             ) : (
               <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-600">
-                    <tr>
-                      <th className="px-4 py-3 text-left font-semibold">Role Name</th>
-                      <th className="px-4 py-3 text-left font-semibold">Assigned Users</th>
-                      <th className="px-4 py-3 text-left font-semibold">Status</th>
-                      <th className="px-4 py-3 text-right font-semibold">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+                <Table className="text-sm">
+                  <THead className="bg-gray-50 text-gray-600">
+                      <Th className="py-3 text-left font-semibold">Role Name</Th>
+                      <Th className="py-3 text-left font-semibold">Assigned Users</Th>
+                      <Th className="py-3 text-left font-semibold">Status</Th>
+                      <Th className="py-3 text-right font-semibold">Actions</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {roleTableRows.length ? (
                       roleTableRows.slice((rolesPage - 1) * rolesLimit, rolesPage * rolesLimit).map((role) => {
                         const isActive = role?.isActive !== false;
                         const isCustom = !role?.isBuiltin;
                         return (
-                          <tr key={role?._id || role?.key} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-semibold text-gray-900">{role?.name || roleDisplay(role?.key)}</td>
-                            <td className="px-4 py-3 text-gray-700">{role?.userCount ?? 0}</td>
-                            <td className="px-4 py-3">
+                          <Tr key={role?._id || role?.key} className="hover:bg-gray-50">
+                            <Td className="py-3 font-semibold text-gray-900">{role?.name || roleDisplay(role?.key)}</Td>
+                            <Td className="py-3 text-gray-700">{role?.userCount ?? 0}</Td>
+                            <Td className="py-3">
                               <span className={`inline-flex rounded-full px-2 py-0.5 font-semibold text-xs ${isActive ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
                                 {isActive ? "Active" : "Deactivated"}
                               </span>
-                            </td>
-                            <td className="px-4 py-3">
+                            </Td>
+                            <Td className="py-3">
                               {isCustom ? (
                                 <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-                                  <button
+                                  <Button variant="secondary"
                                     type="button"
                                     onClick={() => guarded(() => openEditRole(role), "settingsUsersRoles", "update")}
-                                    className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
                                   >
                                     Edit
-                                  </button>
-                                  <button
+                                  </Button>
+                                  <Button variant="primary"
                                     type="button"
                                     onClick={() => guarded(() => openPermEdit(role), "settingsUsersRoles", "update")}
-                                    className="rounded-lg border border-blue-700 bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800 text-xs"
+                                    className="border-blue-700"
                                   >
                                     Assign Permission
-                                  </button>
+                                  </Button>
                                   <button
                                     type="button"
                                     onClick={() => guarded(() => onToggleRoleActive(role), "settingsUsersRoles", "deactivate")}
@@ -3063,19 +2978,19 @@ function SettingsPage() {
                               ) : (
                                 <div className="text-right text-gray-400 text-xs">Built-in</div>
                               )}
-                            </td>
-                          </tr>
+                            </Td>
+                          </Tr>
                         );
                       })
                     ) : (
-                      <tr>
-                        <td colSpan={4} className="px-4 py-8 text-center text-gray-500 text-sm">
+                      <Tr>
+                        <Td colSpan={4} className="py-8 text-center text-gray-500 text-sm">
                           No roles found.
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     )}
-                  </tbody>
-                </table>
+                  </TBody>
+                </Table>
               </div>
             )}
 
@@ -3197,34 +3112,31 @@ function SettingsPage() {
           </div>
 
           <div className="mt-4 rounded-xl border border-gray-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 text-gray-700">
-                  <tr>
-                    <th className="sticky left-0 z-20 bg-gray-50 px-4 py-3 text-left font-semibold">Timestamp</th>
-                    <th className="px-4 py-3 text-left font-semibold">User</th>
-                    <th className="px-4 py-3 text-left font-semibold">Action</th>
-                    <th className="px-4 py-3 text-left font-semibold">Module</th>
-                    <th className="px-4 py-3 text-left font-semibold">Activity</th>
-                    <th className="px-4 py-3 text-left font-semibold">Device Type</th>
-                    <th className="px-4 py-3 text-left font-semibold">Status</th>
-                    <th className="px-4 py-3 text-left font-semibold">View</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <Table className="text-sm">
+                <THead className="bg-gray-50 text-gray-700">
+                    <Th className="bg-gray-50 py-3 text-left font-semibold" sticky>Timestamp</Th>
+                    <Th className="py-3 text-left font-semibold">User</Th>
+                    <Th className="py-3 text-left font-semibold">Action</Th>
+                    <Th className="py-3 text-left font-semibold">Module</Th>
+                    <Th className="py-3 text-left font-semibold">Activity</Th>
+                    <Th className="py-3 text-left font-semibold">Device Type</Th>
+                    <Th className="py-3 text-left font-semibold">Status</Th>
+                    <Th className="py-3 text-left font-semibold">View</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {auditLoading ? (
                     <>
                       {[0, 1, 2, 3].map((i) => (
-                        <tr key={i} className="animate-pulse">
-                          <td className="sticky left-0 z-10 bg-white px-4 py-3"><div className="h-4 w-20 rounded bg-gray-200" /></td>
-                          <td className="px-4 py-3"><div className="h-4 w-24 rounded bg-gray-200" /></td>
-                          <td className="px-4 py-3"><div className="h-4 w-16 rounded bg-gray-200" /></td>
-                          <td className="px-4 py-3"><div className="h-4 w-28 rounded bg-gray-200" /></td>
-                          <td className="px-4 py-3"><div className="h-4 w-20 rounded bg-gray-200" /></td>
-                          <td className="px-4 py-3"><div className="h-4 w-16 rounded bg-gray-200" /></td>
-                          <td className="px-4 py-3"><div className="h-4 w-20 rounded bg-gray-200" /></td>
-                          <td className="px-4 py-3"><div className="h-4 w-12 rounded bg-gray-200" /></td>
-                        </tr>
+                        <Tr key={i} className="animate-pulse">
+                          <Td className="py-3" sticky><div className="h-4 w-20 rounded bg-gray-200" /></Td>
+                          <Td className="py-3"><div className="h-4 w-24 rounded bg-gray-200" /></Td>
+                          <Td className="py-3"><div className="h-4 w-16 rounded bg-gray-200" /></Td>
+                          <Td className="py-3"><div className="h-4 w-28 rounded bg-gray-200" /></Td>
+                          <Td className="py-3"><div className="h-4 w-20 rounded bg-gray-200" /></Td>
+                          <Td className="py-3"><div className="h-4 w-16 rounded bg-gray-200" /></Td>
+                          <Td className="py-3"><div className="h-4 w-20 rounded bg-gray-200" /></Td>
+                          <Td className="py-3"><div className="h-4 w-12 rounded bg-gray-200" /></Td>
+                        </Tr>
                       ))}
                     </>
                   ) : auditLogs.length ? (
@@ -3236,60 +3148,58 @@ function SettingsPage() {
                       const ok = String(row?.status || "").toLowerCase() === "success";
                       const deviceType = String(row?.deviceType || "").trim() || "—";
                       return (
-                        <tr key={row?._id} className="hover:bg-gray-50">
-                          <td className="sticky left-0 z-10 bg-white px-4 py-3 text-gray-700 whitespace-nowrap">{timestamp}</td>
-                          <td className="px-4 py-3">
+                        <Tr key={row?._id} className="hover:bg-gray-50">
+                          <Td className="py-3 text-gray-700" sticky>{timestamp}</Td>
+                          <Td className="py-3">
                             <div className="font-semibold text-gray-900" title={userName}>
                               <span className="sm:hidden">{truncateMobileName(userName)}</span>
                               <span className="hidden sm:inline">{truncateDesktopName(userName)}</span>
                             </div>
                             <div className="text-gray-500 text-xs">{userRole}</div>
-                          </td>
-                          <td className="px-4 py-3 text-gray-700" title={row?.action || "—"}>
+                          </Td>
+                          <Td className="py-3 text-gray-700" title={row?.action || "—"}>
                             <span className="sm:hidden">{truncateMobileName(row?.action || "—")}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(row?.action || "—")}</span>
-                          </td>
-                          <td className="px-4 py-3 text-gray-700" title={row?.module || "—"}>
+                          </Td>
+                          <Td className="py-3 text-gray-700" title={row?.module || "—"}>
                             <span className="sm:hidden">{truncateMobileName(row?.module || "—")}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(row?.module || "—")}</span>
-                          </td>
-                          <td className="px-4 py-3 text-gray-700" title={activity}>
+                          </Td>
+                          <Td className="py-3 text-gray-700" title={activity}>
                             <span className="sm:hidden">{truncateMobileName(activity)}</span>
                             <span className="hidden sm:inline">{truncateDesktopName(activity)}</span>
-                          </td>
-                          <td className="px-4 py-3 text-gray-700">{deviceType}</td>
-                          <td className="px-4 py-3">
+                          </Td>
+                          <Td className="py-3 text-gray-700">{deviceType}</Td>
+                          <Td className="py-3">
                             <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-xs ${ok ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
                               {row?.status || "—"}
                             </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <button
+                          </Td>
+                          <Td className="py-3">
+                            <Button variant="secondary"
                               type="button"
                               onClick={() => openAuditDetail(row)}
-                              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
                             >
                               View
-                            </button>
-                          </td>
-                        </tr>
+                            </Button>
+                          </Td>
+                        </Tr>
                       );
                     })
                   ) : (
-                    <tr>
-                      <td colSpan={8} className="px-4">
+                    <Tr>
+                      <Td colSpan={8}>
                         <EmptyState
                           compact
                           illustration={auditSearch || auditModule || auditAction || auditDateFrom || auditDateTo ? "search" : "auditLogs"}
                           title="No audit logs found"
                           description="Activity logs will appear here as users perform actions in the system."
                         />
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   )}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           </div>
 
           <div className="mt-4 rounded-xl border border-gray-200 bg-white">
@@ -3326,21 +3236,19 @@ function SettingsPage() {
             </div>
 
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setConfirmOpen(false)}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button variant="primary"
                 type="button"
                 onClick={() => guarded(handleToggleActive, "settings", "update")}
                 disabled={false}
-                className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
               >
                 Confirm
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -3355,13 +3263,13 @@ function SettingsPage() {
                 <div className="font-semibold text-gray-900 text-lg">Add User</div>
                 <div className="mt-1 text-gray-600 text-sm">Create a new user and assign a role.</div>
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setAddOpen(false)}
-                className="rounded-md px-2 py-1 font-semibold text-gray-500 hover:text-gray-900 text-sm"
+                className="text-gray-500 hover:text-gray-900"
               >
                 ×
-              </button>
+              </Button>
             </div>
 
             {addError ? <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 text-sm">{addError}</div> : null}
@@ -3369,7 +3277,7 @@ function SettingsPage() {
             <form onSubmit={(e) => { e.preventDefault(); guarded(() => handleCreateUser(e)); }} className="mt-4 space-y-4" autoComplete="off">
               <div className="relative">
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Full Name</label>
-                <input
+                <Input
                   type="text"
                   placeholder="Search member by name, ID or phone number"
                   value={memberSearch}
@@ -3380,9 +3288,9 @@ function SettingsPage() {
                     setPickedMemberId(null);
                   }}
                   onFocus={() => memberResults.length && setMemberSearchOpen(true)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   required
-                />
+                 />
                 {memberSearchOpen && memberSearch.trim() ? (
                   <div className="absolute left-0 right-0 z-20 mt-1 max-h-52 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
                     {memberSearching ? (
@@ -3416,15 +3324,15 @@ function SettingsPage() {
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Email Address</label>
-                <input
+                <Input
                   type="email"
                   placeholder="e.g. name@example.com"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   autoComplete="off"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   required
-                />
+                 />
               </div>
 
               <div>
@@ -3440,15 +3348,15 @@ function SettingsPage() {
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Password</label>
                 <div className="relative">
-                  <input
+                  <Input
                     type={showNewPassword ? "text" : "password"}
                     placeholder="Create a password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     autoComplete="new-password"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2.5 pr-10 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                    className="pr-10 focus:ring-blue-900 focus:border-blue-900"
                     required
-                  />
+                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword((v) => !v)}
@@ -3473,27 +3381,26 @@ function SettingsPage() {
 
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Role</label>
-                <select
+                <Select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   required
                 >
                   <option value="">Select role</option>
                   {assignableRoles.map((r) => (
                     <option key={r} value={r}>{roleDisplay(r)}</option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="flex items-center justify-end gap-2">
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => setAddOpen(false)}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
                 >
                   Cancel
-                </button>
+                </Button>
                 <Button
                   type="submit"
                   variant="primary"
@@ -3518,13 +3425,13 @@ function SettingsPage() {
                 <div className="font-semibold text-gray-900 text-lg">Edit Role</div>
                 <div className="mt-1 text-gray-600 text-sm">Change the role assigned to {editUser?.fullName || "this user"}.</div>
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setEditOpen(false)}
-                className="rounded-md px-2 py-1 font-semibold text-gray-500 hover:text-gray-900 text-sm"
+                className="text-gray-500 hover:text-gray-900"
               >
                 ×
-              </button>
+              </Button>
             </div>
 
             {editError ? <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 text-sm">{editError}</div> : null}
@@ -3532,27 +3439,26 @@ function SettingsPage() {
             <form onSubmit={(e) => { e.preventDefault(); guarded(() => handleSaveEdit(e)); }} className="mt-4 space-y-4">
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Role</label>
-                <select
+                <Select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  className="focus:ring-blue-900 focus:border-blue-900"
                   required
                 >
                   <option value="">Select role</option>
                   {assignableRoles.map((r) => (
                     <option key={r} value={r}>{roleDisplay(r)}</option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="flex items-center justify-end gap-2">
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => setEditOpen(false)}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
                 >
                   Cancel
-                </button>
+                </Button>
                 <Button
                   type="submit"
                   variant="primary"
@@ -3589,8 +3495,8 @@ function SettingsPage() {
               <div className="mt-2 text-gray-500">This will also become your new default mode when you open Tithes.</div>
             </div>
             <div className="flex items-center justify-end gap-3 pb-6 px-4 md:px-6">
-              <button type="button" onClick={() => setTitheModeConfirm(null)} className="h-11 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 shadow-sm hover:bg-gray-50 md:h-12 text-sm px-4 md:px-6">Cancel</button>
-              <button type="button" onClick={confirmSwitchTitheMode} className="h-11 rounded-lg bg-red-600 px-8 font-semibold text-white shadow-sm hover:bg-red-700 md:h-12 text-sm">Switch Mode</button>
+              <Button variant="secondary" size="lg" type="button" onClick={() => setTitheModeConfirm(null)} className="md:h-12 md:px-6">Cancel</Button>
+              <Button variant="danger" size="lg" type="button" onClick={confirmSwitchTitheMode} className="px-8 md:h-12">Switch Mode</Button>
             </div>
           </div>
         </div>
@@ -3604,13 +3510,12 @@ function SettingsPage() {
             <div className="font-semibold text-gray-900 text-lg">Limit Reached</div>
             <p className="mt-2 text-gray-600 text-sm">{userLimitMessage}</p>
             <div className="mt-5 flex justify-end">
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={() => setUserLimitModalOpen(false)}
-                className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -3626,13 +3531,13 @@ function SettingsPage() {
                 <div className="font-semibold text-gray-900 text-lg">Create Role</div>
                 <div className="mt-1 text-gray-600 text-sm">Create a custom role for your church with module-action permissions.</div>
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setCreateRoleOpen(false)}
-                className="rounded-md px-2 py-1 font-semibold text-gray-500 hover:text-gray-900 text-sm"
+                className="text-gray-500 hover:text-gray-900"
               >
                 ×
-              </button>
+              </Button>
             </div>
 
             {createRoleError ? <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 text-sm">{createRoleError}</div> : null}
@@ -3640,7 +3545,7 @@ function SettingsPage() {
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="block font-medium text-gray-700 mb-1 text-sm">Name</label>
-                <input
+                <Input
                   type="text"
                   value={createRoleName}
                   onChange={(e) => {
@@ -3649,8 +3554,8 @@ function SettingsPage() {
                     setCreateRoleKey(normalizeRoleKeyInput(next));
                   }}
                   placeholder="e.g. Branch Pastor"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
-                />
+                  className="focus:ring-blue-900 focus:border-blue-900"
+                 />
               </div>
               <label className="inline-flex items-center gap-2 text-sm text-gray-700 md:col-span-2">
                 <input
@@ -3670,13 +3575,12 @@ function SettingsPage() {
             {renderRoleMatrix(createRolePermissions, setCreateRolePermissions, setCreateRoleAllAccess)}
 
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setCreateRoleOpen(false)}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
+              </Button>
               <Button
                 type="button"
                 variant="primary"
@@ -3702,36 +3606,35 @@ function SettingsPage() {
                 <div className="font-semibold text-gray-900 text-lg">Edit Role</div>
                 <div className="mt-1 text-gray-600 text-sm">Update the display name for this role.</div>
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setEditRoleTarget(null)}
-                className="rounded-md px-2 py-1 font-semibold text-gray-500 hover:text-gray-900 text-sm"
+                className="text-gray-500 hover:text-gray-900"
               >
                 ×
-              </button>
+              </Button>
             </div>
 
             {editRoleError ? <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 text-sm">{editRoleError}</div> : null}
 
             <div className="mt-4">
               <label className="block font-medium text-gray-700 mb-1 text-sm">Name</label>
-              <input
+              <Input
                 type="text"
                 value={editRoleName}
                 onChange={(e) => setEditRoleName(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
-              />
+                className="focus:ring-blue-900 focus:border-blue-900"
+               />
               <div className="mt-2 text-gray-400 text-xs">Key: {editRoleTarget?.key}</div>
             </div>
 
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setEditRoleTarget(null)}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
+              </Button>
               <Button
                 type="button"
                 variant="primary"
@@ -3758,13 +3661,13 @@ function SettingsPage() {
                 <div className="mt-1 font-semibold text-blue-900 text-sm">{permRoleTarget?.name || permRoleTarget?.key}</div>
                 <div className="mt-1 text-gray-600 text-sm">Check or uncheck the permissions this role should have.</div>
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setPermRoleTarget(null)}
-                className="rounded-md px-2 py-1 font-semibold text-gray-500 hover:text-gray-900 text-sm"
+                className="text-gray-500 hover:text-gray-900"
               >
                 ×
-              </button>
+              </Button>
             </div>
 
             {permRoleError ? <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 text-sm">{permRoleError}</div> : null}
@@ -3786,13 +3689,12 @@ function SettingsPage() {
             {renderRoleMatrix(permRoleMatrix, setPermRoleMatrix, setPermRoleAllAccess)}
 
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setPermRoleTarget(null)}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
+              </Button>
               <Button
                 type="button"
                 variant="primary"
@@ -3817,13 +3719,12 @@ function SettingsPage() {
               Deactivate <span className="font-semibold">{deactivateTarget?.name || deactivateTarget?.key}</span>? Users will no longer be able to use this role's permissions.
             </div>
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setDeactivateTarget(null)}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
+              </Button>
               <Button
                 type="button"
                 variant="primary"
@@ -3848,13 +3749,12 @@ function SettingsPage() {
               <span className="font-semibold">{cannotDeactivateInfo?.name}</span> cannot be deactivated because {cannotDeactivateInfo?.count ?? 0} user(s) are assigned to it. Reassign them to a different role first.
             </div>
             <div className="mt-5 flex items-center justify-end">
-              <button
+              <Button variant="primary"
                 type="button"
                 onClick={() => setCannotDeactivateInfo(null)}
-                className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 text-sm"
               >
                 OK
-              </button>
+              </Button>
             </div>
           </div>
         </div>

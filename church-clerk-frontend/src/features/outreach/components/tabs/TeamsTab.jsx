@@ -12,6 +12,11 @@ import Pagination from "../../../../shared/components/Pagination/index.jsx";
 import FilterBar from "../../../../shared/components/FilterBar/index.jsx";
 import MobileFilterBar from "../../../../shared/components/MobileFilterBar/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../../shared/utils/truncateTableText.js";
+import Input from "../../../../shared/components/Input";
+import Select from "../../../../shared/components/Select";
+import Textarea from "../../../../shared/components/Textarea";
+import Button from "../../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../../shared/components/Table";
 
 const ROLE_OPTIONS = [
   { value: "team-leader", label: "Team Leader" },
@@ -58,7 +63,7 @@ function fmtDateInput(v) {
 function Avatar({ name, size = "md" }) {
   const parts = (name || "?").trim().split(/\s+/);
   const init = (parts[0]?.[0] || "") + (parts[1]?.[0] || "");
-  const sz = size === "sm" ? "h-7 w-7 text-[10px]" : "h-9 w-9 text-xs";
+  const sz = size === "sm" ? "h-7 w-7 text-2xs" : "h-9 w-9 text-xs";
   return (
     <div className={`${sz} rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0 select-none`}>
       {init.toUpperCase() || "?"}
@@ -89,29 +94,29 @@ export function MemberSearchSelect({ allMembers, onSelect, placeholder = "Search
 
   return (
     <div ref={ref} className="relative">
-      <input
+      <Input
         value={search}
         onChange={(e) => { const v = e.target.value; setSearch(v); setOpen(!!v.trim()); }}
         placeholder={placeholder}
         className={INP}
         autoComplete="off"
-      />
+       />
       {open && filtered.length > 0 ? (
         <div className="absolute z-30 mt-1 w-full bg-white rounded-lg border border-gray-200 shadow-lg max-h-52 overflow-y-auto">
           {filtered.map((m) => (
-            <button
+            <Button variant="ghost"
               key={m._id}
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => select(m)}
-              className="w-full text-left flex items-center gap-2.5 px-3 py-2 hover:bg-gray-100"
+              className="cck-allow-icons text-left gap-2.5"
             >
               <Avatar name={`${m.firstName} ${m.lastName}`} size="sm" />
               <div>
                 <div className="text-sm font-semibold text-gray-800">{m.firstName} {m.lastName}</div>
-                {m.phoneNumber ? <div className="text-[11px] text-gray-400">{m.phoneNumber}</div> : null}
+                {m.phoneNumber ? <div className="text-caption text-gray-400">{m.phoneNumber}</div> : null}
               </div>
-            </button>
+            </Button>
           ))}
         </div>
       ) : open && search.trim() ? (
@@ -189,43 +194,43 @@ function TeamFormModal({ open, mode, initialData, allMembers, onClose, onSaved }
           {/* Name */}
           <div>
             <label className={LBL}>Team Name <span className="text-red-500">*</span></label>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Street Evangelism A-Team" className={INP} />
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Street Evangelism A-Team" className={INP}  />
           </div>
           {/* Status */}
           <div>
             <label className={LBL}>Status</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} className={SEL}>
+            <Select value={status} onChange={(e) => setStatus(e.target.value)} className={SEL}>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
-            </select>
+            </Select>
           </div>
           {/* Description */}
           <div>
             <label className={LBL}>Description (optional)</label>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="e.g. Covers Ablekuma and nearby streets" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="e.g. Covers Ablekuma and nearby streets" className="text-gray-800 resize-none"  />
           </div>
           {/* Date Created */}
           <div>
             <label className={LBL}>Date Created</label>
-            <input
+            <Input
               type="date"
               value={dateCreated}
               onChange={(e) => setDateCreated(e.target.value)}
               className={INP}
-            />
+             />
           </div>
           {/* Add Member */}
           <div>
             <label className={LBL}>Add Member</label>
             <MemberSearchSelect allMembers={available} onSelect={addMember} />
             {available.length === 0 && allMembers.length > 0 ? (
-              <p className="mt-1 text-[11px] text-gray-400">All active members have been added.</p>
+              <p className="mt-1 text-caption text-gray-400">All active members have been added.</p>
             ) : null}
           </div>
           {/* Added members list */}
           {members.length > 0 ? (
             <div className="space-y-2">
-              <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Team Members ({members.length})</div>
+              <div className="text-2xs font-semibold text-gray-400 uppercase tracking-wide">Team Members ({members.length})</div>
               {members.map(({ member, role }) => {
                 const m = allMembers.find((x) => x._id === member);
                 return (
@@ -233,11 +238,11 @@ function TeamFormModal({ open, mode, initialData, allMembers, onClose, onSaved }
                     <Avatar name={m ? `${m.firstName} ${m.lastName}` : "?"} size="sm" />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold text-gray-900 truncate">{m ? `${m.firstName} ${m.lastName}` : member}</div>
-                      {m?.phoneNumber ? <div className="text-[11px] text-gray-400">{m.phoneNumber}</div> : null}
+                      {m?.phoneNumber ? <div className="text-caption text-gray-400">{m.phoneNumber}</div> : null}
                     </div>
-                    <select value={role} onChange={(e) => setRole(member, e.target.value)} className="h-8 rounded-lg border border-gray-200 px-2 text-xs text-gray-700 bg-white focus:outline-none focus:border-blue-500">
+                    <Select value={role} onChange={(e) => setRole(member, e.target.value)} className="h-8">
                       {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                    </select>
+                    </Select>
                     <button type="button" onClick={() => removeMember(member)} className="h-8 w-8 flex items-center justify-center rounded-lg border border-gray-200 text-red-400 hover:bg-red-50 shrink-0">
                       <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
@@ -251,10 +256,10 @@ function TeamFormModal({ open, mode, initialData, allMembers, onClose, onSaved }
           {error ? <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg bg-blue-700 px-6 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+          <Button variant="secondary" size="lg" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" onClick={handleSubmit} disabled={saving} className="px-6">
             {saving ? "Saving…" : mode === "edit" ? "Save Changes" : "Create Team"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -262,7 +267,7 @@ function TeamFormModal({ open, mode, initialData, allMembers, onClose, onSaved }
 }
 
 // ── Team Card ─────────────────────────────────────────────────────
-function TeamCard({ team, outreachCount, onEdit, onDelete, onViewDetails, canWrite, canDelete }) {
+function TeamCard({ team, outreachCount, onEdit, onDelete, onViewDetails }) {
   const guarded = useGuardedAction();
   const memberCount = team.members?.length || 0;
   const oCount = typeof outreachCount === "number" ? outreachCount : 0;
@@ -355,11 +360,11 @@ function TeamDetailModal({ team, open, onClose }) {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-gray-900 text-base">{team.name}</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${TEAM_STATUS_STYLES[team.status] || "bg-gray-100 text-gray-500"}`}>
+                <span className={`rounded-full px-2.5 py-0.5 text-caption font-semibold ${TEAM_STATUS_STYLES[team.status] || "bg-gray-100 text-gray-500"}`}>
                   {team.status === "inactive" ? "Inactive" : "Active"}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-3 mt-1 text-[11px] text-gray-400">
+              <div className="flex flex-wrap gap-3 mt-1 text-caption text-gray-400">
                 <span>{members.length} {members.length === 1 ? "member" : "members"}</span>
                 {team.dateCreated ? <span>Created {fmtDate(team.dateCreated)}</span> : null}
               </div>
@@ -385,7 +390,7 @@ function TeamDetailModal({ team, open, onClose }) {
               className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors -mb-px ${activeTab === t.key ? "border-blue-600 text-blue-700" : "border-transparent text-gray-500 hover:text-gray-700"}`}
             >
               {t.label}
-              <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${activeTab === t.key ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-500"}`}>
+              <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-2xs font-bold ${activeTab === t.key ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-500"}`}>
                 {eventsLoading && t.key === "outreach" ? "…" : t.count}
               </span>
             </button>
@@ -401,25 +406,22 @@ function TeamDetailModal({ team, open, onClose }) {
               <EmptyState compact illustration="members" title="No members yet" description="Add members to this team to get started." />
             ) : (
               <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6 sticky left-0 z-20 bg-slate-100">Member</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Email</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Role</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Member</Th>
+                        <Th>Phone</Th>
+                        <Th>Email</Th>
+                        <Th>Role</Th>
+                        <Th>Actions</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {pagedList.map((m, i) => {
                         const mem = typeof m.member === "object" ? m.member : null;
                         const name = mem ? `${mem.firstName} ${mem.lastName || ""}`.trim() : String(m.member);
                         const memberId = mem?._id || (typeof m.member === "string" ? m.member : null);
                         return (
-                          <tr key={i} className="max-md:text-xs text-gray-700 text-sm">
-                            <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6 sticky left-0 z-10 bg-white" title={name}>
+                          <Tr key={i}>
+                            <Td className="text-gray-900" title={name} sticky>
                               <div className="flex items-center gap-2.5">
                                 <Avatar name={name} size="sm" />
                                 <div>
@@ -428,29 +430,28 @@ function TeamDetailModal({ team, open, onClose }) {
                                     <span className="hidden sm:inline">{truncateDesktopName(name)}</span>
                                   </div>
                                   {mem?.community || mem?.address ? (
-                                    <div className="text-[11px] text-gray-400">{mem.community || mem.address}</div>
+                                    <div className="text-caption text-gray-400">{mem.community || mem.address}</div>
                                   ) : null}
                                 </div>
                               </div>
-                            </td>
-                            <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{mem?.phoneNumber || "Not Specified"}</td>
-                            <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{mem?.email || "Not Specified"}</td>
-                            <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${m.role === "team-leader" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
+                            </Td>
+                            <Td className="text-gray-700">{mem?.phoneNumber || "Not Specified"}</Td>
+                            <Td className="text-gray-700">{mem?.email || "Not Specified"}</Td>
+                            <Td className="text-gray-700">
+                              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-caption font-semibold ${m.role === "team-leader" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
                                 {ROLE_LABELS[m.role] || m.role || "Volunteer"}
                               </span>
-                            </td>
-                            <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                            </Td>
+                            <Td>
                               <TableKebabMenu items={[
                                 memberId && { label: "View", onClick: () => toPage("member-details", { id: memberId }, { state: { from: "team" } }) }
                               ]} />
-                            </td>
-                          </tr>
+                            </Td>
+                          </Tr>
                         );
                       })}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
               </div>
             )
           ) : null}
@@ -459,58 +460,52 @@ function TeamDetailModal({ team, open, onClose }) {
           {activeTab === "outreach" ? (
             eventsLoading ? (
               <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <TBody className="divide-y divide-gray-200">
                       <SkeletonTableRows rows={3} widths={["w-32", "w-24", "w-28", "w-16", "w-10"]} cellClass="py-1.5 px-4 md:px-6" />
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
               </div>
             ) : events.length === 0 ? (
               <EmptyState compact illustration="events" title="No outreaches assigned" description="This team has not been assigned to any outreach events yet." />
             ) : (
               <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100">
-                      <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6 sticky left-0 z-20 bg-slate-100">Outreach</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outreach Date</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                        <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+                <Table>
+                    <THead rowClassName="md:max-lg:text-sm">
+                        <Th sticky>Outreach</Th>
+                        <Th>Outreach Date</Th>
+                        <Th>Location</Th>
+                        <Th>Status</Th>
+                        <Th>Actions</Th>
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {pagedList.map((ev) => (
-                        <tr key={ev._id} className="max-md:text-xs text-gray-700 text-sm">
-                          <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6 sticky left-0 z-10 bg-white" title={ev.title}>
+                        <Tr key={ev._id}>
+                          <Td className="text-gray-900" title={ev.title} sticky>
                             <div className="text-sm font-semibold text-gray-900">
                               <span className="sm:hidden">{truncateMobileName(ev.title)}</span>
                               <span className="hidden sm:inline">{truncateDesktopName(ev.title)}</span>
                             </div>
-                            {ev.type ? <div className="text-[11px] text-gray-400 capitalize mt-0.5">{ev.type.replace(/-/g, " ")}</div> : null}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                            {ev.type ? <div className="text-caption text-gray-400 capitalize mt-0.5">{ev.type.replace(/-/g, " ")}</div> : null}
+                          </Td>
+                          <Td className="text-gray-700">
                             {fmtDate(ev.date)}{ev.endDate ? ` – ${fmtDate(ev.endDate)}` : ""}
-                          </td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={ev.location || "Not Specified"}><span className="sm:hidden">{truncateMobileName(ev.location || "Not Specified")}</span><span className="hidden sm:inline">{truncateDesktopName(ev.location || "Not Specified")}</span></td>
-                          <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
-                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${EVENT_STATUS_STYLES[ev.status] || "bg-gray-100 text-gray-600"}`}>
+                          </Td>
+                          <Td className="text-gray-700" title={ev.location || "Not Specified"}><span className="sm:hidden">{truncateMobileName(ev.location || "Not Specified")}</span><span className="hidden sm:inline">{truncateDesktopName(ev.location || "Not Specified")}</span></Td>
+                          <Td className="text-gray-700">
+                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-caption font-semibold capitalize ${EVENT_STATUS_STYLES[ev.status] || "bg-gray-100 text-gray-600"}`}>
                               {ev.status}
                             </span>
-                          </td>
-                          <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                          </Td>
+                          <Td>
                             <TableKebabMenu items={[
                               { label: "View", onClick: () => toPage("outreach-event-details", { id: ev._id, from: "teams" }) }
                             ]} />
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TBody>
+                  </Table>
               </div>
             )
           ) : null}
@@ -541,7 +536,6 @@ function TeamDetailModal({ team, open, onClose }) {
 // ── Main Tab ──────────────────────────────────────────────────────
 export default function TeamsTab({ focusTeamId, setHeaderAction }) {
   const { can } = useContext(PermissionContext) || {};
-  const canCreate = typeof can === "function" ? can("outreach", "create") : false;
   const canWrite = typeof can === "function" ? can("outreach", "update") : false;
   const canDelete = typeof can === "function" ? can("outreach", "delete") : false;
   const { toPage } = useDashboardNavigator();
@@ -597,10 +591,10 @@ export default function TeamsTab({ focusTeamId, setHeaderAction }) {
   useEffect(() => {
     if (!setHeaderAction) return;
     setHeaderAction(
-      <button onClick={() => guarded(() => { setEditingTeam(null); setFormMode("create"); setFormOpen(true); }, "outreach", "create")} className="cck-allow-icons h-9 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 shrink-0">
+      <Button variant="primary" size="sm" onClick={() => guarded(() => { setEditingTeam(null); setFormMode("create"); setFormOpen(true); }, "outreach", "create")} className="cck-allow-icons">
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         Create Team
-      </button>
+      </Button>
     );
     return () => setHeaderAction(null);
   }, [setHeaderAction, guarded]);
@@ -609,7 +603,7 @@ export default function TeamsTab({ focusTeamId, setHeaderAction }) {
     if (!deleteTarget) return;
     setDeleting(true);
     try { await deleteOutreachTeam(deleteTarget._id); setDeleteTarget(null); load(); }
-    catch { } finally { setDeleting(false); }
+    catch { /* ignore */ } finally { setDeleting(false); }
   };
 
   const filtered = teams.filter((t) => !search || t.name?.toLowerCase().includes(search.toLowerCase()));

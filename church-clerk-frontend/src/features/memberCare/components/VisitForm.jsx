@@ -7,9 +7,12 @@ import { getCareCases, createVisit } from "../services/memberCare.api.js";
 import Button from "../../../shared/components/Button/index.jsx";
 import { VISIT_TYPES, VISIT_OUTCOMES, memberName } from "../constants.js";
 import { useSubscriptionLock } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Textarea from "../../../shared/components/Textarea";
 
 const inputClass =
-  "mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm";
+  "mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm";
 const labelClass = "block font-semibold text-gray-500 text-xs";
 
 /**
@@ -192,7 +195,7 @@ function VisitForm({ open, mode, careCase, initialData, defaultMember, onClose, 
                 </div>
                 <div className="md:col-span-2">
                   <label className={labelClass}>Link to Care Case (optional)</label>
-                  <select
+                  <Select
                     value={selectedCaseId}
                     onChange={(e) => {
                       const cid = e.target.value;
@@ -210,7 +213,7 @@ function VisitForm({ open, mode, careCase, initialData, defaultMember, onClose, 
                         {`${c?.title || "Untitled"} — ${memberName(c?.member)}`}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {member?._id && !memberCases.length ? (
                     <div className="mt-1.5 text-xs text-gray-400">No open cases for this member.</div>
                   ) : null}
@@ -220,26 +223,26 @@ function VisitForm({ open, mode, careCase, initialData, defaultMember, onClose, 
 
             <div>
               <label className={labelClass}>Visit Type</label>
-              <select value={visitType} onChange={(e) => setVisitType(e.target.value)} className={inputClass}>
+              <Select value={visitType} onChange={(e) => setVisitType(e.target.value)} className={inputClass}>
                 {VISIT_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className={labelClass}>Visit Date</label>
-              <input type="date" value={visitDate} onChange={(e) => setVisitDate(e.target.value)} className={inputClass} />
+              <Input type="date" value={visitDate} onChange={(e) => setVisitDate(e.target.value)} className={inputClass}  />
             </div>
 
             <div>
               <label className={labelClass}>Outcome</label>
-              <select value={outcome} onChange={(e) => setOutcome(e.target.value)} className={inputClass}>
+              <Select value={outcome} onChange={(e) => setOutcome(e.target.value)} className={inputClass}>
                 {VISIT_OUTCOMES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className={labelClass}>Next Follow-up</label>
-              <input type="date" value={nextFollowUpDate} onChange={(e) => setNextFollowUpDate(e.target.value)} className={inputClass} />
+              <Input type="date" value={nextFollowUpDate} onChange={(e) => setNextFollowUpDate(e.target.value)} className={inputClass}  />
             </div>
 
             <div className="md:col-span-2">
@@ -251,24 +254,23 @@ function VisitForm({ open, mode, careCase, initialData, defaultMember, onClose, 
 
             <div className="md:col-span-2">
               <label className={labelClass}>Notes</label>
-              <textarea
+              <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={4}
-                className="mt-2 w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 py-2 text-[14px] text-gray-700 lg:text-sm"
+                className="mt-2 md:rounded-lg lg:text-sm"
                 placeholder="e.g. Prayed with the family and shared encouragement"
-              />
+               />
             </div>
           </div>
 
           <div className="mt-6 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
             <Button type="submit" disabled={isSubmitting || (mode === "edit" ? !canEdit : !canCreate)}>
               {isSubmitting ? "Saving..." : mode === "edit" ? "Save Changes" : "Log Visit"}
             </Button>

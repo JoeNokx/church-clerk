@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import {createOffering, getAllOfferings, updateOffering, deleteOffering, getOfferingKPI} from "../../controller/financeController/offeringController.js"
+import {createOffering, getAllOfferings, updateOffering, deleteOffering, getOfferingKPI} from "../../controllers/financeController/offeringController.js"
 import { protect } from "../../middleware/authMiddleware.js";
 import { setActiveChurch } from "../../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../../middleware/readOnlyBranchesMiddleware.js";

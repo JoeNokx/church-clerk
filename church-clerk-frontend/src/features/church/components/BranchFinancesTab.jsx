@@ -6,12 +6,15 @@ import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import { formatMoney } from "../../../shared/utils/formatMoney.js";
 import { getBranchFinances } from "../services/church.api.js";
+import Input from "../../../shared/components/Input";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function HqBadge() {
   return (
-    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-[10px]">
+    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-2xs">
       HQ
     </span>
   );
@@ -45,16 +48,16 @@ function MonthYearPicker({ month, year, onChange }) {
 
   return (
     <div ref={boxRef} className="relative w-full md:w-44">
-      <button
+      <Button variant="secondary" size="lg"
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 font-medium text-gray-700 text-sm hover:bg-gray-50 md:h-10"
+        className="cck-allow-icons justify-between md:h-10"
       >
         {label}
         <svg viewBox="0 0 24 24" className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </button>
+      </Button>
       {open ? (
         <div className="absolute right-0 z-30 mt-1 w-64 rounded-lg border border-gray-200 bg-white p-3 shadow-lg">
           <div className="flex items-center justify-between gap-2">
@@ -66,15 +69,15 @@ function MonthYearPicker({ month, year, onChange }) {
             >
               ‹
             </button>
-            <input
+            <Input
               type="number"
               placeholder="e.g. 2026"
               value={draftYear}
               onChange={(e) => setDraftYear(e.target.value === "" ? "" : parseInt(e.target.value, 10) || draftYear)}
               onBlur={(e) => commitYear(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") commitYear(e.target.value); }}
-              className="h-8 w-20 rounded-md border border-gray-200 bg-white text-center font-semibold text-gray-800 text-sm"
-            />
+              className="h-8 w-20 text-center font-semibold text-gray-800"
+             />
             <button
               type="button"
               onClick={() => commitYear(draftYear + 1)}
@@ -271,20 +274,16 @@ function BranchFinancesTab({ currency }) {
             <div className="h-3.5 w-32 rounded bg-gray-200 animate-pulse" />
             <div className="mt-1.5 h-3 w-56 rounded bg-gray-100 animate-pulse" />
           </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left">
+          <Table>
+              <THead>
                   {[0, 1, 2, 3, 4].map((i) => (
-                    <th key={i} className="px-4 py-2 md:px-6"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
+                    <Th key={i}><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 <SkeletonTableRows rows={5} widths={["w-32", "w-20", "w-20", "w-20", "w-20"]} cellClass="px-4 py-2.5 md:px-6" />
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         </div>
       ) : (
         <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
@@ -301,18 +300,15 @@ function BranchFinancesTab({ currency }) {
           {!rows.length ? (
             <EmptyState illustration="ministries" title="No churches found" description="Branches of your church will appear here once they're added." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead className="bg-slate-100">
-                  <tr className="text-left font-semibold text-gray-500 text-xs">
-                    <th className="sticky left-0 z-20 bg-slate-100 px-4 py-2 whitespace-nowrap md:px-6">Branch</th>
+            <Table>
+                <THead>
+                    <Th sticky>Branch</Th>
                     {activeSources.map((s) => (
-                      <th key={s.key} className="px-4 py-2 text-right whitespace-nowrap md:px-6">{s.label}</th>
+                      <Th key={s.key} className="text-right">{s.label}</Th>
                     ))}
-                    <th className="px-4 py-2 text-right whitespace-nowrap md:px-6">Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+                    <Th className="text-right">Total</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {pageRows.map((b) => {
                     const amounts = subTab === "income" ? b.income || {} : b.expenses || {};
                     const total = subTab === "income" ? b.incomeTotal : b.expenseTotal;
@@ -327,9 +323,9 @@ function BranchFinancesTab({ currency }) {
                           <div className="text-gray-400 text-xs">{[b.city, b.region].filter(Boolean).join(", ")}</div>
                         </td>
                         {activeSources.map((s) => (
-                          <td key={s.key} className="px-4 py-2 text-right whitespace-nowrap tabular-nums md:px-6">
+                          <Td key={s.key} className="py-2 text-right tabular-nums">
                             {Number(amounts[s.key] || 0) > 0 ? formatMoney(amounts[s.key], cur) : "—"}
-                          </td>
+                          </Td>
                         ))}
                         <td className={`px-4 py-2 text-right font-semibold whitespace-nowrap tabular-nums md:px-6 ${subTab === "income" ? "text-green-700" : "text-rose-600"}`}>
                           {formatMoney(total || 0, cur)}
@@ -337,7 +333,7 @@ function BranchFinancesTab({ currency }) {
                       </tr>
                     );
                   })}
-                </tbody>
+                </TBody>
                 {rows.length ? (
                   <tfoot>
                     <tr className="border-t-2 border-gray-200 bg-gray-50 font-semibold text-gray-900 text-sm">
@@ -353,8 +349,7 @@ function BranchFinancesTab({ currency }) {
                     </tr>
                   </tfoot>
                 ) : null}
-              </table>
-            </div>
+              </Table>
           )}
           {rows.length ? (
             <Pagination

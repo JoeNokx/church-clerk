@@ -14,6 +14,7 @@ import { getOutreachEvents, getAllProspects } from "../../outreach/services/outr
 import { getMyBranches } from "../../church/services/church.api.js";
 import { getMembers } from "../../member/services/member.api.js";
 import { getVisitors } from "../../attendance/services/attendance.api.js";
+import Input from "../../../shared/components/Input";
 
 // Normalise whatever the API returns into [{ _id, name }]
 function normaliseList(res, type) {
@@ -250,7 +251,7 @@ export function MemberMultiPicker({ selected = [], onChange, className = "" }) {
           ))}
         </div>
       ) : null}
-      <input
+      <Input
         value={search}
         onChange={(e) => {
           const v = e.target.value;
@@ -258,9 +259,9 @@ export function MemberMultiPicker({ selected = [], onChange, className = "" }) {
           setOpen(!!v.trim());
         }}
         placeholder="Search members to add..."
-        className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 md:h-12"
+        className="md:h-12"
         autoComplete="off"
-      />
+       />
       {open && search.trim() ? (
         <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-52 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
           {loading ? (

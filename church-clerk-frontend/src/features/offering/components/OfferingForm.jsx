@@ -1,10 +1,12 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import PermissionContext from "../../permissions/permission.store.js";
 import OfferingContext from "../offering.store.js";
 import AddLookupValueButton from "../../lookups/components/AddLookupValueButton.jsx";
 import { useLookupValues } from "../../lookups/hooks/useLookupValues.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import Button from "../../../shared/components/Button/index.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
 
 const SERVICE_TYPES = [
   "Sunday Service",
@@ -28,12 +30,9 @@ const OFFERING_TYPES = [
 ];
 
 function OfferingForm({ open, mode, initialData, onClose, onSuccess }) {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(OfferingContext);
   const guarded = useGuardedAction();
 
-  const canCreate = useMemo(() => (typeof can === "function" ? can("offerings", "create") : false), [can]);
-  const canEdit = useMemo(() => (typeof can === "function" ? can("offerings", "update") : false), [can]);
 
   const { values: lookupServiceTypes, reload: reloadServiceTypes } = useLookupValues("serviceType");
   const serviceTypeOptions = [...new Set([...(lookupServiceTypes || []), ...SERVICE_TYPES])];
@@ -168,10 +167,10 @@ function OfferingForm({ open, mode, initialData, onClose, onSuccess }) {
                     }}
                   />
               </div>
-              <select
+              <Select
                 value={serviceType}
                 onChange={(e) => setServiceType(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
               >
                 <option value="">Select service</option>
                 {serviceTypeOptions.map((c) => (
@@ -179,7 +178,7 @@ function OfferingForm({ open, mode, initialData, onClose, onSuccess }) {
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -195,60 +194,59 @@ function OfferingForm({ open, mode, initialData, onClose, onSuccess }) {
                     }}
                   />
               </div>
-              <select
+              <Select
                 value={offeringType}
                 onChange={(e) => setOfferingType(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
               >
                 {offeringTypeOptions.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-              <input
+              <Input
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 type="number"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="0.00"
-              />
+               />
             </div>
 
             <div>
               <label className="block font-semibold text-gray-500 text-xs">Date Collected</label>
-              <input
+              <Input
                 value={serviceDate}
                 onChange={(e) => setServiceDate(e.target.value)}
                 type="date"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-              />
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+               />
             </div>
 
             <div className="md:col-span-2">
               <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-              <input
+              <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 type="text"
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                 placeholder="e.g. Thanksgiving offering"
-              />
+               />
             </div>
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
 
             <Button
               type="submit"

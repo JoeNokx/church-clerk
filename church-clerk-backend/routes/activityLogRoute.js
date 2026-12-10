@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import {getAllActivityLogs, getSingleActivityLog, getActivityLogMeta } from "../controller/activityLogController.js"
+import {getAllActivityLogs, getSingleActivityLog, getActivityLogMeta } from "../controllers/activityLogController.js"
 import { protect } from "../middleware/authMiddleware.js";
 import { setActiveChurch } from "../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../middleware/readOnlyBranchesMiddleware.js";

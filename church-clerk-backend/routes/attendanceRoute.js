@@ -2,17 +2,17 @@ import express from "express";
 const router = express.Router();
 import {
     createVisitor, getSingleVisitor, getAllVisitors, updateVisitor, deleteVisitor
-} from "../controller/attendanceController.js"
+} from "../controllers/attendanceController.js"
 import {
     getFollowUpsByVisitor, createVisitorFollowUp
-} from "../controller/outreachController/outreachFollowUpController.js"
+} from "../controllers/outreachController/outreachFollowUpController.js"
 import {
   createVisitorLog,
   getAllVisitorLogs,
   getSingleVisitorLog,
   updateVisitorLog,
   deleteVisitorLog
-} from "../controller/visitorLogController.js"
+} from "../controllers/visitorLogController.js"
 import {
   createServiceIndividualAttendance,
   getAllServiceIndividualAttendances,
@@ -27,7 +27,7 @@ import {
   revokeQrCheckIn,
   getAbsentees,
   getAbsenteeMissedServices
-} from "../controller/serviceIndividualAttendanceController.js"
+} from "../controllers/serviceIndividualAttendanceController.js"
 import authorizeRoles from "../middleware/roleMiddleware.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { setActiveChurch } from "../middleware/activeChurchMiddleware.js";

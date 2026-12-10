@@ -10,7 +10,7 @@ import {
   markInAppAnnouncementSeen,
   acknowledgeInAppAnnouncement,
   dismissInAppAnnouncement
-} from "../controller/systemInAppAnnouncementController.js";
+} from "../controllers/systemInAppAnnouncementController.js";
 
 const router = express.Router();
 

@@ -8,6 +8,7 @@ import {
 } from "../services/notifications.api.js";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
+import Button from "../../../shared/components/Button";
 
 function formatDateTime(value) {
   if (!value) return "";
@@ -46,13 +47,13 @@ function NotificationRow({ n, onMarkRead, onNavigate }) {
           <div className="mt-1.5 text-gray-400 text-xs">{formatDateTime(n?.createdAt)}</div>
         </div>
         {!n?.readStatus && (
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={async (e) => { e.stopPropagation(); await onMarkRead(); }}
-            className="shrink-0 rounded-lg border border-gray-200 bg-white px-1.5 py-0.5 md:px-2.5 md:py-1.5 font-semibold text-gray-600 hover:bg-gray-50 text-xs"
+            className="px-1.5 py-0.5 md:px-2.5 md:py-1.5"
           >
             Mark read
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -169,7 +170,7 @@ function NotificationsDrawer({ open, onClose }) {
                 </button>
               </div>
               {/* Mark all read — desktop only in this row */}
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={async () => {
                   try {
@@ -179,10 +180,10 @@ function NotificationsDrawer({ open, onClose }) {
                     emitUnreadChanged();
                   } catch { void 0; }
                 }}
-                className="hidden md:block rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 font-semibold text-gray-600 hover:bg-gray-50 text-xs"
+                className="hidden md:block px-2.5"
               >
                 Mark all read
-              </button>
+              </Button>
               {/* Close — always visible */}
               <button
                 type="button"
@@ -214,7 +215,7 @@ function NotificationsDrawer({ open, onClose }) {
                 Unread{unreadCount > 0 ? ` (${unreadCount})` : ""}
               </button>
             </div>
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={async () => {
                 try {
@@ -224,10 +225,10 @@ function NotificationsDrawer({ open, onClose }) {
                   emitUnreadChanged();
                 } catch { void 0; }
               }}
-              className="rounded-lg border border-gray-200 bg-white px-2 py-0.5 font-semibold text-gray-600 hover:bg-gray-50 text-xs"
+              className="py-0.5"
             >
               Mark all read
-            </button>
+            </Button>
           </div>
         </div>
 

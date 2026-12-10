@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import debounce from "../../../shared/utils/debounce.js";
 import TitheContext from "../tithe.store.js";
 import FilterBar from "../../../shared/components/FilterBar/index.jsx";

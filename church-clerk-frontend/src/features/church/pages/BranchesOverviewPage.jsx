@@ -9,6 +9,7 @@ import BranchFinancesTab from "../components/BranchFinancesTab.jsx";
 import BranchMembershipTab from "../components/BranchMembershipTab.jsx";
 import BranchAttendanceTab from "../components/BranchAttendanceTab.jsx";
 import BranchPerformanceTab from "../components/BranchPerformanceTab.jsx";
+import Button from "../../../shared/components/Button";
 
 function BranchesOverviewPage() {
   const navigate = useNavigate();
@@ -103,13 +104,12 @@ function BranchesOverviewPage() {
         </div>
 
         {homeChurchId && String(activeChurch?._id || "") !== String(homeChurchId) ? (
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => openConfirmHq(homeChurchId)}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
           >
             Back to {homeChurchName || "Headquarters"}
-          </button>
+          </Button>
         ) : null}
       </div>
 

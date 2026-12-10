@@ -9,7 +9,6 @@ import SharedReportPage from "../features/reportsAnalytics/pages/SharedReportPag
 
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
-import RoleBasedDashboardLayout from "../layouts/RoleBasedDashboardLayout.jsx";
 
 import ProtectedRoute from "../shared/components/ProtectedRoute.jsx";
 
@@ -22,11 +21,11 @@ import ResetPassword from "../features/auth/pages/ResetPassword.jsx";
 
 import DashboardHome from "../features/dashboard/pages/DashboardHome.jsx";
 import Profile from "../features/dashboard/pages/Profile.jsx";
-import LandingPage from "../features/dashboard/pages/LandingPage.jsx";
-import FeaturesPage from "../features/dashboard/pages/FeaturesPage.jsx";
-import PricingPage from "../features/dashboard/pages/PricingPage.jsx";
-import AboutPage from "../features/dashboard/pages/AboutPage.jsx";
-import ContactPage from "../features/dashboard/pages/ContactPage.jsx";
+import LandingPage from "../features/marketing/pages/LandingPage.jsx";
+import FeaturesPage from "../features/marketing/pages/FeaturesPage.jsx";
+import PricingPage from "../features/marketing/pages/PricingPage.jsx";
+import AboutPage from "../features/marketing/pages/AboutPage.jsx";
+import ContactPage from "../features/marketing/pages/ContactPage.jsx";
 import PrivacyPolicyPage from "../features/legal/pages/PrivacyPolicyPage.jsx";
 import TermsOfServicePage from "../features/legal/pages/TermsOfServicePage.jsx";
 
@@ -82,7 +81,7 @@ function AppRoutes() {
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <RoleBasedDashboardLayout />
+            <DashboardLayout />
           </ProtectedRoute>
         }
       >

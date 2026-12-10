@@ -8,6 +8,9 @@ import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/t
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import MemberFollowUpForm from "./MemberFollowUpForm.jsx";
 import MissedServicesModal from "./MissedServicesModal.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function formatDate(value) {
   if (!value) return "-";
@@ -92,10 +95,6 @@ function AbsenteesTab({
   const [successMsg, setSuccessMsg] = useState("");
 
   const canViewMember = useMemo(() => (typeof can === "function" ? can("members", "read") : false), [can]);
-  const canCreateFollowUp = useMemo(
-    () => (typeof can === "function" ? (can("outreach", "create") || can("memberCare", "create")) : false),
-    [can]
-  );
 
   const viewMember = (m) => {
     if (!m?._id) return;
@@ -120,14 +119,14 @@ function AbsenteesTab({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input
+          <Input
             value={search}
             onChange={(e) => onSearchChange?.(e.target.value)}
             placeholder="Search by name or phone..."
-            className="h-9 flex-1 min-w-[160px] rounded-lg border border-gray-200 bg-white px-2.5 text-gray-700 text-xs outline-none focus:ring-2 focus:ring-blue-100"
-          />
+            className="flex-1 min-w-[160px] px-2.5"
+           />
           <div className="relative shrink-0">
-            <select
+            <Select
               value={serviceType}
               onChange={(e) => onServiceTypeChange?.(e.target.value)}
               className={SELECT}
@@ -136,34 +135,34 @@ function AbsenteesTab({
               {serviceTypeOptions.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
-            </select>
+            </Select>
             {CHEV}
           </div>
           <div className="flex h-9 items-center shrink-0 rounded-lg border border-gray-200 bg-white overflow-hidden text-xs focus-within:ring-2 focus-within:ring-blue-100">
             <div className="relative">
-              <select
+              <Select
                 value={month}
                 onChange={(e) => onMonthChange?.(e.target.value)}
-                className="h-9 appearance-none bg-transparent pl-2.5 pr-6 text-gray-700 outline-none cursor-pointer"
+                className="appearance-none bg-transparent pl-2.5 pr-6 cursor-pointer"
               >
                 <option value="">All months</option>
                 {MONTHS.map((l, i) => (
                   <option key={i + 1} value={i + 1}>{l}</option>
                 ))}
-              </select>
+              </Select>
               <span className="pointer-events-none absolute inset-y-0 right-1.5 flex items-center">
                 <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3 text-gray-400"><path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
             </div>
             <span className="h-4 w-px bg-gray-200 shrink-0" />
-            <input
+            <Input
               value={year}
               onChange={(e) => onYearChange?.(e.target.value.replace(/[^\d]/g, "").slice(0, 4))}
               type="text"
               inputMode="numeric"
               placeholder="e.g. 2026"
-              className="h-9 w-14 bg-transparent px-2 text-gray-700 outline-none"
-            />
+              className="w-14 bg-transparent"
+             />
           </div>
           <div className="relative shrink-0">
             <select
@@ -202,28 +201,26 @@ function AbsenteesTab({
         </div>
       ) : loading ? (
         <div className="overflow-x-auto animate-pulse">
-          <table className="min-w-full">
-            <thead className="bg-slate-100">
-              <tr className="text-left font-semibold text-gray-500 text-xs">
+          <Table>
+            <THead>
                 {["w-24", "w-20", "w-16", "w-16", "w-24", "w-20", "w-10"].map((w, i) => (
                   <th key={i} className={`${i === 0 ? "sticky left-0 z-20 bg-slate-100" : ""} max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6`}>
                     <div className={`h-3 rounded bg-gray-200 ${w}`} />
                   </th>
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
+          </THead>
+            <TBody className="divide-y divide-gray-200">
               {[0, 1, 2, 3, 4].map((i) => (
-                <tr key={i}>
+                <Tr key={i}>
                   {["w-24", "w-20", "w-16", "w-16", "w-24", "w-20", "w-10"].map((w, j) => (
                     <td key={j} className={`${j === 0 ? "sticky left-0 z-10 bg-white" : ""} max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6`}>
                       <div className={`h-4 rounded bg-gray-200 ${w}`} />
                     </td>
                   ))}
-                </tr>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
         </div>
       ) : !rows.length ? (
         <EmptyState
@@ -235,55 +232,53 @@ function AbsenteesTab({
       ) : (
         <>
           <div className="relative overflow-x-auto pb-24">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">{metric === "count" ? "Times Absent" : "Absent Streak"}</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Last Attended</th>
-                  <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <Table>
+              <THead rowClassName="md:max-lg:text-sm">
+                  <Th sticky>Member</Th>
+                  <Th>Phone</Th>
+                  <Th>Location</Th>
+                  <Th>Status</Th>
+                  <Th>{metric === "count" ? "Times Absent" : "Absent Streak"}</Th>
+                  <Th>Last Attended</Th>
+                  <Th className="text-right">Actions</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {rows.map((row, index) => {
                   const m = row?.member || {};
                   const name = `${m?.firstName || ""} ${m?.lastName || ""}`.trim() || "-";
                   const location = [m?.streetAddress, m?.city].filter(Boolean).join(", ") || "-";
                   return (
                     <tr key={String(m?._id ?? `row-${index}`)} className="max-md:text-xs text-gray-700 text-sm">
-                      <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}>
+                      <Td className="text-gray-900" title={name} sticky>
                         <span className="sm:hidden">{truncateMobileName(name)}</span>
                         <span className="hidden sm:inline">{truncateDesktopName(name)}</span>
-                      </td>
-                      <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{m?.phoneNumber || "-"}</td>
-                      <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={location}>{location}</td>
-                      <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                      </Td>
+                      <Td className="text-gray-700">{m?.phoneNumber || "-"}</Td>
+                      <Td className="text-gray-700" title={location}>{location}</Td>
+                      <Td className="text-gray-700">
                         <MemberStatusChip value={m?.status} />
                         {m?.attendanceStatusOverride ? (
-                          <span className="ml-1.5 inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 text-[10px]" title="Status manually set — auto status changes are paused for this member">
+                          <span className="ml-1.5 inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 text-2xs" title="Status manually set — auto status changes are paused for this member">
                             manual
                           </span>
                         ) : null}
-                      </td>
-                      <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                      </Td>
+                      <Td className="text-gray-700">
                         <StreakBadge streak={row?.absentStreak} dormantThreshold={dormantThreshold} metric={metric} />
-                      </td>
-                      <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{formatDate(row?.lastAttended)}</td>
-                      <td className="max-md:px-4 py-1.5 text-right whitespace-nowrap px-4 md:px-6">
+                      </Td>
+                      <Td className="text-gray-700">{formatDate(row?.lastAttended)}</Td>
+                      <Td className="text-right">
                         <TableKebabMenu forceKebab items={[
                           { label: "View Services", onClick: () => setMissedRow(row) },
                           canViewMember && { label: "View Member", onClick: () => viewMember(m) },
                           { label: "Schedule Follow-Up", onClick: () => guarded(() => setFuRow(row), "outreach", "create") },
                         ].filter(Boolean)} />
-                      </td>
+                      </Td>
                     </tr>
                   );
                 })}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
           <div className="border-t border-gray-200">
             <Pagination

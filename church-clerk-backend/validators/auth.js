@@ -49,6 +49,11 @@ export const adminLoginSchema = Joi.object({
   password: Joi.string().min(1).max(128).required()
 });
 
+export const adminResetPasswordSchema = Joi.object({
+  token: Joi.string().trim().min(10).required(),
+  password: Joi.string().min(8).max(128).required()
+});
+
 export const adminRegisterSchema = Joi.object({
   fullName: Joi.string().trim().min(2).max(120).required(),
   email: Joi.string().trim().email().required(),

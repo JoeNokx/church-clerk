@@ -1,6 +1,10 @@
 import https from "https";
 
-const BILLING_INTERVALS = ["hourly", "daily", "weekly", "monthly", "quarterly", "halfYear", "yearly"];
+const ALL_BILLING_INTERVALS = ["hourly", "daily", "weekly", "monthly", "quarterly", "halfYear", "yearly"];
+// "hourly" is a test-only interval — never sync hourly plans to Paystack in production.
+const BILLING_INTERVALS = process.env.NODE_ENV === "production"
+  ? ALL_BILLING_INTERVALS.filter((i) => i !== "hourly")
+  : ALL_BILLING_INTERVALS;
 
 const getPaystackSecretKey = () => {
   if (process.env.PAYSTACK_SECRET_KEY) return process.env.PAYSTACK_SECRET_KEY;

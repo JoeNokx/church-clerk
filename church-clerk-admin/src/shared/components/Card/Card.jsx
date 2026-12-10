@@ -39,7 +39,7 @@ function CardHeader({ icon, iconBg = "bg-indigo-100", iconColor = "text-indigo-7
           {renderBadges.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
               {renderBadges.map((b, i) => (
-                <span key={i} className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${b.className}`}>
+                <span key={i} className={`inline-flex rounded-full px-2 py-0.5 text-2xs font-semibold ${b.className}`}>
                   {b.label}
                 </span>
               ))}
@@ -57,7 +57,7 @@ function CardHeader({ icon, iconBg = "bg-indigo-100", iconColor = "text-indigo-7
 function CardMeta({ items = [] }) {
   if (!items.length) return null;
   return (
-    <div className="flex items-center gap-3 text-[11px] text-gray-400 flex-wrap">
+    <div className="flex items-center gap-3 text-caption text-gray-400 flex-wrap">
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-1">
           {item.icon}

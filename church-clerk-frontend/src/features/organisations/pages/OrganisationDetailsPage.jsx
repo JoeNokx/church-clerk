@@ -107,6 +107,9 @@ import {
   getMinistryOfferings,
   updateMinistryOffering
 } from "../../ministry/services/ministry.api.js";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -190,20 +193,18 @@ function ConfirmDialog({ open, title, message, confirmLabel = "Delete", onCancel
         </div>
         <div className="px-4 md:px-5 lg:px-6 py-4 text-gray-700 text-sm">{message}</div>
         <div className="flex items-center justify-end gap-3 px-4 md:px-5 lg:px-6 py-4">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="danger"
             type="button"
             onClick={onConfirm}
-            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-red-700 text-sm"
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -244,7 +245,6 @@ function OrganisationDetailsPage() {
   const churchStore = useContext(ChurchContext);
   const { can } = useContext(PermissionContext) || {};
   const canViewMembers = useMemo(() => (typeof can === "function" ? can("members", "read") : false), [can]);
-  const canEdit = churchStore?.activeChurch?._id ? churchStore?.activeChurch?.canEdit !== false : true;
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
 
   const id = params.get("id") || "";
@@ -271,7 +271,7 @@ function OrganisationDetailsPage() {
   const [addMemberValue, setAddMemberValue] = useState("");
   const [addMemberRole, setAddMemberRole] = useState("member");
   const [addMemberJoinedAt, setAddMemberJoinedAt] = useState("");
-  const [addMemberSaving, setAddMemberSaving] = useState(false);
+  const [, setAddMemberSaving] = useState(false);
   const [isSubmittingAddMember, setIsSubmittingAddMember] = useState(false);
   const [addMemberError, setAddMemberError] = useState("");
 
@@ -307,7 +307,7 @@ function OrganisationDetailsPage() {
   const [individualAttendanceServiceType, setIndividualAttendanceServiceType] = useState("");
   const [individualAttendanceExpected, setIndividualAttendanceExpected] = useState("");
   const [individualServiceTypeFilter, setIndividualServiceTypeFilter] = useState("");
-  const [individualAttendanceSaving, setIndividualAttendanceSaving] = useState(false);
+  const [, setIndividualAttendanceSaving] = useState(false);
   const [isSubmittingIndividualAttendance, setIsSubmittingIndividualAttendance] = useState(false);
   const [individualAttendanceFormError, setIndividualAttendanceFormError] = useState("");
 
@@ -388,7 +388,7 @@ function OrganisationDetailsPage() {
   const [offeringRecordType, setOfferingRecordType] = useState("offering");
   const [offeringAmount, setOfferingAmount] = useState("");
   const [offeringNote, setOfferingNote] = useState("");
-  const [offeringSaving, setOfferingSaving] = useState(false);
+  const [, setOfferingSaving] = useState(false);
   const [isSubmittingOffering, setIsSubmittingOffering] = useState(false);
   const [offeringFormError, setOfferingFormError] = useState("");
   const [offeringSearch, setOfferingSearch] = useState("");
@@ -1284,7 +1284,7 @@ function OrganisationDetailsPage() {
                 <div className="font-semibold text-gray-900 text-sm">Members</div>
                 <div className="text-gray-500 text-xs">Manage members in this {title.toLowerCase()}</div>
               </div>
-              {(<button
+              {(<Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => {
                   setAddMemberError("");
@@ -1295,10 +1295,10 @@ function OrganisationDetailsPage() {
                   setAddMemberQueue([]);
                   setAddMemberOpen(true);
                 })}
-                className="md:hidden inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white shadow-sm hover:bg-blue-700 text-xs"
+                className="md:hidden"
               >
                 + Add Member
-              </button>)}
+              </Button>)}
             </div>
 
             <FilterBar
@@ -1318,7 +1318,7 @@ function OrganisationDetailsPage() {
                 dateTo={memberDateTo}
                 onDateApply={(from, to) => { setMemberDateFrom(from); setMemberDateTo(to); setMemberPage(1); }}
               />
-              {(<button
+              {(<Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => {
                   setAddMemberError("");
@@ -1329,11 +1329,11 @@ function OrganisationDetailsPage() {
                   setAddMemberQueue([]);
                   setAddMemberOpen(true);
                 })}
-                className="hidden md:inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm h-10"
+                className="hidden md:inline-flex"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Member
-              </button>)}
+              </Button>)}
             </FilterBar>
           </div>
 
@@ -1361,45 +1361,41 @@ function OrganisationDetailsPage() {
               onAction={memberSearch ? () => setMemberSearch("") : undefined}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead className="bg-slate-100">
-                  <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                    <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Name</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Phone</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Role</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Joined Date</th>
-                    <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <Table>
+                <THead rowClassName="md:max-lg:text-sm">
+                    <Th sticky>Name</Th>
+                    <Th>Phone</Th>
+                    <Th>Location</Th>
+                    <Th>Role</Th>
+                    <Th>Joined Date</Th>
+                    <Th className="text-right">Actions</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {members.map((m, idx) => {
                     const member = m?.member || {};
                     const fullName = `${safeText(member?.firstName)} ${safeText(member?.lastName)}`.trim() || "-";
                     return (
-                      <tr key={m?._id || idx} className="max-md:text-xs text-gray-700 text-sm">
-                        <td className="sticky left-0 z-10 bg-white max-md:px-3 py-1.5 text-gray-900 whitespace-nowrap px-3 md:px-5" title={fullName}>
+                      <Tr key={m?._id || idx}>
+                        <Td className="max-md:px-3 text-gray-900 px-3 md:px-5" title={fullName} sticky>
                           <span className="sm:hidden">{truncateMobileName(fullName)}</span>
                           <span className="hidden sm:inline">{truncateDesktopName(fullName)}</span>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{member?.phoneNumber || "-"}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{[member?.streetAddress, member?.city].filter(Boolean).join(", ") || "-"}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{m?.role || "member"}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(m?.joinedAt || m?.createdAt) || "-"}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td>{member?.phoneNumber || "-"}</Td>
+                        <Td>{[member?.streetAddress, member?.city].filter(Boolean).join(", ") || "-"}</Td>
+                        <Td>{m?.role || "member"}</Td>
+                        <Td>{formatDate(m?.joinedAt || m?.createdAt) || "-"}</Td>
+                        <Td>
                           <TableKebabMenu items={[
                             canViewMembers && { label: "View", onClick: () => { const memberId = member?._id; if (!memberId) return; toPage("member-details", { id: memberId }); } },
                             { label: "Edit Role", onClick: () => guarded(() => openRoleModal(member?._id, m?.role || "member")) },
                             { label: "Remove", onClick: () => guarded(() => openConfirm("remove-member", { memberId: member?._id, memberName: `${safeText(member?.firstName)} ${safeText(member?.lastName)}`.trim() })), danger: true }
                           ]} />
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           )}
 
           {memberPagination ? (
@@ -1452,12 +1448,12 @@ function OrganisationDetailsPage() {
                   </div>
                 ) : (
                   <div className="relative mt-2">
-                    <input
+                    <Input
                       value={addMemberValue}
                       onChange={(e) => setAddMemberValue(e.target.value)}
-                      className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                      className="md:h-12"
                       placeholder="Search by name, phone, or email"
-                    />
+                     />
                     {String(addMemberValue || "").trim() ? (
                       <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
                         {addMemberCandidatesLoading ? (
@@ -1500,9 +1496,9 @@ function OrganisationDetailsPage() {
                                     <div className="mt-0.5 text-gray-500 truncate text-xs">{[m?.phoneNumber, [m?.streetAddress, m?.city].filter(Boolean).join(", ")].filter(Boolean).join(" · ") || "-"}</div>
                                   </div>
                                   {alreadyMember ? (
-                                    <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-500 text-[10px]">Already a member</span>
+                                    <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-500 text-2xs">Already a member</span>
                                   ) : inQueue ? (
-                                    <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-600 text-[10px]">Queued</span>
+                                    <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-600 text-2xs">Queued</span>
                                   ) : null}
                                 </button>
                               );
@@ -1518,32 +1514,32 @@ function OrganisationDetailsPage() {
               <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block font-semibold text-gray-500 text-xs">Role</label>
-                  <input
+                  <Input
                     value={addMemberRole}
                     onChange={(e) => setAddMemberRole(e.target.value)}
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                     placeholder="e.g. Chairman"
-                  />
+                   />
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-500 text-xs">Date</label>
-                  <input
+                  <Input
                     value={addMemberJoinedAt}
                     onChange={(e) => setAddMemberJoinedAt(e.target.value)}
                     type="date"
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                  />
+                    className="mt-2 md:h-12"
+                   />
                 </div>
               </div>
 
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={addMemberToQueue}
                 disabled={!addMemberSelected}
-                className="mt-4 w-full rounded-lg border border-dashed border-gray-300 bg-white px-4 py-2.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                className="mt-4 border-dashed"
               >
                 Add Another
-              </button>
+              </Button>
 
               {addMemberQueue.length ? (
                 <div className="mt-4">
@@ -1593,13 +1589,12 @@ function OrganisationDetailsPage() {
               ) : null}
 
               <div className="mt-5 flex items-center justify-end gap-3">
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => setAddMemberOpen(false)}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
                 >
                   Cancel
-                </button>
+                </Button>
                 <Button
                   type="submit"
                   variant="primary"
@@ -1627,22 +1622,21 @@ function OrganisationDetailsPage() {
 
           <div>
             <label className="block font-semibold text-gray-500 text-xs">Role</label>
-            <input
+            <Input
               value={roleModalValue}
               onChange={(e) => setRoleModalValue(e.target.value)}
-              className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+              className="mt-2 md:h-12"
               placeholder="e.g. Chairman"
-            />
+             />
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-3">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => setRoleModalOpen(false)}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
             >
               Cancel
-            </button>
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -1668,33 +1662,32 @@ function OrganisationDetailsPage() {
                       <div className="font-semibold text-gray-900 text-sm">Attendance Log</div>
                       <div className="text-gray-500 text-xs hidden md:block">Record and track member presence per meeting</div>
                     </div>
-                    {(<button
+                    {(<Button variant="primary"
                       type="button"
                       onClick={() => guarded(() => void openIndividualAttendanceForm("create", null))}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-700 text-xs"
                     >
                       <span className="leading-none text-base">+</span>
                       Record
-                    </button>)}
+                    </Button>)}
                   </div>
                   <div className="hidden md:flex items-center gap-2">
-                    <input
+                    <Input
                       value={individualAttendanceSearch}
                       onChange={(e) => { setIndividualAttendanceSearch(e.target.value); setAttPage(1); }}
                       placeholder="Search speaker..."
-                      className="h-9 flex-1 min-w-0 rounded-lg border border-gray-200 bg-white px-2.5 text-gray-700 text-xs outline-none focus:ring-2 focus:ring-blue-100"
-                    />
+                      className="flex-1 min-w-0 px-2.5"
+                     />
                     <div className="relative shrink-0 w-[90px]">
-                      <select
+                      <Select
                         value={individualServiceTypeFilter}
                         onChange={(e) => { setIndividualServiceTypeFilter(e.target.value); setAttPage(1); }}
-                        className="h-9 w-full appearance-none rounded-lg border border-gray-200 bg-white pl-2.5 pr-6 text-gray-700 text-xs outline-none focus:ring-2 focus:ring-blue-100 cursor-pointer truncate"
+                        className="appearance-none pl-2.5 pr-6 cursor-pointer truncate"
                       >
                         <option value="">Services</option>
                         {serviceTypeOptions.map((c) => (
                           <option key={c} value={c}>{c}</option>
                         ))}
-                      </select>
+                      </Select>
                       <span className="pointer-events-none absolute inset-y-0 right-[4px] flex items-center">
                         <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3 text-gray-400"><path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                       </span>
@@ -1761,18 +1754,18 @@ function OrganisationDetailsPage() {
                                 ) : null}
                               </div>)}
                             </div>
-                            <div className="text-gray-500 text-[11px] truncate">{r?.serviceType || "Service"} · {r?.mainSpeaker || "No speaker"}</div>
+                            <div className="text-gray-500 text-caption truncate">{r?.serviceType || "Service"} · {r?.mainSpeaker || "No speaker"}</div>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="inline-flex items-center gap-0.5 text-indigo-600 text-[10px] font-semibold">
+                              <span className="inline-flex items-center gap-0.5 text-indigo-600 text-2xs font-semibold">
                                 Expected {Number(r?.expectedCount ?? r?.totalMembersSnapshot ?? 0)}
                               </span>
-                              <span className="inline-flex items-center gap-0.5 text-green-600 text-[10px] font-semibold">
+                              <span className="inline-flex items-center gap-0.5 text-green-600 text-2xs font-semibold">
                                 Present {Number(r?.presentCount ?? 0)}
                               </span>
-                              <span className="inline-flex items-center gap-0.5 text-red-500 text-[10px] font-semibold">
+                              <span className="inline-flex items-center gap-0.5 text-red-500 text-2xs font-semibold">
                                 Absent {Number(r?.absentCount ?? 0)}
                               </span>
-                              <span className="inline-flex items-center gap-0.5 text-gray-500 text-[10px] font-semibold">
+                              <span className="inline-flex items-center gap-0.5 text-gray-500 text-2xs font-semibold">
                                 Unmarked {Number(r?.unmarkedCount ?? 0)}
                               </span>
                             </div>
@@ -1803,14 +1796,14 @@ function OrganisationDetailsPage() {
             {/* RIGHT: details outlet */}
             <div className="flex-1 min-w-0">
               {individualViewing || individualViewLoading ? (
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => { setIndividualViewing(null); setIndividualViewError(""); }}
-                  className="lg:hidden mb-3 inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
+                  className="cck-allow-icons lg:hidden mb-3"
                 >
                   <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   Back to list
-                </button>
+                </Button>
               ) : null}
               {!individualViewing || individualViewError ? (
                 <div className="hidden lg:flex rounded-xl border border-gray-200 bg-white p-8 h-full flex-col items-center justify-center text-center min-h-[400px]">
@@ -1836,22 +1829,22 @@ function OrganisationDetailsPage() {
                         <div className="text-gray-500 text-xs mt-0.5">{individualViewing?.serviceType || "-"} · {individualViewing?.mainSpeaker || "No speaker"}</div>
                       </div>
                       {(<div className="flex items-center gap-1.5 shrink-0">
-                        <button
+                        <Button variant="secondary"
                           type="button"
                           onClick={() => guarded(() => { setIndividualLinkError(""); setIndividualLinkModalOpen(true); })}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
+                          className="cck-allow-icons px-2.5"
                         >
                           <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5"><path d="M13.828 10.172a4 4 0 0 0-5.656 0l-4 4a4 4 0 1 0 5.656 5.656l1.102-1.101m-.758-4.899a4 4 0 0 0 5.656 0l4-4a4 4 0 0 0-5.656-5.656l-1.1 1.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           Generate Link
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="primary"
                           type="button"
                           onClick={() => guarded(() => { setIndividualMarkingSearch(""); setIndividualMarkingPage(1); setIndividualMarkingError(""); setIndividualMarkingSuccess(""); setIndividualMarkingOpen(true); })}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-1.5 font-semibold text-white hover:bg-blue-700 text-xs"
+                          className="cck-allow-icons px-2.5"
                         >
                           <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5"><path d="M9 11l3 3L22 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           Manual Marking
-                        </button>
+                        </Button>
                       </div>)}
                     </div>
                     {/* Counts summary - separate row for breathing room */}
@@ -1915,33 +1908,29 @@ function OrganisationDetailsPage() {
                           <div className="px-4 py-6 text-gray-600 text-sm">No members marked present.</div>
                         ) : (
                           <>
-                            <div className="overflow-x-auto">
-                              <table className="min-w-full">
-                                <thead className="bg-slate-100">
-                                  <tr className="text-left font-semibold text-gray-500 text-xs">
-                                    <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                                    <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                                    <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-200">
+                            <Table>
+                                <THead>
+                                    <Th className="z-10 py-2.5" sticky>Name</Th>
+                                    <Th className="py-2.5">Phone</Th>
+                                    <Th className="py-2.5">Location</Th>
+          </THead>
+                                <TBody className="divide-y divide-gray-200">
                                   {presentPaged.map((m, idx) => {
                                     const fullN = `${String(m?.firstName || "")} ${String(m?.lastName || "")}`.trim() || "-";
                                     const fullLoc = [m?.streetAddress, m?.city].filter(Boolean).join(", ").trim() || "";
                                     return (
-                                      <tr key={m?._id || idx} className="text-sm cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }); }}>
-                                        <td className="sticky left-0 z-10 bg-white px-4 py-2.5 text-gray-900 font-semibold whitespace-nowrap" title={fullN}>
+                                      <Tr key={m?._id || idx} className="cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }); }}>
+                                        <Td className="py-2.5 text-gray-900 font-semibold" title={fullN} sticky>
                                           <span className="sm:hidden">{truncateMobileName(fullN)}</span>
                                           <span className="hidden sm:inline">{truncateDesktopName(fullN)}</span>
-                                        </td>
-                                        <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m?.phoneNumber || "-"}</td>
-                                        <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap" title={fullLoc}>{fullLoc || "-"}</td>
-                                      </tr>
+                                        </Td>
+                                        <Td className="py-2.5 text-gray-700">{m?.phoneNumber || "-"}</Td>
+                                        <Td className="py-2.5 text-gray-700" title={fullLoc}>{fullLoc || "-"}</Td>
+                                      </Tr>
                                     );
                                   })}
-                                </tbody>
-                              </table>
-                            </div>
+                                </TBody>
+                              </Table>
                             <div className="border-t border-gray-200">
                               <Pagination
                                 pagination={{
@@ -1965,33 +1954,29 @@ function OrganisationDetailsPage() {
                           <div className="px-4 py-6 text-gray-600 text-sm">No members marked absent.</div>
                         ) : (
                           <>
-                            <div className="overflow-x-auto">
-                              <table className="min-w-full">
-                                <thead className="bg-slate-100">
-                                  <tr className="text-left font-semibold text-gray-500 text-xs">
-                                    <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                                    <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                                    <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-200">
+                            <Table>
+                                <THead>
+                                    <Th className="z-10 py-2.5" sticky>Name</Th>
+                                    <Th className="py-2.5">Phone</Th>
+                                    <Th className="py-2.5">Location</Th>
+          </THead>
+                                <TBody className="divide-y divide-gray-200">
                                   {absentPaged.map((m, idx) => {
                                     const fullN = `${String(m?.firstName || "")} ${String(m?.lastName || "")}`.trim() || "-";
                                     const fullLoc = [m?.streetAddress, m?.city].filter(Boolean).join(", ").trim() || "";
                                     return (
-                                      <tr key={m?._id || idx} className="text-sm cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }); }}>
-                                        <td className="sticky left-0 z-10 bg-white px-4 py-2.5 text-gray-900 font-semibold whitespace-nowrap" title={fullN}>
+                                      <Tr key={m?._id || idx} className="cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }); }}>
+                                        <Td className="py-2.5 text-gray-900 font-semibold" title={fullN} sticky>
                                           <span className="sm:hidden">{truncateMobileName(fullN)}</span>
                                           <span className="hidden sm:inline">{truncateDesktopName(fullN)}</span>
-                                        </td>
-                                        <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m?.phoneNumber || "-"}</td>
-                                        <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap" title={fullLoc}>{fullLoc || "-"}</td>
-                                      </tr>
+                                        </Td>
+                                        <Td className="py-2.5 text-gray-700">{m?.phoneNumber || "-"}</Td>
+                                        <Td className="py-2.5 text-gray-700" title={fullLoc}>{fullLoc || "-"}</Td>
+                                      </Tr>
                                     );
                                   })}
-                                </tbody>
-                              </table>
-                            </div>
+                                </TBody>
+                              </Table>
                             <div className="border-t border-gray-200">
                               <Pagination
                                 pagination={{
@@ -2015,29 +2000,25 @@ function OrganisationDetailsPage() {
                           <div className="px-4 py-6 text-gray-600 text-sm">All members have been marked.</div>
                         ) : (
                           <>
-                            <div className="overflow-x-auto">
-                              <table className="min-w-full">
-                                <thead className="bg-slate-100">
-                                  <tr className="text-left font-semibold text-gray-500 text-xs">
-                                    <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                                    <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                                    <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-200">
+                            <Table>
+                                <THead>
+                                    <Th className="z-10 py-2.5" sticky>Name</Th>
+                                    <Th className="py-2.5">Phone</Th>
+                                    <Th className="py-2.5">Location</Th>
+          </THead>
+                                <TBody className="divide-y divide-gray-200">
                                   {unmarkedPaged.map((m) => (
-                                    <tr key={m.id} className="text-sm cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m.id }); }}>
-                                      <td className="sticky left-0 z-10 bg-white px-4 py-2.5 text-gray-900 font-semibold whitespace-nowrap" title={m.name}>
+                                    <Tr key={m.id} className="cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m.id }); }}>
+                                      <Td className="py-2.5 text-gray-900 font-semibold" title={m.name} sticky>
                                         <span className="sm:hidden">{truncateMobileName(m.name)}</span>
                                         <span className="hidden sm:inline">{truncateDesktopName(m.name)}</span>
-                                      </td>
-                                      <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m.phoneNumber || "-"}</td>
-                                      <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap" title={m.location}>{m.location || "-"}</td>
-                                    </tr>
+                                      </Td>
+                                      <Td className="py-2.5 text-gray-700">{m.phoneNumber || "-"}</Td>
+                                      <Td className="py-2.5 text-gray-700" title={m.location}>{m.location || "-"}</Td>
+                                    </Tr>
                                   ))}
-                                </tbody>
-                              </table>
-                            </div>
+                                </TBody>
+                              </Table>
                             <div className="border-t border-gray-200">
                               <Pagination
                                 pagination={{
@@ -2079,52 +2060,52 @@ function OrganisationDetailsPage() {
                   <div className="grid grid-cols-2 gap-5">
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Service Date</label>
-                      <input
+                      <Input
                         value={individualAttendanceDate}
                         onChange={(e) => setIndividualAttendanceDate(e.target.value)}
                         type="date"
-                        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                      />
+                        className="mt-2 md:h-12"
+                       />
                     </div>
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Main Speaker</label>
-                      <input
+                      <Input
                         value={individualAttendanceSpeaker}
                         onChange={(e) => setIndividualAttendanceSpeaker(e.target.value)}
                         placeholder="e.g. Pastor John"
-                        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                      />
+                        className="mt-2 md:h-12"
+                       />
                     </div>
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Expected Count</label>
-                      <input
+                      <Input
                         value={individualAttendanceExpected}
                         onChange={(e) => setIndividualAttendanceExpected(e.target.value)}
                         type="number"
                         min="0"
                         placeholder="e.g. 200"
-                        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                      />
+                        className="mt-2 md:h-12"
+                       />
                     </div>
                     <div className="col-span-2">
                       <div className="flex items-center justify-between">
                         <label className="block font-semibold text-gray-500 text-xs">Service Type</label>
                         <AddLookupValueButton label="+ Add" kind="serviceType" onCreated={async (value) => { await reloadServiceTypes(); setIndividualAttendanceServiceType(value); }} />
                       </div>
-                      <select
+                      <Select
                         value={individualAttendanceServiceType}
                         onChange={(e) => setIndividualAttendanceServiceType(e.target.value)}
-                        className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                        className="mt-2 md:h-12"
                       >
                         <option value="">Select service type</option>
                         {serviceTypeOptions.map((c) => (
                           <option key={c} value={c}>{c}</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   </div>
                   <div className="mt-6 flex items-center justify-end gap-3 border-t border-gray-200 pt-5">
-                    <button type="button" onClick={() => { setIndividualAttendanceOpen(false); setIndividualAttendanceFormError(""); }} disabled={isSubmittingIndividualAttendance} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm">Cancel</button>
+                    <Button variant="secondary" type="button" onClick={() => { setIndividualAttendanceOpen(false); setIndividualAttendanceFormError(""); }} disabled={isSubmittingIndividualAttendance}>Cancel</Button>
                     <Button type="submit" variant="primary" loading={isSubmittingIndividualAttendance} loadingText={individualAttendanceMode === "edit" ? "Updating..." : "Creating..."} className="rounded-lg px-4 py-2 text-sm">
                       {individualAttendanceMode === "edit" ? "Update" : "Create Attendance"}
                     </Button>
@@ -2160,19 +2141,19 @@ function OrganisationDetailsPage() {
                             <div className="font-semibold text-gray-600 text-xs mb-1.5">Shareable Link</div>
                             <div className="flex items-center gap-2">
                               <div className="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-gray-700 text-xs font-mono break-all">{individualCheckInLink}</div>
-                              <button type="button" onClick={() => { if (!individualCheckInLink) return; navigator.clipboard.writeText(individualCheckInLink).then(() => { setIndividualLinkCopied(true); setTimeout(() => setIndividualLinkCopied(false), 2000); }); }} className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2.5 font-semibold text-gray-700 hover:bg-gray-50 text-sm">{individualLinkCopied ? "Copied!" : "Copy"}</button>
+                              <Button variant="secondary" type="button" onClick={() => { if (!individualCheckInLink) return; navigator.clipboard.writeText(individualCheckInLink).then(() => { setIndividualLinkCopied(true); setTimeout(() => setIndividualLinkCopied(false), 2000); }); }}>{individualLinkCopied ? "Copied!" : "Copy"}</Button>
                             </div>
                           </div>
                           <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-xs">Link is <span className="font-semibold">active</span>. Members can use this link to mark themselves as present.</div>
                           <div className="flex flex-col gap-2 md:flex-row">
-                            <button type="button" onClick={() => guarded(async () => { setIndividualLinkError(""); setIndividualLinkLoading(true); try { const r = await generateOrgCheckInLink(type, id, individualViewing?._id); setIndividualLinkToken(r?.data?.token || null); setIndividualLinkActive(true); } catch (e) { setIndividualLinkError(e?.response?.data?.message || "Failed to generate link."); } finally { setIndividualLinkLoading(false); } })} disabled={individualLinkLoading} className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm">Generate New Link</button>
-                            <button type="button" onClick={() => guarded(async () => { setIndividualLinkError(""); setIndividualLinkLoading(true); try { await revokeOrgCheckInLink(type, id, individualViewing?._id); setIndividualLinkToken(null); setIndividualLinkActive(false); } catch (e) { setIndividualLinkError(e?.response?.data?.message || "Failed to revoke link."); } finally { setIndividualLinkLoading(false); } })} disabled={individualLinkLoading} className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm">Revoke Link</button>
+                            <Button variant="secondary" type="button" onClick={() => guarded(async () => { setIndividualLinkError(""); setIndividualLinkLoading(true); try { const r = await generateOrgCheckInLink(type, id, individualViewing?._id); setIndividualLinkToken(r?.data?.token || null); setIndividualLinkActive(true); } catch (e) { setIndividualLinkError(e?.response?.data?.message || "Failed to generate link."); } finally { setIndividualLinkLoading(false); } })} disabled={individualLinkLoading} className="flex-1">Generate New Link</Button>
+                            <Button variant="dangerSoft" type="button" onClick={() => guarded(async () => { setIndividualLinkError(""); setIndividualLinkLoading(true); try { await revokeOrgCheckInLink(type, id, individualViewing?._id); setIndividualLinkToken(null); setIndividualLinkActive(false); } catch (e) { setIndividualLinkError(e?.response?.data?.message || "Failed to revoke link."); } finally { setIndividualLinkLoading(false); } })} disabled={individualLinkLoading} className="flex-1">Revoke Link</Button>
                           </div>
                         </>
                       ) : (
                         <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-6 text-center">
                           <div className="text-gray-500 text-sm mb-3">No active check-in link. Generate one to share with members.</div>
-                          <button type="button" onClick={() => guarded(async () => { setIndividualLinkError(""); setIndividualLinkLoading(true); try { const r = await generateOrgCheckInLink(type, id, individualViewing?._id); setIndividualLinkToken(r?.data?.token || null); setIndividualLinkActive(true); } catch (e) { setIndividualLinkError(e?.response?.data?.message || "Failed to generate link."); } finally { setIndividualLinkLoading(false); } })} disabled={individualLinkLoading} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">Generate Link</button>
+                          <Button variant="primary" type="button" onClick={() => guarded(async () => { setIndividualLinkError(""); setIndividualLinkLoading(true); try { const r = await generateOrgCheckInLink(type, id, individualViewing?._id); setIndividualLinkToken(r?.data?.token || null); setIndividualLinkActive(true); } catch (e) { setIndividualLinkError(e?.response?.data?.message || "Failed to generate link."); } finally { setIndividualLinkLoading(false); } })} disabled={individualLinkLoading}>Generate Link</Button>
                         </div>
                       )}
                     </div>
@@ -2210,10 +2191,10 @@ function OrganisationDetailsPage() {
                           <div className="text-gray-500 text-xs mt-0.5">{individualViewing?.serviceType || "-"}</div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          {(<button type="button" onClick={() => guarded(saveIndividualMarking)} disabled={individualMarkingSaving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">
+                          {(<Button variant="primary" type="button" onClick={() => guarded(saveIndividualMarking)} disabled={individualMarkingSaving} className="cck-allow-icons">
                             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                             {individualMarkingSaving ? "Saving..." : "Save Attendance"}
-                          </button>)}
+                          </Button>)}
                           <button type="button" onClick={() => { if (!individualMarkingSaving) setIndividualMarkingOpen(false); }} className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shrink-0" aria-label="Close">
                             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                           </button>
@@ -2246,12 +2227,12 @@ function OrganisationDetailsPage() {
 
                       {/* Search + bulk actions */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 shrink-0">
-                        <input
+                        <Input
                           value={individualMarkingSearch}
                           onChange={(e) => { setIndividualMarkingSearch(e.target.value); setIndividualMarkingPage(1); }}
                           placeholder="Search members..."
-                          className="h-9 md:w-[320px] w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-                        />
+                          className="md:w-[320px]"
+                         />
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
@@ -2298,33 +2279,30 @@ function OrganisationDetailsPage() {
                         ) : individualMembers.length === 0 ? (
                           <div className="px-4 py-4"><EmptyState compact illustration="members" title="No members found" description="Add members to this organisation first." /></div>
                         ) : (
-                          <div className="overflow-x-auto">
-                            <table className="min-w-full">
-                              <thead className="bg-slate-100 sticky top-0">
-                                <tr className="text-left font-semibold text-gray-500 text-xs">
-                                  <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                                  <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                                  <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                                  <th className="px-4 py-2.5 whitespace-nowrap text-center">Present</th>
-                                  <th className="px-4 py-2.5 whitespace-nowrap text-center">Absent</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-gray-200">
+                          <Table>
+                              <THead className="sticky top-0">
+                                  <Th className="z-10 py-2.5" sticky>Name</Th>
+                                  <Th className="py-2.5">Phone</Th>
+                                  <Th className="py-2.5">Location</Th>
+                                  <Th className="py-2.5 text-center">Present</Th>
+                                  <Th className="py-2.5 text-center">Absent</Th>
+          </THead>
+                              <TBody className="divide-y divide-gray-200">
                                 {markPaged.map((m) => {
                                   const mid = String(m.id);
                                   const isPresent = individualMarkingSelected.includes(mid);
                                   const isAbsent = individualMarkingAbsent.includes(mid);
                                   return (
-                                    <tr key={m.id} className="hover:bg-gray-50 text-sm">
-                                      <td className="sticky left-0 z-10 bg-white px-4 py-2.5 whitespace-nowrap" title={m.name}>
+                                    <Tr key={m.id} className="hover:bg-gray-50">
+                                      <Td className="py-2.5" title={m.name} sticky>
                                         <span className={isPresent ? "text-green-700 font-semibold" : isAbsent ? "text-red-600 font-semibold" : "text-gray-900"}>
                                           <span className="sm:hidden">{truncateMobileName(m.name)}</span>
                                           <span className="hidden sm:inline">{truncateDesktopName(m.name)}</span>
                                         </span>
-                                      </td>
-                                      <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m.phoneNumber || "-"}</td>
-                                      <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m.location || "-"}</td>
-                                      <td className="px-4 py-2.5 whitespace-nowrap text-center">
+                                      </Td>
+                                      <Td className="py-2.5 text-gray-700">{m.phoneNumber || "-"}</Td>
+                                      <Td className="py-2.5 text-gray-700">{m.location || "-"}</Td>
+                                      <Td className="py-2.5 text-center">
                                         <button
                                           type="button"
                                           onClick={(e) => { e.stopPropagation(); togglePresent(mid); }}
@@ -2333,8 +2311,8 @@ function OrganisationDetailsPage() {
                                         >
                                           <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5"><path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                         </button>
-                                      </td>
-                                      <td className="px-4 py-2.5 whitespace-nowrap text-center">
+                                      </Td>
+                                      <Td className="py-2.5 text-center">
                                         <button
                                           type="button"
                                           onClick={(e) => { e.stopPropagation(); toggleAbsent(mid); }}
@@ -2343,13 +2321,12 @@ function OrganisationDetailsPage() {
                                         >
                                           <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
                                         </button>
-                                      </td>
-                                    </tr>
+                                      </Td>
+                                    </Tr>
                                   );
                                 })}
-                              </tbody>
-                            </table>
-                          </div>
+                              </TBody>
+                            </Table>
                         )}
                       </div>
 
@@ -2389,14 +2366,14 @@ function OrganisationDetailsPage() {
                 <div className="font-semibold text-gray-900 text-sm">Offerings & Seeds</div>
                 <div className="text-gray-500 text-xs">Record {title.toLowerCase()} offerings</div>
               </div>
-              {(<button
+              {(<Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => openOfferingForm("create", null))}
-                className="md:hidden inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm h-10"
+                className="md:hidden"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Offering
-              </button>)}
+              </Button>)}
             </div>
 
             <div className="flex flex-col gap-2 items-end w-full md:w-auto">
@@ -2409,14 +2386,13 @@ function OrganisationDetailsPage() {
                 dateTo={offeringDateTo}
                 onDateApply={(from, to) => { setOfferingDateFrom(from); setOfferingDateTo(to); setOfferingPage(1); }}
               >
-                {(<button
+                {(<Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => openOfferingForm("create", null))}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm h-10"
                 >
                   <span className="leading-none text-lg">+</span>
                   Add Offering
-                </button>)}
+                </Button>)}
               </FilterBar>
               <MobileFilterBar
                 searchValue={offeringSearch}
@@ -2444,44 +2420,40 @@ function OrganisationDetailsPage() {
           ) : offerings.length === 0 ? (
             <EmptyState compact illustration="offering" title="No offerings yet" description="Offerings recorded for this ministry will appear here." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead className="bg-slate-100">
-                  <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                    <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date Collected</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Recorded By</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                    <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <Table>
+                <THead rowClassName="md:max-lg:text-sm">
+                    <Th sticky>Date Collected</Th>
+                    <Th>Type</Th>
+                    <Th>Amount</Th>
+                    <Th>Recorded By</Th>
+                    <Th>Ref ID</Th>
+                    <Th className="text-right">Actions</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {offerings.map((r, idx) => (
-                    <tr key={r?._id || idx} className="max-md:text-xs text-gray-700 text-sm">
-                      <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6">{formatDate(r?.date)}</td>
-                      <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={r?.offeringType || ""}>{r?.recordType === "seed" ? "Seed" : "Offering"}</td>
-                      <td className="max-md:px-4 py-1.5 text-blue-700 whitespace-nowrap px-4 md:px-6">{formatMoney(r?.amount || 0, currency)}</td>
-                      <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6" title={r?.createdBy?.fullName || "—"}>
+                    <Tr key={r?._id || idx}>
+                      <Td className="text-gray-900" sticky>{formatDate(r?.date)}</Td>
+                      <Td className="text-gray-700" title={r?.offeringType || ""}>{r?.recordType === "seed" ? "Seed" : "Offering"}</Td>
+                      <Td className="text-blue-700">{formatMoney(r?.amount || 0, currency)}</Td>
+                      <Td className="text-gray-600" title={r?.createdBy?.fullName || "—"}>
                         <span className="sm:hidden">{truncateMobileName(r?.createdBy?.fullName || "—")}</span>
                         <span className="hidden sm:inline">{truncateDesktopName(r?.createdBy?.fullName || "—")}</span>
-                      </td>
-                      <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                      </Td>
+                      <Td>
                         {r?.referenceId ? (
                           <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{r.referenceId}</span>
                         ) : <span className="text-gray-300 text-xs">—</span>}
-                      </td>
-                      <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                      </Td>
+                      <Td>
                         <TableKebabMenu items={[
                           { label: "View", onClick: () => { setOfferingViewRow(r); setOfferingViewOpen(true); } },
                           { label: "Edit", onClick: () => guarded(() => openOfferingForm("edit", r)) }
                         ]} />
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           )}
 
           {offeringPagination ? (
@@ -2578,12 +2550,12 @@ function OrganisationDetailsPage() {
                       {offeringRecordType === "seed" ? (
                         <>
                           <label className="block font-semibold text-gray-500 text-xs">Seed Name</label>
-                          <input
+                          <Input
                             value={offeringType}
                             onChange={(e) => setOfferingType(e.target.value)}
                             placeholder="e.g. Building fund seed"
-                            className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-                          />
+                            className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+                           />
                         </>
                       ) : (
                         <>
@@ -2598,10 +2570,10 @@ function OrganisationDetailsPage() {
                               }}
                             />
                           </div>
-                          <select
+                          <Select
                             value={offeringType}
                             onChange={(e) => setOfferingType(e.target.value)}
-                            className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                            className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                           >
                             <option value="">Select offering type</option>
                             {offeringTypeOptions.map((c) => (
@@ -2609,50 +2581,49 @@ function OrganisationDetailsPage() {
                                 {c}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         </>
                       )}
                     </div>
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Date Collected</label>
-                      <input
+                      <Input
                         value={offeringDate}
                         onChange={(e) => setOfferingDate(e.target.value)}
                         type="date"
-                        className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-                      />
+                        className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+                       />
                     </div>
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-                      <input
+                      <Input
                         value={offeringAmount}
                         onChange={(e) => setOfferingAmount(e.target.value)}
                         type="number"
-                        className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                        className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                         placeholder="0.00"
-                      />
+                       />
                     </div>
                     <div className="md:col-span-2">
                       <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-                      <input
+                      <Input
                         value={offeringNote}
                         onChange={(e) => setOfferingNote(e.target.value.slice(0, 500))}
                         maxLength={500}
-                        className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                        className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                         placeholder="e.g. Snacks for the youth meeting"
-                      />
+                       />
                       <div className="mt-1 text-right text-gray-400 text-xs">{offeringNote.length}/500 chars</div>
                     </div>
                   </div>
 
                   <div className="mt-5 flex items-center justify-end gap-3">
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => setOfferingOpen(false)}
-                      className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
                     >
                       Cancel
-                    </button>
+                    </Button>
                     <Button
                       type="submit"
                       variant="primary"
@@ -2678,14 +2649,14 @@ function OrganisationDetailsPage() {
                 <div className="font-semibold text-gray-900 text-sm">Contributions</div>
                 <div className="text-gray-500 text-xs">Record member contributions for this {title.toLowerCase()}</div>
               </div>
-              {(<button
+              {(<Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => openContributionForm("create", null))}
-                className="md:hidden inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm h-10"
+                className="md:hidden"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Contribution
-              </button>)}
+              </Button>)}
             </div>
 
             <div className="flex flex-col gap-2 items-end w-full md:w-auto">
@@ -2698,14 +2669,13 @@ function OrganisationDetailsPage() {
                 dateTo={contributionDateTo}
                 onDateApply={(from, to) => { setContributionDateFrom(from); setContributionDateTo(to); setContributionPage(1); }}
               >
-                {(<button
+                {(<Button variant="primary"
                   type="button"
                   onClick={() => guarded(() => openContributionForm("create", null))}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm h-10"
                 >
                   <span className="leading-none text-lg">+</span>
                   Add Contribution
-                </button>)}
+                </Button>)}
               </FilterBar>
               <MobileFilterBar
                 searchValue={contributionSearch}
@@ -2733,53 +2703,49 @@ function OrganisationDetailsPage() {
           ) : contributions.length === 0 ? (
             <EmptyState compact illustration="offering" title="No contributions yet" description={`Contributions recorded for this ${title.toLowerCase()} will appear here.`} />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead className="bg-slate-100">
-                  <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                    <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Amount</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Date</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Method</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Recorded By</th>
-                    <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Ref ID</th>
-                    <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+            <Table>
+                <THead rowClassName="md:max-lg:text-sm">
+                    <Th sticky>Member</Th>
+                    <Th>Amount</Th>
+                    <Th>Date</Th>
+                    <Th>Method</Th>
+                    <Th>Recorded By</Th>
+                    <Th>Ref ID</Th>
+                    <Th className="text-right">Actions</Th>
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {contributions.map((r, idx) => {
                     const memberName = `${safeText(r?.member?.firstName)} ${safeText(r?.member?.lastName)}`.trim() || "-";
                     return (
-                      <tr key={r?._id || idx} className="max-md:text-xs text-gray-700 text-sm">
-                        <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={memberName}>
+                      <Tr key={r?._id || idx}>
+                        <Td className="text-gray-900" title={memberName} sticky>
                           <span className="sm:hidden">{truncateMobileName(memberName)}</span>
                           <span className="hidden sm:inline">{truncateDesktopName(memberName)}</span>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 text-blue-700 whitespace-nowrap px-4 md:px-6">{formatMoney(r?.amount || 0, currency)}</td>
-                        <td className="max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6">{formatDate(r?.date)}</td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{r?.paymentMethod || "-"}</td>
-                        <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6" title={r?.createdBy?.fullName || "—"}>
+                        </Td>
+                        <Td className="text-blue-700">{formatMoney(r?.amount || 0, currency)}</Td>
+                        <Td className="text-gray-900">{formatDate(r?.date)}</Td>
+                        <Td>{r?.paymentMethod || "-"}</Td>
+                        <Td className="text-gray-600" title={r?.createdBy?.fullName || "—"}>
                           <span className="sm:hidden">{truncateMobileName(r?.createdBy?.fullName || "—")}</span>
                           <span className="hidden sm:inline">{truncateDesktopName(r?.createdBy?.fullName || "—")}</span>
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td>
                           {r?.referenceId ? (
                             <span className="font-mono text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">{r.referenceId}</span>
                           ) : <span className="text-gray-300 text-xs">—</span>}
-                        </td>
-                        <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                        </Td>
+                        <Td>
                           <TableKebabMenu items={[
                             { label: "View", onClick: () => { setContributionViewRow(r); setContributionViewOpen(true); } },
                             { label: "Edit", onClick: () => guarded(() => openContributionForm("edit", r)) },
                             { label: "Delete", onClick: () => guarded(() => openConfirm("delete-contribution", r?._id)), danger: true }
                           ]} />
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           )}
 
           {contributionPagination ? (
@@ -2847,7 +2813,7 @@ function OrganisationDetailsPage() {
                     <div className="md:col-span-2">
                       <label className="block font-semibold text-gray-500 text-xs">Member</label>
                       {contributionMode === "edit" ? (
-                        <div className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-gray-50 px-3 flex items-center text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm">
+                        <div className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-gray-50 px-3 flex items-center text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm">
                           {`${safeText(contributionSelectedMember?.firstName)} ${safeText(contributionSelectedMember?.lastName)}`.trim() || "-"}
                         </div>
                       ) : contributionSelectedMember ? (
@@ -2866,12 +2832,12 @@ function OrganisationDetailsPage() {
                         </div>
                       ) : (
                         <>
-                          <input
+                          <Input
                             value={contributionMemberQuery}
                             onChange={(e) => setContributionMemberQuery(e.target.value)}
-                            className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                            className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                             placeholder="Search by name, phone, or email"
-                          />
+                           />
                           {String(contributionMemberQuery || "").trim() ? (
                             <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-gray-200">
                               {contributionMemberSearching ? (
@@ -2904,59 +2870,58 @@ function OrganisationDetailsPage() {
 
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Payment Method</label>
-                      <select
+                      <Select
                         value={contributionPaymentMethod}
                         onChange={(e) => setContributionPaymentMethod(e.target.value)}
-                        className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                        className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                       >
                         {PAYMENT_METHODS.map((m) => (
                           <option key={m} value={m}>{m}</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Amount</label>
-                      <input
+                      <Input
                         value={contributionAmount}
                         onChange={(e) => setContributionAmount(e.target.value)}
                         type="number"
-                        className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                        className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                         placeholder="0.00"
-                      />
+                       />
                     </div>
 
                     <div>
                       <label className="block font-semibold text-gray-500 text-xs">Date Received</label>
-                      <input
+                      <Input
                         value={contributionDate}
                         onChange={(e) => setContributionDate(e.target.value)}
                         type="date"
-                        className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
-                      />
+                        className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
+                       />
                     </div>
 
                     <div className="md:col-span-2">
                       <label className="block font-semibold text-gray-500 text-xs">Note (optional)</label>
-                      <input
+                      <Input
                         value={contributionNote}
                         onChange={(e) => setContributionNote(e.target.value.slice(0, 500))}
                         maxLength={500}
-                        className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                        className="mt-2 md:rounded-lg md:h-12 lg:h-11 lg:text-sm"
                         placeholder="e.g. Monthly dues of GHS 20"
-                      />
+                       />
                       <div className="mt-1 text-right text-gray-400 text-xs">{contributionNote.length}/500 chars</div>
                     </div>
                   </div>
 
                   <div className="mt-5 flex items-center justify-end gap-3">
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => setContributionOpen(false)}
-                      className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm"
                     >
                       Cancel
-                    </button>
+                    </Button>
                     <Button
                       type="submit"
                       variant="primary"

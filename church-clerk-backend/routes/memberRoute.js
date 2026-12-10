@@ -13,7 +13,7 @@ import {
   importMembersFromFile,
   canCreateMember,
   uploadMemberPhoto
-} from "../controller/memberController.js"
+} from "../controllers/memberController.js"
 import { protect } from "../middleware/authMiddleware.js";
 import { setActiveChurch } from "../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../middleware/readOnlyBranchesMiddleware.js";

@@ -1,20 +1,19 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useGuardedAction } from "../../../../shared/context/SubscriptionLockContext.jsx";
 import PermissionContext from "../../../permissions/permission.store.js";
 import ProgramOfferingContext, { ProgramOfferingProvider } from "../programOfferings.store.js";
 import ProgramOfferingFilters from "../components/ProgramOfferingFilters.jsx";
 import ProgramOfferingForm from "../components/ProgramOfferingForm.jsx";
 import ProgramOfferingTable from "../components/ProgramOfferingTable.jsx";
+import Button from "../../../../shared/components/Button";
 
 export function ProgramOfferingPageInner() {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(ProgramOfferingContext);
   const guarded = useGuardedAction();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingOffering, setEditingOffering] = useState(null);
 
-  const canCreate = useMemo(() => (typeof can === "function" ? can("programs", "create") : false), [can]);
 
   useEffect(() => {
     if (!store?.programId) return;
@@ -47,14 +46,13 @@ export function ProgramOfferingPageInner() {
 
           <div className="flex items-center gap-3">
             <ProgramOfferingFilters />
-            {<button
+            {<Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => openCreate(), "programs", "create")}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Offering
-              </button>
+              </Button>
             }
           </div>
         </div>

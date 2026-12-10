@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import LandingHeader from "../../dashboard/components/landing/LandingHeader.jsx";
-import LandingFooter from "../../dashboard/components/landing/LandingFooter.jsx";
+import LandingHeader from "../../marketing/components/LandingHeader.jsx";
+import LandingFooter from "../../marketing/components/LandingFooter.jsx";
 
 const EFFECTIVE_DATE = "1 July 2025";
 const CONTACT_EMAIL = "nokaeldev@gmail.com";

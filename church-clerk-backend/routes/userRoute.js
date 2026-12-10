@@ -10,7 +10,7 @@ import {
   setChurchUserActiveStatus,
   getRolePermissionMatrix,
   canCreateChurchUser
-} from "../controller/userController.js";
+} from "../controllers/userController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import {setActiveChurch} from "../middleware/activeChurchMiddleware.js";
 import {attachBillingBanner} from "../middleware/expiryWarningMiddleware.js";
@@ -26,7 +26,7 @@ import {
   getChurchRoleById,
   updateChurchRole,
   deleteChurchRole
-} from "../controller/roleController.js";
+} from "../controllers/roleController.js";
 
 // router.use(authorizeRoles("superadmin", "churchclerkadmin"));
 // router.use(setActiveChurch);

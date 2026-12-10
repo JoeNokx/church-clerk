@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 /**
  * Shared FAQ accordion for landing pages.
@@ -43,7 +43,7 @@ function FaqAccordion({ items = [] }) {
                   transition={{ duration: 0.25, ease: "easeInOut" }}
                   className="overflow-hidden"
                 >
-                  <p className="px-5 pb-5 text-sm leading-relaxed text-slate-500 md:px-6 md:text-[15px]">{item.a}</p>
+                  <p className="px-5 pb-5 text-sm leading-relaxed text-slate-500 md:px-6 md:text-base">{item.a}</p>
                 </motion.div>
               )}
             </AnimatePresence>

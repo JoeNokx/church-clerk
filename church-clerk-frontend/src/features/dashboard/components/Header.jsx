@@ -42,6 +42,7 @@ import {
 
 import GlobalSearch from "../../search/components/GlobalSearch.jsx";
 import { roleLabel } from "../../../config/roles.js";
+import Button from "../../../shared/components/Button";
 
 
 
@@ -1100,7 +1101,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-        <span className="font-bold text-gray-900 text-[15px] tracking-tight md:hidden">ChurchClerk</span>
+        <span className="font-bold text-gray-900 text-base tracking-tight md:hidden">ChurchClerk</span>
 
         </div>
 
@@ -1128,7 +1129,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-              <button
+              <Button variant="secondary"
 
 
 
@@ -1140,7 +1141,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 hover:bg-gray-50"
+                className="cck-allow-icons"
 
 
 
@@ -1148,7 +1149,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                <span className="text-[13px] text-gray-500">Viewing:</span>
+                <span className="text-note text-gray-500">Viewing:</span>
 
 
 
@@ -1156,7 +1157,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                  <span className="text-[15px] font-medium text-gray-900">{viewingChurchName}</span>
+                  <span className="text-base font-medium text-gray-900">{viewingChurchName}</span>
 
 
 
@@ -1164,7 +1165,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                    <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                    <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-caption font-semibold text-amber-700">
 
 
 
@@ -1196,7 +1197,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-              </button>
+              </Button>
 
 
 
@@ -1208,11 +1209,11 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                <span className="text-[13px] text-gray-500">Viewing:</span>
+                <span className="text-note text-gray-500">Viewing:</span>
 
 
 
-                <span className="text-[15px] font-medium text-gray-900">{viewingChurchName}</span>
+                <span className="text-base font-medium text-gray-900">{viewingChurchName}</span>
 
 
 
@@ -1520,7 +1521,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-              <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-white text-[10px] leading-4 text-center">
+              <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-white text-2xs leading-4 text-center">
 
 
 
@@ -1620,11 +1621,11 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                <div className="text-[15px] font-semibold text-gray-900">{user?.fullName || "User"}</div>
+                <div className="text-base font-semibold text-gray-900">{user?.fullName || "User"}</div>
 
 
 
-                <div className="text-[13px] text-gray-500">{displayRole}</div>
+                <div className="text-note text-gray-500">{displayRole}</div>
 
 
 
@@ -1902,7 +1903,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                  <button
+                  <Button variant="dangerSoft"
 
 
 
@@ -1926,7 +1927,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                    className="w-full px-4 py-2.5 text-red-600 hover:bg-red-50 flex items-center gap-3 text-sm"
+                    className="cck-allow-icons gap-3"
 
 
 
@@ -1958,7 +1959,7 @@ function DashboardHeader({ onToggleSidebar = () => {}, onNotificationsClick }) {
 
 
 
-                  </button>
+                  </Button>
 
 
 

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getProgramCheckInInfo, submitProgramCheckIn, searchCheckInMembers } from "../services/programPublic.api.js";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import Button from "../../../shared/components/Button/index.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
 
 const INPUT_CLS = "h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200";
 
@@ -251,12 +253,12 @@ export default function ProgramCheckInPage() {
             ) : (
               <div className="relative">
                 <Field label="Search your name" required>
-                  <input
+                  <Input
                     value={memberQuery}
                     onChange={(e) => setMemberQuery(e.target.value)}
                     className={INPUT_CLS}
                     placeholder="Start typing your name..."
-                  />
+                   />
                 </Field>
                 {memberQuery.trim().length >= 2 && (
                   <div className="mt-1 rounded-lg border border-gray-200 bg-white divide-y divide-gray-100 max-h-44 overflow-y-auto">
@@ -284,14 +286,14 @@ export default function ProgramCheckInPage() {
           ) : (
             <>
               <Field label="Full Name" required>
-                <input value={fullName} onChange={(e) => setFullName(e.target.value)} className={INPUT_CLS} placeholder="e.g. John Doe" />
+                <Input value={fullName} onChange={(e) => setFullName(e.target.value)} className={INPUT_CLS} placeholder="e.g. John Doe"  />
               </Field>
               <Field label="Phone Number" required>
                 <PhoneNumberInput value={phoneNumber} onChange={setPhoneNumber}
                   error={Boolean(formError && !isValidPhoneNumber(phoneNumber || ""))} />
               </Field>
               <Field label="Where did you hear about this program?" required>
-                <select value={heardAbout} onChange={(e) => setHeardAbout(e.target.value)} className={INPUT_CLS}>
+                <Select value={heardAbout} onChange={(e) => setHeardAbout(e.target.value)} className={INPUT_CLS}>
                   <option value="">Select an option</option>
                   <option value="Friend / Family">Friend / Family</option>
                   <option value="TV / Radio">TV / Radio</option>
@@ -299,16 +301,16 @@ export default function ProgramCheckInPage() {
                   <option value="Church Announcement">Church Announcement</option>
                   <option value="Flyer / Poster">Flyer / Poster</option>
                   <option value="Other">Other</option>
-                </select>
+                </Select>
               </Field>
             </>
           )}
 
           <Field label="Email">
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={INPUT_CLS} placeholder="e.g. name@example.com" />
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={INPUT_CLS} placeholder="e.g. name@example.com"  />
           </Field>
           <Field label="Location">
-            <input value={location} onChange={(e) => setLocation(e.target.value)} className={INPUT_CLS} placeholder="e.g. Accra" />
+            <Input value={location} onChange={(e) => setLocation(e.target.value)} className={INPUT_CLS} placeholder="e.g. Accra"  />
           </Field>
 
           <Button type="submit" variant="primary" loading={submitting} loadingText="Checking in..."

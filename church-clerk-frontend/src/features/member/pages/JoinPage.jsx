@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getChurchInfoByToken, submitSelfRegistration } from "../services/publicRegistration.api.js";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import Select from "react-select";
 import { Country, State } from "country-state-city";
@@ -13,6 +13,8 @@ import {
   MEMBER_GENDER_OPTIONS,
   MEMBER_MARITAL_STATUS_OPTIONS
 } from "../memberFields.js";
+import Input from "../../../shared/components/Input";
+import Textarea from "../../../shared/components/Textarea";
 
 const GENDER_OPTIONS = MEMBER_GENDER_OPTIONS;
 const MARITAL_STATUS_OPTIONS = MEMBER_MARITAL_STATUS_OPTIONS;
@@ -338,10 +340,10 @@ export default function JoinPage() {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <Field label="First Name" required>
-                  <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className={INPUT_CLS} placeholder="e.g. John" />
+                  <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} className={INPUT_CLS} placeholder="e.g. John"  />
                 </Field>
                 <Field label="Last Name" required>
-                  <input value={lastName} onChange={(e) => setLastName(e.target.value)} className={INPUT_CLS} placeholder="e.g. Doe" />
+                  <Input value={lastName} onChange={(e) => setLastName(e.target.value)} className={INPUT_CLS} placeholder="e.g. Doe"  />
                 </Field>
               </div>
               <Field label="Phone Number" required>
@@ -349,45 +351,45 @@ export default function JoinPage() {
                   error={Boolean(formError && !isValidPhoneNumber(phoneNumber || ""))} />
               </Field>
               <Field label="Email">
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={INPUT_CLS} placeholder="e.g. name@example.com" />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={INPUT_CLS} placeholder="e.g. name@example.com"  />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Gender">
-                  <select value={gender} onChange={(e) => setGender(e.target.value)} className={SELECT_CLS}>
+                  <Select value={gender} onChange={(e) => setGender(e.target.value)} className={SELECT_CLS}>
                     <option value="">Select</option>
                     {GENDER_OPTIONS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Date of Birth">
-                  <input type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} className={INPUT_CLS} />
+                  <Input type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} className={INPUT_CLS}  />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Occupation">
-                  <input value={occupation} onChange={(e) => setOccupation(e.target.value)} className={INPUT_CLS} placeholder="e.g. Teacher" />
+                  <Input value={occupation} onChange={(e) => setOccupation(e.target.value)} className={INPUT_CLS} placeholder="e.g. Teacher"  />
                 </Field>
                 <Field label="Nationality">
-                  <input value={nationality} onChange={(e) => setNationality(e.target.value)} className={INPUT_CLS} placeholder="e.g. Ghanaian" />
+                  <Input value={nationality} onChange={(e) => setNationality(e.target.value)} className={INPUT_CLS} placeholder="e.g. Ghanaian"  />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Marital Status">
-                  <select value={maritalStatus} onChange={(e) => setMaritalStatus(e.target.value)} className={SELECT_CLS}>
+                  <Select value={maritalStatus} onChange={(e) => setMaritalStatus(e.target.value)} className={SELECT_CLS}>
                     <option value="">Select status</option>
                     {MARITAL_STATUS_OPTIONS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Age Group">
-                  <select value={ageGroup} onChange={(e) => setAgeGroup(e.target.value)} className={SELECT_CLS}>
+                  <Select value={ageGroup} onChange={(e) => setAgeGroup(e.target.value)} className={SELECT_CLS}>
                     <option value="">Select age group</option>
                     {AGE_GROUP_OPTIONS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
-                  </select>
+                  </Select>
                 </Field>
               </div>
               <Field label="Membership Status">
-                <select value={status} onChange={(e) => setStatus(e.target.value)} className={SELECT_CLS}>
+                <Select value={status} onChange={(e) => setStatus(e.target.value)} className={SELECT_CLS}>
                   {STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                </select>
+                </Select>
               </Field>
             </div>
           </div>
@@ -443,10 +445,10 @@ export default function JoinPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="City">
-                  <input value={city} onChange={(e) => setCity(e.target.value)} className={INPUT_CLS} placeholder="e.g. Accra" />
+                  <Input value={city} onChange={(e) => setCity(e.target.value)} className={INPUT_CLS} placeholder="e.g. Accra"  />
                 </Field>
                 <Field label="Location / Residential Address">
-                  <input value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} className={INPUT_CLS} placeholder="e.g. 12 Main St" />
+                  <Input value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} className={INPUT_CLS} placeholder="e.g. 12 Main St"  />
                 </Field>
               </div>
             </div>
@@ -460,16 +462,15 @@ export default function JoinPage() {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Church Role">
-                  <input value={churchRole} onChange={(e) => setChurchRole(e.target.value)} className={INPUT_CLS} placeholder="e.g. Deacon" />
+                  <Input value={churchRole} onChange={(e) => setChurchRole(e.target.value)} className={INPUT_CLS} placeholder="e.g. Deacon"  />
                 </Field>
                 <Field label="Date Joined">
-                  <input type="date" value={dateJoined} onChange={(e) => setDateJoined(e.target.value)} className={INPUT_CLS} />
+                  <Input type="date" value={dateJoined} onChange={(e) => setDateJoined(e.target.value)} className={INPUT_CLS}  />
                 </Field>
               </div>
               <Field label="Note (optional)">
-                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3}
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  placeholder="e.g. I would like to join the choir" />
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3}
+                  placeholder="e.g. I would like to join the choir"  />
               </Field>
             </div>
           </div>

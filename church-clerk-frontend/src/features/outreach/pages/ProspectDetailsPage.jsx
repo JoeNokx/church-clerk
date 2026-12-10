@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import PermissionContext from "../../permissions/permission.store.js";
 import { useDashboardNavigator } from "../../../shared/hooks/useDashboardNavigator.js";
@@ -17,6 +17,8 @@ import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const DECISION_LABELS = {
   none: "No Decision",
@@ -85,8 +87,6 @@ function Badge({ label, className }) {
 
 export default function ProspectDetailsPage() {
   const guarded = useGuardedAction();
-  const { can } = useContext(PermissionContext) || {};
-  const canDelete = typeof can === "function" ? can("outreach", "delete") : false;
 
   const { toPage } = useDashboardNavigator();
   const location = useLocation();
@@ -161,7 +161,7 @@ export default function ProspectDetailsPage() {
     try {
       await deleteProspectDirect(prospect._id);
       goBack();
-    } catch { } finally { setDeleting(false); }
+    } catch { /* ignore */ } finally { setDeleting(false); }
   };
 
   const handleFuDeleteConfirm = async () => {
@@ -171,7 +171,7 @@ export default function ProspectDetailsPage() {
       await deleteFollowUp(fuDeleteTarget._id);
       setFuDeleteTarget(null);
       fetchAll();
-    } catch { } finally { setFuDeleting(false); }
+    } catch { /* ignore */ } finally { setFuDeleting(false); }
   };
 
   if (!prospectId) return (
@@ -225,8 +225,8 @@ export default function ProspectDetailsPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {(<button onClick={() => guarded(() => setConvertOpen(true), "outreach", "update")} className="h-9 px-3 rounded-lg border border-gray-200 text-xs font-semibold text-blue-700 hover:bg-blue-50 whitespace-nowrap">Connect</button>)}
-            {(<button onClick={() => guarded(() => setEditOpen(true), "outreach", "update")} className="h-9 px-3 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 whitespace-nowrap">Edit</button>)}
+            {(<Button variant="secondary" size="sm" onClick={() => guarded(() => setConvertOpen(true), "outreach", "update")}>Connect</Button>)}
+            {(<Button variant="secondary" size="sm" onClick={() => guarded(() => setEditOpen(true), "outreach", "update")}>Edit</Button>)}
             {prospect?.canDelete !== false ? (
               <button onClick={() => guarded(() => setDeleteOpen(true), "outreach", "delete")} className="h-9 w-9 flex items-center justify-center rounded-lg border border-gray-200 text-red-500 hover:bg-red-50">
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -315,7 +315,7 @@ export default function ProspectDetailsPage() {
           <div className="flex flex-wrap gap-2">
             {prospect.assignedFollowUpWorkers.map((w, i) => (
               <div key={i} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs">
-                <div className="h-6 w-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[10px]">
+                <div className="h-6 w-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-2xs">
                   {(w.member?.firstName?.[0] || "?").toUpperCase()}
                 </div>
                 <span className="font-semibold text-gray-700">{w.member ? `${w.member.firstName || ""} ${w.member.lastName || ""}`.trim() : "Not Specified"}</span>
@@ -347,7 +347,7 @@ export default function ProspectDetailsPage() {
       <div className="mt-4 rounded-2xl border border-gray-200 bg-white overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div className="font-semibold text-gray-800 text-sm">Follow-Ups History ({followUps.length})</div>
-          {(<button onClick={() => guarded(() => { setFuEditTarget(null); setFuModalOpen(true); }, "outreach", "update")} className="h-8 px-3 rounded-lg border border-gray-200 text-xs font-semibold text-blue-700 hover:bg-blue-50">+ Schedule Follow-Up</button>)}
+          {(<Button variant="secondary" size="sm" onClick={() => guarded(() => { setFuEditTarget(null); setFuModalOpen(true); }, "outreach", "update")} className="h-8">+ Schedule Follow-Up</Button>)}
         </div>
         {followUps.length === 0 ? (
           <div className="p-4 md:p-6 lg:p-8">
@@ -359,41 +359,37 @@ export default function ProspectDetailsPage() {
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Scheduled Date</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Assigned To</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead rowClassName="md:max-lg:text-sm">
+                  <Th sticky>Scheduled Date</Th>
+                  <Th>Type</Th>
+                  <Th>Status</Th>
+                  <Th>Assigned To</Th>
+                  <Th  />
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {paginatedFollowUps.map((fu) => (
-                  <tr key={fu._id} className="max-md:text-xs text-gray-700 text-sm">
-                    <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{fmtDate(fu.scheduledDate)}</td>
-                    <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">{FOLLOWUP_TYPE_LABELS[fu.type] || fu.type || "Not Specified"}</td>
-                    <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6">
+                  <Tr key={fu._id}>
+                    <Td className="text-gray-700" sticky>{fmtDate(fu.scheduledDate)}</Td>
+                    <Td className="text-gray-700">{FOLLOWUP_TYPE_LABELS[fu.type] || fu.type || "Not Specified"}</Td>
+                    <Td className="text-gray-700">
                       <Badge label={FU_STATUS_LABELS[fu.status] || fu.status || "Not Specified"} className={FU_STATUS_STYLES[fu.status] || "bg-gray-100 text-gray-500"} />
-                    </td>
-                    <td className="max-md:px-4 py-1.5 text-gray-700 whitespace-nowrap px-4 md:px-6" title={assigneeNames(fu) || "Not Specified"}>
+                    </Td>
+                    <Td className="text-gray-700" title={assigneeNames(fu) || "Not Specified"}>
                       <span className="sm:hidden">{truncateMobileName(assigneeNames(fu) || "Not Specified")}</span>
                       <span className="hidden sm:inline">{truncateDesktopName(assigneeNames(fu) || "Not Specified")}</span>
-                    </td>
-                    <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                    </Td>
+                    <Td>
                       <TableKebabMenu items={[
                         { label: "View", onClick: () => setViewRow(fu) },
                         { label: "Edit", onClick: () => guarded(() => { setFuEditTarget(fu); setFuModalOpen(true); }, "outreach", "update") },
                         fu.canDelete !== false && { label: "Delete", onClick: () => guarded(() => setFuDeleteTarget(fu), "outreach", "delete"), danger: true }
                       ]} />
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         )}
         <Pagination
           pagination={{

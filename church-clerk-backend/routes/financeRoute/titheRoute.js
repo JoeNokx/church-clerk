@@ -8,8 +8,8 @@ import { attachPermissions } from "../../middleware/attachPermissionsMiddleware.
 import { requirePermission } from "../../middleware/permissionMiddleware.js";
 import { validateRequest } from "../../middleware/validateRequest.js";
 import { createTitheAggregateSchema, createTitheIndividualSchema } from "../../validators/donations.js";
-import { searchMembersForTithe, createTitheIndividual, getAllTitheIndividual, updateTitheIndividual, deleteTitheIndividual, getTitheIndividualKPI } from "../../controller/financeController/tithes/titheIndividualController.js";
-import { createTitheAggregate, getAllTitheAggregates, updateTitheAggregate, deleteTitheAggregate, getTitheAggregateKPI } from "../../controller/financeController/tithes/titheAggregateController.js";
+import { searchMembersForTithe, createTitheIndividual, getAllTitheIndividual, updateTitheIndividual, deleteTitheIndividual, getTitheIndividualKPI } from "../../controllers/financeController/tithes/titheIndividualController.js";
+import { createTitheAggregate, getAllTitheAggregates, updateTitheAggregate, deleteTitheAggregate, getTitheAggregateKPI } from "../../controllers/financeController/tithes/titheAggregateController.js";
 import { backdatingGuard, conditionalImmutableGuard } from "../../middleware/financialGovernance.js";
 import TitheIndividual from "../../models/financeModel/tithesModel/titheIndividualModel.js";
 import TitheAggregate from "../../models/financeModel/tithesModel/titheAggregateModel.js";

@@ -1,7 +1,7 @@
 import Subscription from "../../models/billingModel/subscriptionModel.js";
 import Plan from "../../models/billingModel/planModel.js";
 import Church from "../../models/churchModel.js";
-import { createSubscriptionForChurch, upgradeTrialToPlans, runBillingCycles, runBillingCycleForChurch, releaseExpiredTrials } from "../../controller/billingController/subscriptionService.js";
+import { createSubscriptionForChurch, upgradeTrialToPlans, runBillingCycles, runBillingCycleForChurch, releaseExpiredTrials } from "./subscriptionService.js";
 import { findPremiumPlan } from "../../utils/planHelpers.js";
 
 const planRank = (plan) => {

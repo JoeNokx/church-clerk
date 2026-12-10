@@ -6,10 +6,11 @@ import { useContext, useMemo, useState } from "react";
 import { useAuth } from "../features/auth/useAuth.js";
 import ChurchContext from "../features/church/church.store.js";
 import SubscriptionStatusBanner from "../shared/components/SubscriptionStatusBanner.jsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import InAppAnnouncementsHost from "../features/inAppAnnouncements/components/InAppAnnouncementsHost.jsx";
 import GlobalSearch from "../features/search/components/GlobalSearch.jsx";
 import ConfirmChurchSwitchModal from "../shared/components/ConfirmChurchSwitchModal.jsx";
+import Button from "../shared/components/Button";
 
 function MobileSearchBanner({ user, churchName }) {
   const navigate = useNavigate();
@@ -71,7 +72,7 @@ function DashboardLayout() {
 
 
   return (
-    <div className="flex h-screen h-dvh w-full overflow-hidden bg-slate-50 text-[14px] md:text-[15px] lg:text-[16px] leading-[1.5] md:leading-[1.5] lg:leading-[1.5]">
+    <div className="flex h-screen h-dvh w-full overflow-hidden bg-slate-50 text-sm md:text-base lg:text-base leading-[1.5] md:leading-[1.5] lg:leading-[1.5]">
       {isSidebarOpen ? (
         <div
           className="fixed inset-0 z-30 bg-black/50 md:hidden"
@@ -166,13 +167,13 @@ function DashboardLayout() {
                     — you can't modify any data here.
                   </span>
                 </div>
-                <button
+                <Button variant="secondary"
                   type="button"
                   onClick={() => setExitConfirmOpen(true)}
-                  className="shrink-0 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+                  className="border-blue-300 hover:bg-blue-100"
                 >
                   Exit Branch
-                </button>
+                </Button>
               </div>
             </div>
           )}

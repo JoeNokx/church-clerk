@@ -112,6 +112,17 @@ const userSchema = new mongoose.Schema({
 
     },
 
+    // Bumped on logout, password change/reset, and deactivation so issued
+    // JWTs (Bearer or cookie) can be revoked — protect compares the token's
+    // tv claim to this value.
+    tokenVersion: {
+
+        type: Number,
+
+        default: 0
+
+    },
+
     passwordResetToken: {
 
         type: String,

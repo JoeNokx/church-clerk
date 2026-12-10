@@ -16,7 +16,7 @@ import {
   getExpenseCategories,
   listBudgets,
   updateBudget
-} from "../../controller/financeController/budgetingController.js";
+} from "../../controllers/financeController/budgetingController.js";
 
 router.post(
   "/budgets",

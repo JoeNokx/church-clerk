@@ -136,6 +136,10 @@ export function AuthProvider({ children }) {
    * Login
    */
   const login = async ({ email, password, rememberMe }) => {
+    // Fresh login must not carry a previous session's branch context — a
+    // stale activeChurch (e.g. from a different church on this browser)
+    // makes the first post-login requests fail with "Unauthorized branch access".
+    localStorage.removeItem("activeChurch");
     const res = await loginUser({ email, password, rememberMe });
 
     const token = res?.data?.token;

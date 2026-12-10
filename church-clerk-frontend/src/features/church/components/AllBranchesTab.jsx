@@ -11,6 +11,9 @@ import Pagination from "../../../shared/components/Pagination/index.jsx";
 import AddBranchesModal from "./AddBranchesModal.jsx";
 import { getMyBranches } from "../services/church.api.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Td } from "../../../shared/components/Table";
 
 const STATUS_OPTIONS = [
   { label: "All Status", value: "all" },
@@ -193,15 +196,14 @@ function AllBranchesTab({ onViewBranch }) {
 
             {/* Mobile filters */}
             <div className="flex flex-col gap-2 md:hidden">
-              <input
+              <Input
                 value={searchValue}
                 onChange={(e) => {
                   setSearchValue(e.target.value);
                   debouncedSearch(e.target.value);
                 }}
                 placeholder="Search by name, location, or pastor..."
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-              />
+               />
               <Select value={status || "all"} onChange={(e) => onStatusChange(e.target.value)}>
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s.value} value={s.value}>{s.label}</option>
@@ -209,35 +211,31 @@ function AllBranchesTab({ onViewBranch }) {
               </Select>
             </div>
 
-            <button
+            <Button variant="primary" size="lg"
               type="button"
               onClick={() => guarded(() => setAddOpen(true), "branches", "create")}
-              className="inline-flex h-11 md:h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 text-sm"
+              className="md:h-10 active:bg-blue-800"
             >
               <span className="leading-none text-lg">+</span>
               Add Branches
-            </button>
+            </Button>
           </div>
         </div>
 
         {loading ? (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left">
-                  <th className="sticky left-0 z-20 bg-slate-100 px-4 py-2 md:px-6"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                  <th className="px-4 py-2 md:px-6"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                  <th className="px-4 py-2 md:px-6"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                  <th className="px-4 py-2 md:px-6"><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></th>
-                  <th className="px-4 py-2 md:px-6"><div className="h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></th>
-                  <th className="px-4 py-2 md:px-6"><div className="ml-auto h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead>
+                  <Th sticky><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                  <Th><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                  <Th><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                  <Th><div className="h-3 w-14 rounded bg-gray-300/60 animate-pulse" /></Th>
+                  <Th><div className="h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></Th>
+                  <Th><div className="ml-auto h-3 w-12 rounded bg-gray-300/60 animate-pulse" /></Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 <SkeletonTableRows rows={5} widths={["w-28", "w-32", "w-24", "w-14", "w-16", "w-20"]} cellClass="px-4 py-2.5 md:px-6" />
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         ) : !branches.length ? (
           <EmptyState
             illustration={filtering ? "search" : "ministries"}
@@ -249,46 +247,41 @@ function AllBranchesTab({ onViewBranch }) {
             onAction={filtering ? clearFilters : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 px-4 py-2 whitespace-nowrap md:px-6">Branch</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Location</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Pastor</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Members</th>
-                  <th className="px-4 py-2 whitespace-nowrap md:px-6">Status</th>
-                  <th className="px-4 py-2 text-right whitespace-nowrap md:px-6">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead>
+                  <Th sticky>Branch</Th>
+                  <Th>Location</Th>
+                  <Th>Pastor</Th>
+                  <Th>Members</Th>
+                  <Th>Status</Th>
+                  <Th className="text-right">Action</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {branches.map((b, idx) => (
                   <tr key={b?._id ?? `b-${idx}`} className="text-gray-700 text-sm">
-                    <td className="sticky left-0 z-10 bg-white px-4 py-2 text-gray-900 whitespace-nowrap md:px-6">
+                    <Td className="py-2 text-gray-900" sticky>
                       <div className="font-medium">{b?.name || "—"}</div>
-                    </td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">{`${b?.city || ""}${b?.region ? `, ${b.region}` : ""}`.trim() || "—"}</td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">{b?.pastor || "—"}</td>
-                    <td className="px-4 py-2 font-semibold text-blue-700 whitespace-nowrap md:px-6">{Number(b?.memberCount || 0).toLocaleString()}</td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">
+                    </Td>
+                    <Td className="py-2">{`${b?.city || ""}${b?.region ? `, ${b.region}` : ""}`.trim() || "—"}</Td>
+                    <Td className="py-2">{b?.pastor || "—"}</Td>
+                    <Td className="py-2 font-semibold text-blue-700">{Number(b?.memberCount || 0).toLocaleString()}</Td>
+                    <Td className="py-2">
                       <StatusChip value={b?.isActive === false ? "inactive" : "active"} />
-                    </td>
-                    <td className="px-4 py-2 whitespace-nowrap md:px-6">
+                    </Td>
+                    <Td className="py-2">
                       <div className="flex items-center justify-end gap-2">
-                        <button
+                        <Button variant="secondary"
                           type="button"
                           onClick={() => guarded(() => onViewBranch?.(b), "branches", "view")}
-                          className="rounded-md border border-gray-200 bg-white px-3 py-1 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
                         >
                           View Church
-                        </button>
+                        </Button>
                       </div>
-                    </td>
+                    </Td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         )}
 
         <Pagination

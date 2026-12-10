@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 
-import { showError } from "../../../utils/toast.js";
+import { showError } from "../../../shared/utils/toast.js";
 import MemberCareContext from "../memberCare.store.js";
 import TableKebabMenu from "../../../shared/components/TableKebabMenu/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
@@ -10,6 +10,7 @@ import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/t
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import Chip from "./Chip.jsx";
 import { formatDate, labelFor, memberName, CASE_CATEGORIES, CASE_STATUSES } from "../constants.js";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function CareCaseTable({ onView, onEdit, onLogVisit, onFollowUp, onCreate, onDeleted }) {
   const store = useContext(MemberCareContext);
@@ -52,24 +53,22 @@ function CareCaseTable({ onView, onEdit, onLogVisit, onFollowUp, onCreate, onDel
   if (store?.loading) {
     return (
       <div className="overflow-x-auto animate-pulse">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left font-semibold text-gray-500 text-xs">
+        <Table>
+          <THead>
               {[16, 24, 14, 12, 14, 16, 12].map((w, i) => (
-                <th key={i} className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6"><div className="h-3 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></th>
+                <Th key={i}><div className="h-3 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></Th>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {[0, 1, 2, 3, 4].map((i) => (
-              <tr key={i} className="text-sm">
+              <Tr key={i}>
                 {[20, 24, 14, 12, 14, 16, 12].map((w, j) => (
-                  <td key={j} className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></td>
+                  <Td key={j} className="py-3"><div className="h-4 rounded bg-gray-200" style={{ width: `${w * 4}px` }} /></Td>
                 ))}
-              </tr>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </Table>
       </div>
     );
   }
@@ -118,33 +117,30 @@ function CareCaseTable({ onView, onEdit, onLogVisit, onFollowUp, onCreate, onDel
 
   return (
     <div>
-      <div className="overflow-x-auto">
-        <table className="min-w-full">
-          <thead className="bg-slate-100">
-            <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-              <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Member</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Case</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Category</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Priority</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-              <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Next Follow-up</th>
-              <th className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
+      <Table>
+          <THead rowClassName="md:max-lg:text-sm">
+              <Th sticky>Member</Th>
+              <Th>Case</Th>
+              <Th>Category</Th>
+              <Th>Priority</Th>
+              <Th>Status</Th>
+              <Th>Next Follow-up</Th>
+              <Th className="text-right">Actions</Th>
+          </THead>
+          <TBody className="divide-y divide-gray-200">
             {rows.map((row, index) => {
               const name = memberName(row?.member);
               return (
                 <tr key={row?._id ?? `row-${index}`} className="max-md:text-xs text-gray-700 text-sm">
-                  <td className="sticky left-0 z-10 bg-white max-md:px-4 py-1.5 text-gray-900 whitespace-nowrap px-4 md:px-6" title={name}>
+                  <Td className="text-gray-900" title={name} sticky>
                     <span className="sm:hidden">{truncateMobileName(name)}</span>
                     <span className="hidden sm:inline">{truncateDesktopName(name)}</span>
-                  </td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td>
                     <div className="flex items-center gap-2">
                       <div>
                         <div className="font-medium text-gray-900">{row?.title || "—"}</div>
-                        <div className="font-mono text-[10px] text-gray-400">{row?.referenceId || ""}</div>
+                        <div className="font-mono text-2xs text-gray-400">{row?.referenceId || ""}</div>
                       </div>
                       {row?.confidential ? (
                         <span title="Confidential — visible to church admin only" className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-amber-100">
@@ -155,12 +151,12 @@ function CareCaseTable({ onView, onEdit, onLogVisit, onFollowUp, onCreate, onDel
                         </span>
                       ) : null}
                     </div>
-                  </td>
-                  <td className="max-md:px-4 py-1.5 text-gray-600 whitespace-nowrap px-4 md:px-6">{labelFor(CASE_CATEGORIES, row?.category)}</td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6"><Chip value={row?.priority} /></td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6"><Chip value={row?.status} label={labelFor(CASE_STATUSES, row?.status)} /></td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">{formatDate(row?.nextFollowUpDate) || <span className="text-gray-300 text-xs">—</span>}</td>
-                  <td className="max-md:px-4 py-1.5 whitespace-nowrap px-4 md:px-6">
+                  </Td>
+                  <Td className="text-gray-600">{labelFor(CASE_CATEGORIES, row?.category)}</Td>
+                  <Td><Chip value={row?.priority} /></Td>
+                  <Td><Chip value={row?.status} label={labelFor(CASE_STATUSES, row?.status)} /></Td>
+                  <Td>{formatDate(row?.nextFollowUpDate) || <span className="text-gray-300 text-xs">—</span>}</Td>
+                  <Td>
                     <TableKebabMenu items={[
                       { label: "View", onClick: () => onView?.(row) },
                       { label: "Log Visit", onClick: () => guarded(() => onLogVisit?.(row), "memberCare", "update") },
@@ -168,13 +164,12 @@ function CareCaseTable({ onView, onEdit, onLogVisit, onFollowUp, onCreate, onDel
                       { label: "Edit", onClick: () => guarded(() => onEdit?.(row), "memberCare", "update") },
                       row?.canDelete && { label: "Delete", danger: true, onClick: () => guarded(() => setDeleteTarget(row), "memberCare", "delete") },
                     ]} />
-                  </td>
+                  </Td>
                 </tr>
               );
             })}
-          </tbody>
-        </table>
-      </div>
+          </TBody>
+        </Table>
 
       <Pagination
         pagination={store?.casePagination}

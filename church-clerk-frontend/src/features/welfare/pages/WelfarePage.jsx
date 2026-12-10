@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 
 import PermissionContext from "../../permissions/permission.store.js";
 import WelfareContext, { WelfareProvider } from "../welfare.store.js";
@@ -16,9 +16,9 @@ import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import PageTabs from "../../../shared/components/PageTabs/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
 
 function WelfarePageInner() {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(WelfareContext);
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
@@ -40,7 +40,6 @@ function WelfarePageInner() {
     diff: null
   });
 
-  const canCreate = useMemo(() => (typeof can === "function" ? can("welfare", "create") : false), [can]);
   const guarded = useGuardedAction();
 
   const refreshKpi = useCallback(async () => {
@@ -120,14 +119,13 @@ function WelfarePageInner() {
         </div>
 
         <div className="flex items-center gap-3">
-          {<button
+          {<Button variant="primary"
               type="button"
               onClick={() => guarded(openCreate, "welfare", "create")}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
             >
               <span className="leading-none text-lg">+</span>
               {activeTab === "contributions" ? "Add Contribution" : "Add Disbursement"}
-            </button>
+            </Button>
           }
         </div>
       </div>

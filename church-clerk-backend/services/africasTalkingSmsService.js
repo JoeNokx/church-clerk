@@ -59,9 +59,7 @@ export async function sendBulkSms({ to, message, from }) {
     payload.from = sender;
   }
 
-  console.log("[AT] Sending SMS:", { to: recipients, from: sender || "(none)", messageLength: msg.length });
 
   const response = await sms.send(payload);
-  console.log("[AT] Raw response:", JSON.stringify(response, null, 2));
   return response;
 }

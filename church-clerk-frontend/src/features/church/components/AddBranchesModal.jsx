@@ -1,6 +1,8 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import ChurchContext from "../church.store.js";
 import { searchBranchChurches, updateChurchProfile } from "../services/church.api.js";
+import Input from "../../../shared/components/Input";
+import Button from "../../../shared/components/Button";
 
 function AddBranchesModal({ open, onClose, onAdded }) {
   const churchStore = useContext(ChurchContext);
@@ -118,14 +120,14 @@ function AddBranchesModal({ open, onClose, onAdded }) {
                 ))}
               </div>
             )}
-            <input
+            <Input
               type="text"
               placeholder="Search branch churches to link"
               value={branchSearch}
               onChange={(e) => { setBranchSearch(e.target.value); setBranchDropdownOpen(true); }}
               onFocus={() => setBranchDropdownOpen(true)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
-            />
+              className="focus:ring-blue-900 focus:border-blue-900"
+             />
             {branchDropdownOpen && (
               <div className="absolute z-20 mt-2 w-full rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden">
                 <div className="max-h-72 overflow-y-auto">
@@ -165,7 +167,7 @@ function AddBranchesModal({ open, onClose, onAdded }) {
                               {`${c.city || ""}${c.region ? `, ${c.region}` : ""}`.trim() || "—"}
                             </div>
                             {takenBy ? (
-                              <span className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                              <span className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-2xs font-medium text-amber-700">
                                 <svg viewBox="0 0 16 16" fill="none" className="h-2.5 w-2.5 shrink-0" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                                   <path d="M5 8h2a1 1 0 000-2H5a2 2 0 000 4h2M11 8H9a1 1 0 010 2h2a2 2 0 000-4H9"/>
                                 </svg>
@@ -185,22 +187,21 @@ function AddBranchesModal({ open, onClose, onAdded }) {
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-4 py-4 md:px-5">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm disabled:opacity-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={submit}
             disabled={!selectedBranches.length || submitting}
-            className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 text-sm disabled:opacity-50"
+            className="active:bg-blue-800"
           >
             {submitting ? "Adding…" : `Add ${selectedBranches.length ? `${selectedBranches.length} ` : ""}Branch${selectedBranches.length === 1 ? "" : "es"}`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

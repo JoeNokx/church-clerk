@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import PermissionContext from "../../permissions/permission.store.js";
 import { SpecialFundProvider } from "../specialFund.store.js";
 import SpecialFundContext from "../specialFund.store.js";
@@ -11,9 +11,9 @@ import { kpiTrendText } from "../../../shared/utils/kpiTrendText.js";
 import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
 
 export function SpecialFundPageInner({ noHeader = false, openCreateRef = null, embedded = false }) {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(SpecialFundContext);
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
@@ -23,7 +23,6 @@ export function SpecialFundPageInner({ noHeader = false, openCreateRef = null, e
   const [editingFund, setEditingFund] = useState(null);
   const [kpi, setKpi] = useState({ thisWeek: 0, thisMonth: 0, thisYear: 0, change: {}, diff: {} });
 
-  const canCreate = useMemo(() => (typeof can === "function" ? can("specialFunds", "create") : false), [can]);
   // const canCreate = true;
 
   const refreshKpi = useCallback(async () => {
@@ -81,14 +80,13 @@ export function SpecialFundPageInner({ noHeader = false, openCreateRef = null, e
           </div>
 
           <div className="flex items-center gap-3">
-            {<button
+            {<Button variant="primary"
                 type="button"
                 onClick={() => guarded(openCreate, "specialFunds", "create")}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
               >
                 <span className="leading-none text-lg">+</span>
                 Add Fund
-              </button>
+              </Button>
             }
           </div>
         </div>

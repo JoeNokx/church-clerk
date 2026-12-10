@@ -23,7 +23,7 @@ import ProgramCreatePage from "./ProgramCreatePage.jsx";
 import ProgramOfferingPage from "../offerings/pages/ProgramOfferingPage.jsx";
 import ScopedExpensesTab from "../../../shared/components/ScopedExpensesTab/index.jsx";
 import ProgramPledgesTab from "../pledges/ProgramPledgesTab.jsx";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import PhoneNumberInput from "../../../shared/components/PhoneNumberInput/index.jsx";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import TableKebabMenu from "../../../shared/components/TableKebabMenu/index.jsx";
 import PageTabs from "../../../shared/components/PageTabs/index.jsx";
@@ -34,6 +34,10 @@ import { resolveEmptyReason, buildRecoveryActions } from "../../../shared/utils/
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { exportToExcel } from "../../../shared/utils/exportExcel.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const BASE_URL = typeof window !== "undefined" ? window.location.origin : "https://app.churchclerkapp.com";
 
@@ -524,8 +528,7 @@ function ProgramDetailsPage() {
         if (cancelled) return;
         setError(err?.response?.data?.message || err?.message || "Failed to load program");
       } finally {
-        if (cancelled) return;
-        setLoading(false);
+        if (!(cancelled))setLoading(false);
       }
     })();
 
@@ -1301,27 +1304,27 @@ function ProgramDetailsPage() {
                       <div className="text-gray-500 text-xs mt-0.5">Attendance log for this program.</div>
                     </div>
                     {(<div className="flex items-center gap-2">
-                      <button
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => guarded(() => void openChkLink(), "programs", "update")}
-                        className="md:hidden inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
+                        className="md:hidden"
                       >
                         Link
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => guarded(() => void openChkQr(), "programs", "update")}
-                        className="md:hidden inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
+                        className="md:hidden"
                       >
                         QR
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="primary"
                         type="button"
                         onClick={() => guarded(() => { setRegisterError(null); setRegisterOpen(true); }, "programs", "update")}
-                        className="md:hidden inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm h-10"
+                        className="md:hidden"
                       >
                         Record
-                      </button>
+                      </Button>
                     </div>)}
                   </div>
                   <FilterBar
@@ -1334,35 +1337,35 @@ function ProgramDetailsPage() {
                     dateTo={regDateTo}
                     onDateApply={(from, to) => { setRegDateFrom(from); setRegDateTo(to); }}
                   >
-                    {(<button
+                    {(<Button variant="primary"
                       type="button"
                       onClick={() => guarded(() => { setRegisterError(null); setRegisterOpen(true); }, "programs", "update")}
-                      className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm h-10"
+                      className="cck-allow-icons"
                     >
                       <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                         <path d="M12 5v14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                         <path d="M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                       </svg>
                       Record
-                    </button>)}
-                    <button
+                    </Button>)}
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => guarded(() => void openChkLink())}
-                      className="hidden md:inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm h-10"
+                      className="hidden md:inline-flex"
                     >
                       Link
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => guarded(() => void openChkQr())}
-                      className="hidden md:inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm h-10"
+                      className="hidden md:inline-flex"
                     >
                       QR Code
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="secondary"
                       type="button"
                       onClick={onExportAttendees}
-                      className="hidden md:inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm h-10"
+                      className="cck-allow-icons hidden md:inline-flex"
                     >
                       <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                         <path d="M12 3v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -1370,7 +1373,7 @@ function ProgramDetailsPage() {
                         <path d="M4 17v3h16v-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                       </svg>
                       Export
-                    </button>
+                    </Button>
                   </FilterBar>
                   <MobileFilterBar
                     searchValue={regSearch}
@@ -1385,31 +1388,29 @@ function ProgramDetailsPage() {
 
                 <div className="mt-4 rounded-lg border border-gray-200 overflow-x-auto">
                   {attendeesLoading ? (
-                    <table className="min-w-full">
-                      <thead className="bg-white">
-                        <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                          <th className="sticky left-0 z-20 bg-white max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Name</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Type</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Email</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Phone</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Location</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Registration Date</th>
-                          <th className="max-md:px-4 py-3 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
+                    <Table>
+                      <THead className="bg-white" rowClassName="md:max-lg:text-sm">
+                          <Th className="bg-white py-3" sticky>Name</Th>
+                          <Th className="py-3">Type</Th>
+                          <Th className="py-3">Email</Th>
+                          <Th className="py-3">Phone</Th>
+                          <Th className="py-3">Location</Th>
+                          <Th className="py-3">Registration Date</Th>
+                          <Th className="py-3 text-right">Actions</Th>
+          </THead>
+                      <TBody className="divide-y divide-gray-200">
                         {[0, 1, 2, 3].map((i) => (
-                          <tr key={i} className="animate-pulse">
-                            <td className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-24 rounded bg-gray-200" /></td>
-                            <td className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-28 rounded bg-gray-200" /></td>
-                            <td className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-20 rounded bg-gray-200" /></td>
-                            <td className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-16 rounded bg-gray-200" /></td>
-                            <td className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-20 rounded bg-gray-200" /></td>
-                            <td className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-12 rounded bg-gray-200" /></td>
-                          </tr>
+                          <Tr key={i} className="animate-pulse">
+                            <Td className="py-3"><div className="h-4 w-24 rounded bg-gray-200" /></Td>
+                            <Td className="py-3"><div className="h-4 w-28 rounded bg-gray-200" /></Td>
+                            <Td className="py-3"><div className="h-4 w-20 rounded bg-gray-200" /></Td>
+                            <Td className="py-3"><div className="h-4 w-16 rounded bg-gray-200" /></Td>
+                            <Td className="py-3"><div className="h-4 w-20 rounded bg-gray-200" /></Td>
+                            <Td className="py-3"><div className="h-4 w-12 rounded bg-gray-200" /></Td>
+                          </Tr>
                         ))}
-                      </tbody>
-                    </table>
+                      </TBody>
+                    </Table>
                   ) : attendeesError ? (
                     <div className="py-4 text-red-700 text-sm px-4 md:px-6">{attendeesError}</div>
                   ) : !filteredAttendees.length ? (
@@ -1436,54 +1437,52 @@ function ProgramDetailsPage() {
                       );
                     })()
                   ) : (
-                    <table className="min-w-full">
-                      <thead className="bg-white">
-                        <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                          <th className="sticky left-0 z-20 bg-white max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Name</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Type</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Email</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Phone</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Location</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Registration Date</th>
-                          <th className="max-md:px-4 py-3 text-right whitespace-nowrap px-4 md:px-6">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
+                    <Table>
+                      <THead className="bg-white" rowClassName="md:max-lg:text-sm">
+                          <Th className="bg-white py-3" sticky>Name</Th>
+                          <Th className="py-3">Type</Th>
+                          <Th className="py-3">Email</Th>
+                          <Th className="py-3">Phone</Th>
+                          <Th className="py-3">Location</Th>
+                          <Th className="py-3">Registration Date</Th>
+                          <Th className="py-3 text-right">Actions</Th>
+          </THead>
+                      <TBody className="divide-y divide-gray-200">
                         {paginatedAttendees.map((r, idx) => (
                           <tr key={r?._id || `att-${idx}`} className="max-md:text-xs text-gray-700 text-sm">
-                            <td className="sticky left-0 z-10 bg-white max-md:px-4 py-2 text-gray-900 whitespace-nowrap px-4 md:px-6" title={r?.fullName || "—"}>
+                            <Td className="py-2 text-gray-900" title={r?.fullName || "—"} sticky>
                               <span className="md:hidden">{truncateMobileName(r?.fullName)}</span>
                               <span className="hidden md:inline">{truncateDesktopName(r?.fullName)}</span>
                               {r?.registeredInAdvance ? (
-                                <span className="ml-1.5 inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 font-semibold text-emerald-700 text-[10px] whitespace-nowrap">Pre-registered</span>
+                                <span className="ml-1.5 inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 font-semibold text-emerald-700 text-2xs whitespace-nowrap">Pre-registered</span>
                               ) : null}
-                            </td>
-                            <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">
+                            </Td>
+                            <Td className="py-2">
                               <span className={`rounded-full px-2 py-0.5 font-semibold text-xs ${r?.attendeeType === "guest" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>
                                 {r?.attendeeType === "guest" ? "Guest" : "Member"}
                               </span>
-                            </td>
-                            <td className="max-md:px-4 py-2 text-gray-600 whitespace-nowrap px-4 md:px-6" title={r?.email || "—"}>
+                            </Td>
+                            <Td className="py-2 text-gray-600" title={r?.email || "—"}>
                               <span className="sm:hidden">{truncateMobileName(r?.email || "—")}</span>
                               <span className="hidden sm:inline">{truncateDesktopName(r?.email || "—")}</span>
-                            </td>
-                            <td className="max-md:px-4 py-2 text-gray-600 whitespace-nowrap px-4 md:px-6">{r?.phoneNumber || "—"}</td>
-                            <td className="max-md:px-4 py-2 text-gray-600 whitespace-nowrap px-4 md:px-6" title={r?.location || "—"}>
+                            </Td>
+                            <Td className="py-2 text-gray-600">{r?.phoneNumber || "—"}</Td>
+                            <Td className="py-2 text-gray-600" title={r?.location || "—"}>
                               <span className="sm:hidden">{truncateMobileName(r?.location || "—")}</span>
                               <span className="hidden sm:inline">{truncateDesktopName(r?.location || "—")}</span>
-                            </td>
-                            <td className="max-md:px-4 py-2 text-gray-600 whitespace-nowrap px-4 md:px-6">{formatDate(r?.registrationDate || r?.createdAt)}</td>
-                            <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">
+                            </Td>
+                            <Td className="py-2 text-gray-600">{formatDate(r?.registrationDate || r?.createdAt)}</Td>
+                            <Td className="py-2">
                               <TableKebabMenu items={[
                                 r?.attendeeType === "guest" && { label: "Schedule Follow-up", onClick: () => guarded(() => void openGuestFollowUp(r), "programs", "update") },
                                 { label: "Edit", onClick: () => guarded(() => openEditAttendee(r), "programs", "update") },
                                 { label: "Delete", onClick: () => guarded(() => onDeleteAttendee(r), "programs", "delete"), danger: true }
                               ]} />
-                            </td>
+                            </Td>
                           </tr>
                         ))}
-                      </tbody>
-                    </table>
+                      </TBody>
+                    </Table>
                   )}
                 </div>
                 <Pagination
@@ -1507,44 +1506,42 @@ function ProgramDetailsPage() {
                       <div className="text-gray-500 text-xs mt-0.5">People who registered before coming. Mark them present when they arrive.</div>
                     </div>
                     {(<div className="flex items-center gap-2 md:hidden">
-                      <button
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => guarded(() => void openAdvLink(), "programs", "update")}
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
                       >
                         Link
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => guarded(() => void openAdvQr(), "programs", "update")}
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
                       >
                         QR
-                      </button>
+                      </Button>
                     </div>)}
                   </div>
                   <div className="hidden md:flex items-center gap-2">
-                    <input
+                    <Input
                       value={advSearch}
                       onChange={(e) => setAdvSearch(e.target.value)}
                       placeholder="Search by name, phone, or email"
-                      className="h-10 w-full md:w-[160px] rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm outline-none focus:ring-2 focus:ring-blue-100"
-                    />
+                      className="md:w-[160px]"
+                     />
                     {(<>
-                      <button
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => guarded(() => void openAdvLink(), "programs", "update")}
-                        className="hidden md:inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm h-10"
+                        className="hidden md:inline-flex"
                       >
                         Link
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="secondary"
                         type="button"
                         onClick={() => guarded(() => void openAdvQr(), "programs", "update")}
-                        className="hidden md:inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm h-10"
+                        className="hidden md:inline-flex"
                       >
                         QR Code
-                      </button>
+                      </Button>
                     </>)}
                     <FilterBar
                       selects={[]}
@@ -1579,69 +1576,66 @@ function ProgramDetailsPage() {
                       description="Share the link or QR code so people can register before coming."
                     />
                   ) : (
-                    <table className="min-w-full">
-                      <thead className="bg-white">
-                        <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                          <th className="sticky left-0 z-20 bg-white max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Name</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Type</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Email</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Phone</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Location</th>
-                          <th className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6">Registered</th>
-                          <th className="max-md:px-4 py-3 text-right whitespace-nowrap px-4 md:px-6">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
+                    <Table>
+                      <THead className="bg-white" rowClassName="md:max-lg:text-sm">
+                          <Th className="bg-white py-3" sticky>Name</Th>
+                          <Th className="py-3">Type</Th>
+                          <Th className="py-3">Email</Th>
+                          <Th className="py-3">Phone</Th>
+                          <Th className="py-3">Location</Th>
+                          <Th className="py-3">Registered</Th>
+                          <Th className="py-3 text-right">Action</Th>
+          </THead>
+                      <TBody className="divide-y divide-gray-200">
                         {paginatedAdvance.map((r) => (
-                          <tr key={r?._id} className="text-gray-700 text-sm">
-                            <td className="sticky left-0 z-10 bg-white max-md:px-4 py-2 text-gray-900 whitespace-nowrap px-4 md:px-6" title={r?.fullName || "—"}>
+                          <Tr key={r?._id}>
+                            <Td className="py-2 text-gray-900" title={r?.fullName || "—"} sticky>
                               <span className="md:hidden">{truncateMobileName(r?.fullName)}</span>
                               <span className="hidden md:inline">{truncateDesktopName(r?.fullName)}</span>
-                            </td>
-                            <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">
+                            </Td>
+                            <Td className="py-2">
                               <span className={`rounded-full px-2 py-0.5 font-semibold text-xs ${r?.attendeeType === "guest" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>
                                 {r?.attendeeType === "guest" ? "Guest" : "Member"}
                               </span>
-                            </td>
-                            <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">
+                            </Td>
+                            <Td className="py-2">
                               <span className="sm:hidden">{truncateMobileName(r?.email || "—")}</span>
                               <span className="hidden sm:inline">{r?.email || "—"}</span>
-                            </td>
-                            <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">{r?.phoneNumber || "—"}</td>
-                            <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">
+                            </Td>
+                            <Td className="py-2">{r?.phoneNumber || "—"}</Td>
+                            <Td className="py-2">
                               <span className="sm:hidden">{truncateMobileName(r?.location || "—")}</span>
                               <span className="hidden sm:inline">{r?.location || "—"}</span>
-                            </td>
-                            <td className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">{formatDate(r?.registrationDate || r?.createdAt)}</td>
-                            <td className="max-md:px-4 py-2 text-right whitespace-nowrap px-4 md:px-6">
+                            </Td>
+                            <Td className="py-2">{formatDate(r?.registrationDate || r?.createdAt)}</Td>
+                            <Td className="py-2 text-right">
                               <div className="inline-flex items-center gap-2 justify-end">
                                 {r?.attendeeType === "guest" ? (
-                                  <button
+                                  <Button variant="secondary"
                                     type="button"
                                     onClick={() => guarded(() => void openGuestFollowUp(r), "programs", "update")}
                                     disabled={followUpLoadingId === r?._id}
-                                    className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-xs"
+                                    className="px-2.5"
                                   >
                                     {followUpLoadingId === r?._id ? "…" : "Follow-up"}
-                                  </button>
+                                  </Button>
                                 ) : null}
                                 {r?.present ? (
                                   <span className="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-semibold text-emerald-700 text-xs">Present</span>
                                 ) : (
-                                  <button
+                                  <Button variant="primary"
                                     type="button"
                                     onClick={() => guarded(() => setMarkPresentRow(r), "programs", "update")}
-                                    className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700 text-xs"
                                   >
                                     Mark Present
-                                  </button>
+                                  </Button>
                                 )}
                               </div>
-                            </td>
-                          </tr>
+                            </Td>
+                          </Tr>
                         ))}
-                      </tbody>
-                    </table>
+                      </TBody>
+                    </Table>
                   )}
                 </div>
                 <Pagination
@@ -1849,13 +1843,12 @@ function ProgramDetailsPage() {
                   <div className="flex h-[40vh] flex-col items-center justify-center gap-3 text-center">
                     <div className="text-gray-600 text-sm">Preview is not available for this file type.</div>
                     {previewFile?._id ? (
-                      <button
+                      <Button variant="primary"
                         type="button"
                         onClick={() => { const a = document.createElement("a"); a.href = getProgramAttendanceFileDownloadUrl(programId, previewFile._id); a.download = previewFile.originalName || "attendance_file"; a.target = "_blank"; a.rel = "noopener noreferrer"; a.click(); }}
-                        className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm"
                       >
                         Download File
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                 )}
@@ -1877,58 +1870,56 @@ function ProgramDetailsPage() {
             ) : null}
 
             <div className="grid grid-cols-1 gap-3">
-              <input
+              <Input
                 value={editAttendeeFullName}
                 onChange={(e) => setEditAttendeeFullName(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="md:h-12"
                 placeholder="e.g. John Doe"
-              />
-              <input
+               />
+              <Input
                 value={editAttendeeEmail}
                 onChange={(e) => setEditAttendeeEmail(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="md:h-12"
                 placeholder="e.g. name@example.com"
-              />
+               />
               <PhoneNumberInput
                 value={editAttendeePhone}
                 onChange={setEditAttendeePhone}
                 error={Boolean(editAttendeeError && String(editAttendeeError).toLowerCase().includes("invalid phone"))}
               />
-              <input
+              <Input
                 value={editAttendeeLocation}
                 onChange={(e) => setEditAttendeeLocation(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="md:h-12"
                 placeholder="e.g. Accra"
-              />
+               />
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Registration Date</label>
-                <input
+                <Input
                   type="date"
                   value={editAttendeeRegDate}
                   onChange={(e) => setEditAttendeeRegDate(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="mt-2 md:h-12"
+                 />
               </div>
             </div>
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={closeEditAttendee}
               disabled={editAttendeeSaving}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="button"
               onClick={onSaveEditAttendee}
               disabled={editAttendeeSaving}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
             >
               {editAttendeeSaving ? "Saving..." : "Save"}
-            </button>
+            </Button>
           </div>
         </div>
       </SimpleModal>
@@ -1944,12 +1935,12 @@ function ProgramDetailsPage() {
         ) : null}
 
         <div className="grid grid-cols-1 gap-3">
-          <input
+          <Input
             value={editFileName}
             onChange={(e) => setEditFileName(e.target.value)}
-            className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+            className="md:h-12"
             placeholder="e.g. Program flyer"
-          />
+           />
 
           <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
             <div className="font-semibold text-gray-600 text-xs">Replace file (optional)</div>
@@ -1976,22 +1967,20 @@ function ProgramDetailsPage() {
         </div>
 
         <div className="mt-5 flex items-center justify-end gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={closeEditFile}
             disabled={editFileSaving}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={onSaveEditFile}
             disabled={editFileSaving}
-            className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
           >
             {editFileSaving ? "Saving..." : "Save"}
-          </button>
+          </Button>
         </div>
       </SimpleModal>
 
@@ -2004,22 +1993,20 @@ function ProgramDetailsPage() {
           Mark <span className="font-semibold">{markPresentRow?.fullName || "this person"}</span> as present for this program?
         </div>
         <div className="mt-5 flex items-center justify-end gap-2">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => { if (markPresentSaving) return; setMarkPresentRow(null); }}
             disabled={markPresentSaving}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             type="button"
             onClick={() => void handleMarkPresent()}
             disabled={markPresentSaving}
-            className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60 text-sm"
           >
             {markPresentSaving ? "Marking..." : "Mark Present"}
-          </button>
+          </Button>
         </div>
       </SimpleModal>
 
@@ -2044,19 +2031,19 @@ function ProgramDetailsPage() {
                 <div className="font-semibold text-gray-600 text-xs mb-1.5">Shareable Link</div>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-gray-700 text-xs font-mono break-all">{advRegLink}</div>
-                  <button type="button" onClick={() => { if (!advRegLink) return; navigator.clipboard.writeText(advRegLink).then(() => { setAdvLinkCopied(true); setTimeout(() => setAdvLinkCopied(false), 2000); }); }} className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2.5 font-semibold text-gray-700 hover:bg-gray-50 text-sm">{advLinkCopied ? "Copied!" : "Copy"}</button>
+                  <Button variant="secondary" type="button" onClick={() => { if (!advRegLink) return; navigator.clipboard.writeText(advRegLink).then(() => { setAdvLinkCopied(true); setTimeout(() => setAdvLinkCopied(false), 2000); }); }}>{advLinkCopied ? "Copied!" : "Copy"}</Button>
                 </div>
               </div>
               <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-xs">Link is <span className="font-semibold">active</span>. Anyone with this link can register in advance.</div>
               <div className="flex flex-col gap-2 md:flex-row">
-                <button type="button" onClick={() => guarded(handleAdvLinkGenerate)} disabled={advLinkLoading} className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm">Generate New Link</button>
-                <button type="button" onClick={() => guarded(handleAdvLinkRevoke)} disabled={advLinkLoading} className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm">Revoke Link</button>
+                <Button variant="secondary" type="button" onClick={() => guarded(handleAdvLinkGenerate)} disabled={advLinkLoading} className="flex-1">Generate New Link</Button>
+                <Button variant="dangerSoft" type="button" onClick={() => guarded(handleAdvLinkRevoke)} disabled={advLinkLoading} className="flex-1">Revoke Link</Button>
               </div>
             </>
           ) : (
             <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-6 text-center">
               <div className="text-gray-500 text-sm mb-3">No active registration link. Generate one to start sharing.</div>
-              <button type="button" onClick={() => guarded(handleAdvLinkGenerate)} disabled={advLinkLoading} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">Generate Link</button>
+              <Button variant="primary" type="button" onClick={() => guarded(handleAdvLinkGenerate)} disabled={advLinkLoading}>Generate Link</Button>
             </div>
           )}
         </div>
@@ -2082,19 +2069,19 @@ function ProgramDetailsPage() {
               <div className="flex justify-center rounded-lg border border-gray-200 bg-white p-4">
                 <QRCode value={advRegQrLink} size={200} />
               </div>
-              <button type="button" onClick={async () => { if (!advRegQrLink || advQrDownloading) return; setAdvQrDownloading(true); try { await downloadQrCodePng(advRegQrLink, "program-registration-qr"); } finally { setAdvQrDownloading(false); } }} disabled={advQrDownloading} className="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">
+              <Button variant="primary" type="button" onClick={async () => { if (!advRegQrLink || advQrDownloading) return; setAdvQrDownloading(true); try { await downloadQrCodePng(advRegQrLink, "program-registration-qr"); } finally { setAdvQrDownloading(false); } }} disabled={advQrDownloading}>
                 {advQrDownloading ? "Preparing…" : "Download PNG"}
-              </button>
+              </Button>
               <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-xs">QR code is <span className="font-semibold">active</span>. Anyone who scans it can register in advance.</div>
               <div className="flex flex-col gap-2 md:flex-row">
-                <button type="button" onClick={() => guarded(handleAdvQrGenerate)} disabled={advQrLoading} className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm">Generate New QR Code</button>
-                <button type="button" onClick={() => guarded(handleAdvQrRevoke)} disabled={advQrLoading} className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm">Revoke QR Code</button>
+                <Button variant="secondary" type="button" onClick={() => guarded(handleAdvQrGenerate)} disabled={advQrLoading} className="flex-1">Generate New QR Code</Button>
+                <Button variant="dangerSoft" type="button" onClick={() => guarded(handleAdvQrRevoke)} disabled={advQrLoading} className="flex-1">Revoke QR Code</Button>
               </div>
             </>
           ) : (
             <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-6 text-center">
               <div className="text-gray-500 text-sm mb-3">No active QR code. Generate one to start sharing.</div>
-              <button type="button" onClick={() => guarded(handleAdvQrGenerate)} disabled={advQrLoading} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">Generate QR Code</button>
+              <Button variant="primary" type="button" onClick={() => guarded(handleAdvQrGenerate)} disabled={advQrLoading}>Generate QR Code</Button>
             </div>
           )}
         </div>
@@ -2121,19 +2108,19 @@ function ProgramDetailsPage() {
                 <div className="font-semibold text-gray-600 text-xs mb-1.5">Shareable Link</div>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-gray-700 text-xs font-mono break-all">{chkInLink}</div>
-                  <button type="button" onClick={() => { if (!chkInLink) return; navigator.clipboard.writeText(chkInLink).then(() => { setChkLinkCopied(true); setTimeout(() => setChkLinkCopied(false), 2000); }); }} className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2.5 font-semibold text-gray-700 hover:bg-gray-50 text-sm">{chkLinkCopied ? "Copied!" : "Copy"}</button>
+                  <Button variant="secondary" type="button" onClick={() => { if (!chkInLink) return; navigator.clipboard.writeText(chkInLink).then(() => { setChkLinkCopied(true); setTimeout(() => setChkLinkCopied(false), 2000); }); }}>{chkLinkCopied ? "Copied!" : "Copy"}</Button>
                 </div>
               </div>
               <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-xs">Link is <span className="font-semibold">active</span>. Anyone with this link can check in.</div>
               <div className="flex flex-col gap-2 md:flex-row">
-                <button type="button" onClick={() => guarded(handleChkLinkGenerate)} disabled={chkLinkLoading} className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm">Generate New Link</button>
-                <button type="button" onClick={() => guarded(handleChkLinkRevoke)} disabled={chkLinkLoading} className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm">Revoke Link</button>
+                <Button variant="secondary" type="button" onClick={() => guarded(handleChkLinkGenerate)} disabled={chkLinkLoading} className="flex-1">Generate New Link</Button>
+                <Button variant="dangerSoft" type="button" onClick={() => guarded(handleChkLinkRevoke)} disabled={chkLinkLoading} className="flex-1">Revoke Link</Button>
               </div>
             </>
           ) : (
             <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-6 text-center">
               <div className="text-gray-500 text-sm mb-3">No active check-in link. Generate one to start sharing.</div>
-              <button type="button" onClick={() => guarded(handleChkLinkGenerate)} disabled={chkLinkLoading} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">Generate Link</button>
+              <Button variant="primary" type="button" onClick={() => guarded(handleChkLinkGenerate)} disabled={chkLinkLoading}>Generate Link</Button>
             </div>
           )}
         </div>
@@ -2159,19 +2146,19 @@ function ProgramDetailsPage() {
               <div className="flex justify-center rounded-lg border border-gray-200 bg-white p-4">
                 <QRCode value={chkInQrLink} size={200} />
               </div>
-              <button type="button" onClick={async () => { if (!chkInQrLink || chkQrDownloading) return; setChkQrDownloading(true); try { await downloadQrCodePng(chkInQrLink, "program-checkin-qr"); } finally { setChkQrDownloading(false); } }} disabled={chkQrDownloading} className="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">
+              <Button variant="primary" type="button" onClick={async () => { if (!chkInQrLink || chkQrDownloading) return; setChkQrDownloading(true); try { await downloadQrCodePng(chkInQrLink, "program-checkin-qr"); } finally { setChkQrDownloading(false); } }} disabled={chkQrDownloading}>
                 {chkQrDownloading ? "Preparing…" : "Download PNG"}
-              </button>
+              </Button>
               <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-xs">QR code is <span className="font-semibold">active</span>. Anyone who scans it can check in.</div>
               <div className="flex flex-col gap-2 md:flex-row">
-                <button type="button" onClick={() => guarded(handleChkQrGenerate)} disabled={chkQrLoading} className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm">Generate New QR Code</button>
-                <button type="button" onClick={() => guarded(handleChkQrRevoke)} disabled={chkQrLoading} className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm">Revoke QR Code</button>
+                <Button variant="secondary" type="button" onClick={() => guarded(handleChkQrGenerate)} disabled={chkQrLoading} className="flex-1">Generate New QR Code</Button>
+                <Button variant="dangerSoft" type="button" onClick={() => guarded(handleChkQrRevoke)} disabled={chkQrLoading} className="flex-1">Revoke QR Code</Button>
               </div>
             </>
           ) : (
             <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-6 text-center">
               <div className="text-gray-500 text-sm mb-3">No active QR code. Generate one to start sharing.</div>
-              <button type="button" onClick={() => guarded(handleChkQrGenerate)} disabled={chkQrLoading} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">Generate QR Code</button>
+              <Button variant="primary" type="button" onClick={() => guarded(handleChkQrGenerate)} disabled={chkQrLoading}>Generate QR Code</Button>
             </div>
           )}
         </div>
@@ -2225,23 +2212,22 @@ function ProgramDetailsPage() {
                       {`${regSelectedMember?._source === "visitor" ? "Visitor" : "Member"}${regSelectedMember?.phoneNumber || regSelectedMember?.email ? ` • ${regSelectedMember?.phoneNumber || regSelectedMember?.email}` : ""}`}
                     </div>
                   </div>
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={clearRegisterMember}
-                    className="shrink-0 rounded-lg border border-blue-200 bg-white px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50 text-xs"
                   >
                     Change
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <>
-                  <input
+                  <Input
                     value={regMemberQuery}
                     onChange={(e) => setRegMemberQuery(e.target.value)}
                     type="text"
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                     placeholder="Search members or visitors by name, phone, or email"
-                  />
+                   />
                   {String(regMemberQuery || "").trim() ? (
                     <div className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-gray-200">
                       {regMemberSearching ? (
@@ -2289,36 +2275,36 @@ function ProgramDetailsPage() {
             ) : null}
 
             <div className="grid grid-cols-1 gap-3">
-              <input
+              <Input
                 value={regFullName}
                 onChange={(e) => setRegFullName(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="md:h-12"
                 placeholder="e.g. John Doe"
-              />
-              <input
+               />
+              <Input
                 value={regEmail}
                 onChange={(e) => setRegEmail(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="md:h-12"
                 placeholder="e.g. name@example.com"
-              />
+               />
               <PhoneNumberInput
                 value={regPhone}
                 onChange={setRegPhone}
                 error={Boolean(registerError && String(registerError).toLowerCase().includes("invalid phone"))}
               />
-              <input
+              <Input
                 value={regLocation}
                 onChange={(e) => setRegLocation(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                className="md:h-12"
                 placeholder="e.g. Accra"
-              />
+               />
               {regAttendeeType === "guest" ? (
                 <div>
                   <label className="block font-semibold text-gray-500 text-xs">Where did you hear about this program? <span className="text-red-500">*</span></label>
-                  <select
+                  <Select
                     value={regHeardAbout}
                     onChange={(e) => setRegHeardAbout(e.target.value)}
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                   >
                     <option value="">Select an option</option>
                     <option value="Friend / Family">Friend / Family</option>
@@ -2327,17 +2313,17 @@ function ProgramDetailsPage() {
                     <option value="Church Announcement">Church Announcement</option>
                     <option value="Flyer / Poster">Flyer / Poster</option>
                     <option value="Other">Other</option>
-                  </select>
+                  </Select>
                 </div>
               ) : null}
               <div>
                 <label className="block font-semibold text-gray-500 text-xs">Registration Date</label>
-                <input
+                <Input
                   type="date"
                   value={regDate}
                   onChange={(e) => setRegDate(e.target.value)}
-                  className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                />
+                  className="mt-2 md:h-12"
+                 />
               </div>
             </div>
 
@@ -2384,22 +2370,20 @@ function ProgramDetailsPage() {
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => { setRegisterOpen(false); resetRegisterMemberSearch(); }}
               disabled={registerSaving}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="secondary"
               type="button"
               onClick={onAddToRegisterQueue}
               disabled={registerSaving}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
             >
               Add Another
-            </button>
+            </Button>
             <button
               type="button"
               onClick={registerQueue?.length ? onRegisterAll : onRegister}

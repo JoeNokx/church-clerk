@@ -1,5 +1,5 @@
 import express from "express";
-import { getMyReferralCode, getReferralHistory, getMyReferrer } from "../controller/referralSystemController.js";
+import { getMyReferralCode, getReferralHistory, getMyReferrer } from "../controllers/referralSystemController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
 import {setActiveChurch} from "../middleware/activeChurchMiddleware.js";

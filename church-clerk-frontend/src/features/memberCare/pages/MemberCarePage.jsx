@@ -17,6 +17,7 @@ import VisitForm from "../components/VisitForm.jsx";
 import PageTabs from "../../../shared/components/PageTabs/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
 import { getFollowUpsStats } from "../../outreach/services/outreach.api.js";
+import Button from "../../../shared/components/Button";
 
 const VALID_TABS = ["overview", "cases", "followup", "visits", "pastoral"];
 
@@ -112,14 +113,13 @@ function MemberCarePageInner() {
 
         <div className="flex items-center gap-3">
           {activeTab === "followup" || activeTab === "pastoral" ? headerAction : createLabel ? (
-            <button
+            <Button variant="primary"
               type="button"
               onClick={() => guarded(openCreate, "memberCare", "create")}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
             >
               <span className="leading-none text-lg">+</span>
               {createLabel}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>

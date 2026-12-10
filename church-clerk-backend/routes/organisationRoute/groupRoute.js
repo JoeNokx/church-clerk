@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import {getAllGroups, getSingleGroup, createGroup, updateGroup, deleteGroup, searchMembersToAddToGroup, addMemberToGroup, getGroupMembers,updateMemberRole, removeMemberFromGroup, addMeeting, updateMeeting, deleteMeeting, getMeetings, getOrganisationKPI } from "../../controller/organisationController/groupController.js"
+import {getAllGroups, getSingleGroup, createGroup, updateGroup, deleteGroup, searchMembersToAddToGroup, addMemberToGroup, getGroupMembers,updateMemberRole, removeMemberFromGroup, addMeeting, updateMeeting, deleteMeeting, getMeetings, getOrganisationKPI } from "../../controllers/organisationController/groupController.js"
 
 import {
   createGroupIndividualAttendance,
@@ -11,10 +11,10 @@ import {
   getGroupCheckInLinkStatus,
   generateGroupCheckInLink,
   revokeGroupCheckInLink
-} from "../../controller/organisationController/groupIndividualAttendanceController.js";
-import  {createGroupOffering, updateGroupOffering, deleteGroupOffering, getAllGroupOfferings} from "../../controller/organisationController/groupOfferingController.js"
-import { createOrgContribution, getOrgContributions, updateOrgContribution, deleteOrgContribution } from "../../controller/organisationController/organisationContributionController.js";
-import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../../controller/scopedExpensesController.js";
+} from "../../controllers/organisationController/groupIndividualAttendanceController.js";
+import  {createGroupOffering, updateGroupOffering, deleteGroupOffering, getAllGroupOfferings} from "../../controllers/organisationController/groupOfferingController.js"
+import { createOrgContribution, getOrgContributions, updateOrgContribution, deleteOrgContribution } from "../../controllers/organisationController/organisationContributionController.js";
+import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../../controllers/scopedExpensesController.js";
 import { backdatingGuard, conditionalImmutableGuard } from "../../middleware/financialGovernance.js";
 import { uploadReceiptFile } from "../../middleware/uploadReceiptFile.js";
 

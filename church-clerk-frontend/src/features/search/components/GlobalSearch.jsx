@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { globalSearch as globalSearchApi } from "../services/globalSearch.api.js";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
+import Input from "../../../shared/components/Input";
 
 // ─── Module config ────────────────────────────────────────────────────────────
 const MODULE_META = {
@@ -214,12 +215,12 @@ function ResultRow({ item, onNavigate }) {
 
       <div className="shrink-0 flex flex-col items-end gap-1">
         {item.badge ? (
-          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${BADGE_COLORS[item.badge] || "bg-gray-100 text-gray-600"}`}>
+          <span className={`text-2xs font-semibold px-2 py-0.5 rounded-full ${BADGE_COLORS[item.badge] || "bg-gray-100 text-gray-600"}`}>
             {item.badge}
           </span>
         ) : null}
         {item.date ? (
-          <span className="text-[10px] text-gray-400">{formatDate(item.date)}</span>
+          <span className="text-2xs text-gray-400">{formatDate(item.date)}</span>
         ) : null}
       </div>
     </button>
@@ -364,17 +365,17 @@ export default function GlobalSearch() {
           <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
 
-        <input
+        <Input
           ref={inputRef}
           type="text"
           value={query}
           onChange={handleChange}
           onFocus={() => setOpen(true)}
           placeholder="Search members, finance, attendance..."
-          className="flex-1 min-w-0 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 outline-none"
+          className="flex-1 min-w-0 bg-transparent"
           autoComplete="off"
           spellCheck={false}
-        />
+         />
 
         {/* Loading spinner */}
         {loading ? (
@@ -390,8 +391,8 @@ export default function GlobalSearch() {
           </button>
         ) : (
           <span className="hidden md:flex items-center gap-1 shrink-0">
-            <kbd className="text-[10px] text-gray-400 font-mono bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">Ctrl K</kbd>
-            <kbd className="text-[10px] text-gray-400 font-mono bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">⌘K</kbd>
+            <kbd className="text-2xs text-gray-400 font-mono bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">Ctrl K</kbd>
+            <kbd className="text-2xs text-gray-400 font-mono bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">⌘K</kbd>
           </span>
         )}
       </div>
@@ -436,7 +437,7 @@ export default function GlobalSearch() {
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => handleViewAll(moduleKey)}
-                        className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
+                        className="text-caption font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
                       >
                         View all
                       </button>
@@ -460,7 +461,7 @@ export default function GlobalSearch() {
               <span className="text-xs text-gray-400">
                 {totalResults} result{totalResults !== 1 ? "s" : ""} across {orderedModules.length} module{orderedModules.length !== 1 ? "s" : ""}
               </span>
-              <span className="text-[11px] text-gray-400">Press <kbd className="font-mono bg-gray-100 border border-gray-200 rounded px-1">Esc</kbd> to close</span>
+              <span className="text-caption text-gray-400">Press <kbd className="font-mono bg-gray-100 border border-gray-200 rounded px-1">Esc</kbd> to close</span>
             </div>
           ) : null}
         </div>

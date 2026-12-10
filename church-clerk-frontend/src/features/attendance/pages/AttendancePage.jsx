@@ -39,6 +39,9 @@ import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { kpiTrendText } from "../../../shared/utils/kpiTrendText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const BASE_URL = typeof window !== "undefined" ? window.location.origin : "https://app.churchclerkapp.com";
 
@@ -309,8 +312,6 @@ function AttendancePageInner() {
 
   const canCreateAttendance = useMemo(() => (typeof can === "function" ? can("attendance", "create") : false), [can]);
   const canUpdateAttendance = useMemo(() => (typeof can === "function" ? can("attendance", "update") : false), [can]);
-  const canDeleteAttendance = useMemo(() => (typeof can === "function" ? can("attendance", "delete") : false), [can]);
-  const canCreateVisitor = useMemo(() => (typeof can === "function" ? can("visitors", "create") : false), [can]);
 
   const activeChurchId = churchStore?.activeChurch?._id || null;
   const { toPage } = useDashboardNavigator();
@@ -697,16 +698,16 @@ function AttendancePageInner() {
             {activeTab === "log" ? (
               <>
                 <div className="relative">
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={() => setSelfCheckInMenuOpen((v) => !v)}
-                    className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
+                    className="cck-allow-icons"
                   >
                     Self Check-In
                     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                       <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                  </button>
+                  </Button>
                   {selfCheckInMenuOpen ? (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setSelfCheckInMenuOpen(false)} />
@@ -729,15 +730,14 @@ function AttendancePageInner() {
                     </>
                   ) : null}
                 </div>
-                <button
+                <Button variant="primary"
                   type="button"
                   data-hq-action="true"
                   onClick={() => guarded(() => void openIndivForm("create", null), "attendance", "create")}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
                 >
                   <span className="leading-none text-lg">+</span>
                   Create Attendance
-                </button>
+                </Button>
               </>
             ) : null}
           </div>
@@ -790,10 +790,10 @@ function AttendancePageInner() {
                       <div className="text-gray-500 text-xs mt-0.5">{indivViewing?.serviceType || "-"}</div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      {(<button type="button" onClick={() => guarded(saveManualMarking, "attendance", "update")} disabled={indivMarkingSaving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">
+                      {(<Button variant="primary" type="button" onClick={() => guarded(saveManualMarking, "attendance", "update")} disabled={indivMarkingSaving} className="cck-allow-icons">
                           <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           {indivMarkingSaving ? "Saving..." : "Save Attendance"}
-                        </button>)}
+                        </Button>)}
                       <button type="button" onClick={() => { if (!indivMarkingSaving) setIndivMarkingOpen(false); }} className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shrink-0" aria-label="Close">
                         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                       </button>
@@ -826,12 +826,12 @@ function AttendancePageInner() {
 
                   {/* Search + bulk actions */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 shrink-0">
-                    <input
+                    <Input
                       value={indivMarkingSearch}
                       onChange={(e) => { setIndivMarkingSearch(e.target.value); setIndivMarkingPage(1); }}
                       placeholder="Search members..."
-                      className="h-9 md:w-[320px] w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm"
-                    />
+                      className="md:w-[320px]"
+                     />
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
@@ -878,33 +878,30 @@ function AttendancePageInner() {
                     ) : indivMembers.length === 0 ? (
                       <div className="px-4 py-4"><EmptyState compact illustration="members" title="No members found" description="Add members to your church to record their attendance." /></div>
                     ) : (
-                      <div className="overflow-x-auto">
-                        <table className="min-w-full">
-                          <thead className="bg-slate-100 sticky top-0">
-                            <tr className="text-left font-semibold text-gray-500 text-xs">
-                              <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                              <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                              <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                              <th className="px-4 py-2.5 whitespace-nowrap text-center">Present</th>
-                              <th className="px-4 py-2.5 whitespace-nowrap text-center">Absent</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-200">
+                      <Table>
+                          <THead className="sticky top-0">
+                              <Th className="z-10 py-2.5" sticky>Name</Th>
+                              <Th className="py-2.5">Phone</Th>
+                              <Th className="py-2.5">Location</Th>
+                              <Th className="py-2.5 text-center">Present</Th>
+                              <Th className="py-2.5 text-center">Absent</Th>
+          </THead>
+                          <TBody className="divide-y divide-gray-200">
                             {markPaged.map((m) => {
                               const mid = String(m.id);
                               const isPresent = indivMarkingSelected.includes(mid);
                               const isAbsent = indivMarkingAbsent.includes(mid);
                               return (
-                                <tr key={m.id} className="hover:bg-gray-50 text-sm">
-                                  <td className="sticky left-0 z-10 bg-white px-4 py-2.5 whitespace-nowrap" title={m.name}>
+                                <Tr key={m.id} className="hover:bg-gray-50">
+                                  <Td className="py-2.5" title={m.name} sticky>
                                     <span className={isPresent ? "text-green-700 font-semibold" : isAbsent ? "text-red-600 font-semibold" : "text-gray-900"}>
                                       <span className="sm:hidden">{truncateMobileName(m.name)}</span>
                                       <span className="hidden sm:inline">{truncateDesktopName(m.name)}</span>
                                     </span>
-                                  </td>
-                                  <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m.phoneNumber || "-"}</td>
-                                  <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m.location || "-"}</td>
-                                  <td className="px-4 py-2.5 whitespace-nowrap text-center">
+                                  </Td>
+                                  <Td className="py-2.5 text-gray-700">{m.phoneNumber || "-"}</Td>
+                                  <Td className="py-2.5 text-gray-700">{m.location || "-"}</Td>
+                                  <Td className="py-2.5 text-center">
                                     <button
                                       type="button"
                                       onClick={(e) => { e.stopPropagation(); togglePresent(mid); }}
@@ -913,8 +910,8 @@ function AttendancePageInner() {
                                     >
                                       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5"><path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                     </button>
-                                  </td>
-                                  <td className="px-4 py-2.5 whitespace-nowrap text-center">
+                                  </Td>
+                                  <Td className="py-2.5 text-center">
                                     <button
                                       type="button"
                                       onClick={(e) => { e.stopPropagation(); toggleAbsent(mid); }}
@@ -923,13 +920,12 @@ function AttendancePageInner() {
                                     >
                                       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
                                     </button>
-                                  </td>
-                                </tr>
+                                  </Td>
+                                </Tr>
                               );
                             })}
-                          </tbody>
-                        </table>
-                      </div>
+                          </TBody>
+                        </Table>
                     )}
                   </div>
 
@@ -971,23 +967,23 @@ function AttendancePageInner() {
                     </div>
                     {/* Desktop: all filters on one row */}
                     <div className="hidden md:flex items-center gap-2">
-                      <input
+                      <Input
                         value={indivSpeakerSearch}
                         onChange={(e) => setIndivSpeakerSearch(e.target.value)}
                         placeholder="Search speaker..."
-                        className="h-9 flex-1 min-w-0 rounded-lg border border-gray-200 bg-white px-2.5 text-gray-700 text-xs outline-none focus:ring-2 focus:ring-blue-100"
-                      />
+                        className="flex-1 min-w-0 px-2.5"
+                       />
                       <div className="relative shrink-0 w-[90px]">
-                        <select
+                        <Select
                           value={indivServiceTypeFilter}
                           onChange={(e) => setIndivServiceTypeFilter(e.target.value)}
-                          className="h-9 w-full appearance-none rounded-lg border border-gray-200 bg-white pl-2.5 pr-6 text-gray-700 text-xs outline-none focus:ring-2 focus:ring-blue-100 cursor-pointer truncate"
+                          className="appearance-none pl-2.5 pr-6 cursor-pointer truncate"
                         >
                           <option value="">Services</option>
                           {serviceTypeOptions.map((c) => (
                             <option key={c} value={c}>{c}</option>
                           ))}
-                        </select>
+                        </Select>
                         <span className="pointer-events-none absolute inset-y-0 right-[4px] flex items-center">
                           <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3 text-gray-400"><path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                         </span>
@@ -1059,15 +1055,15 @@ function AttendancePageInner() {
                                   ) : null}
                                 </div>
                               </div>
-                              <div className="text-gray-500 text-[11px] truncate">{r?.serviceType || "Service"} · {r?.mainSpeaker || "No speaker"}</div>
+                              <div className="text-gray-500 text-caption truncate">{r?.serviceType || "Service"} · {r?.mainSpeaker || "No speaker"}</div>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className="inline-flex items-center gap-0.5 text-blue-600 text-[10px] font-semibold">
+                                <span className="inline-flex items-center gap-0.5 text-blue-600 text-2xs font-semibold">
                                   Actual {Number(r?.actualCount ?? (Number(r?.presentCount ?? 0) + Number(r?.visitorCount ?? 0)))}
                                 </span>
-                                <span className="inline-flex items-center gap-0.5 text-green-600 text-[10px] font-semibold">
+                                <span className="inline-flex items-center gap-0.5 text-green-600 text-2xs font-semibold">
                                   Members {Number(r?.presentCount ?? 0)}
                                 </span>
-                                <span className="inline-flex items-center gap-0.5 text-amber-600 text-[10px] font-semibold">
+                                <span className="inline-flex items-center gap-0.5 text-amber-600 text-2xs font-semibold">
                                   Visitors {Number(r?.visitorCount ?? 0)}
                                 </span>
                               </div>
@@ -1100,14 +1096,14 @@ function AttendancePageInner() {
               <div className="flex-1 min-w-0">
                 {/* Mobile back button */}
                 {indivViewing ? (
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={() => { setIndivViewing(null); setIndivViewError(""); }}
-                    className="lg:hidden mb-3 inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
+                    className="cck-allow-icons lg:hidden mb-3"
                   >
                     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     Back to list
-                  </button>
+                  </Button>
                 ) : null}
                 {!indivViewing || indivViewError ? (
                   <div className="hidden lg:flex rounded-xl border border-gray-200 bg-white p-8 h-full flex-col items-center justify-center text-center min-h-[400px]">
@@ -1149,14 +1145,14 @@ function AttendancePageInner() {
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
                               {sessionTab === "members" ? (
-                                <button
+                                <Button variant="primary"
                                   type="button"
                                   onClick={() => guarded(() => { setIndivMarkingSearch(""); setIndivMarkingPage(1); setIndivMarkingError(""); setIndivMarkingSuccess(""); setIndivMarkingOpen(true); }, "attendance", "update")}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-1.5 font-semibold text-white hover:bg-blue-700 text-xs"
+                                  className="cck-allow-icons px-2.5"
                                 >
                                   <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5"><path d="M9 11l3 3L22 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                   Manual Marking
-                                </button>
+                                </Button>
                               ) : null}
                             </div>
                           </div>
@@ -1206,14 +1202,14 @@ function AttendancePageInner() {
                           <div>
                             <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 md:px-6 py-3">
                               <div className="text-gray-500 text-xs">Visitors recorded for this service count toward the actual attendance.</div>
-                              {(<button
+                              {(<Button variant="primary"
                                   type="button"
                                   onClick={() => guarded(() => { setEditingVisitor(null); setVisitorFormSession(indivViewing); setIsVisitorFormOpen(true); }, "visitors", "create")}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-1.5 font-semibold text-white hover:bg-blue-700 text-xs shrink-0"
+                                  className="cck-allow-icons px-2.5"
                                 >
                                   <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                                   Add Visitor
-                                </button>)}
+                                </Button>)}
                             </div>
                             <VisitorTable
                               visitors={sessionVisitors}
@@ -1252,33 +1248,29 @@ function AttendancePageInner() {
                               <div className="px-4 py-6 text-gray-600 text-sm">No members marked present.</div>
                             ) : (
                               <>
-                                <div className="overflow-x-auto">
-                                  <table className="min-w-full">
-                                    <thead className="bg-slate-100">
-                                      <tr className="text-left font-semibold text-gray-500 text-xs">
-                                        <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                                        <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                                        <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-200">
+                                <Table>
+                                    <THead>
+                                        <Th className="z-10 py-2.5" sticky>Name</Th>
+                                        <Th className="py-2.5">Phone</Th>
+                                        <Th className="py-2.5">Location</Th>
+          </THead>
+                                    <TBody className="divide-y divide-gray-200">
                                       {presentPaged.map((m, idx) => {
                                         const fullN = `${String(m?.firstName || "")} ${String(m?.lastName || "")}`.trim() || "-";
                                         const fullLoc = [m?.streetAddress, m?.city].filter(Boolean).join(", ").trim() || "";
                                         return (
-                                          <tr key={m?._id || idx} className="text-sm cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }, { state: { from: "attendance" } }); }}>
-                                            <td className="sticky left-0 z-10 bg-white px-4 py-2.5 text-gray-900 font-semibold whitespace-nowrap" title={fullN}>
+                                          <Tr key={m?._id || idx} className="cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }, { state: { from: "attendance" } }); }}>
+                                            <Td className="py-2.5 text-gray-900 font-semibold" title={fullN} sticky>
                                               <span className="sm:hidden">{truncateMobileName(fullN)}</span>
                                               <span className="hidden sm:inline">{truncateDesktopName(fullN)}</span>
-                                            </td>
-                                            <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m?.phoneNumber || "-"}</td>
-                                            <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap" title={fullLoc}>{fullLoc || "-"}</td>
-                                          </tr>
+                                            </Td>
+                                            <Td className="py-2.5 text-gray-700">{m?.phoneNumber || "-"}</Td>
+                                            <Td className="py-2.5 text-gray-700" title={fullLoc}>{fullLoc || "-"}</Td>
+                                          </Tr>
                                         );
                                       })}
-                                    </tbody>
-                                  </table>
-                                </div>
+                                    </TBody>
+                                  </Table>
                                 <div className="border-t border-gray-200">
                                   <Pagination
                                     pagination={{
@@ -1302,33 +1294,29 @@ function AttendancePageInner() {
                               <div className="px-4 py-6 text-gray-600 text-sm">No members marked absent.</div>
                             ) : (
                               <>
-                                <div className="overflow-x-auto">
-                                  <table className="min-w-full">
-                                    <thead className="bg-slate-100">
-                                      <tr className="text-left font-semibold text-gray-500 text-xs">
-                                        <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                                        <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                                        <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-200">
+                                <Table>
+                                    <THead>
+                                        <Th className="z-10 py-2.5" sticky>Name</Th>
+                                        <Th className="py-2.5">Phone</Th>
+                                        <Th className="py-2.5">Location</Th>
+          </THead>
+                                    <TBody className="divide-y divide-gray-200">
                                       {absentPaged.map((m, idx) => {
                                         const fullN = `${String(m?.firstName || "")} ${String(m?.lastName || "")}`.trim() || "-";
                                         const fullLoc = [m?.streetAddress, m?.city].filter(Boolean).join(", ").trim() || "";
                                         return (
-                                          <tr key={m?._id || idx} className="text-sm cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }, { state: { from: "attendance" } }); }}>
-                                            <td className="sticky left-0 z-10 bg-white px-4 py-2.5 text-gray-900 font-semibold whitespace-nowrap" title={fullN}>
+                                          <Tr key={m?._id || idx} className="cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m?._id }, { state: { from: "attendance" } }); }}>
+                                            <Td className="py-2.5 text-gray-900 font-semibold" title={fullN} sticky>
                                               <span className="sm:hidden">{truncateMobileName(fullN)}</span>
                                               <span className="hidden sm:inline">{truncateDesktopName(fullN)}</span>
-                                            </td>
-                                            <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m?.phoneNumber || "-"}</td>
-                                            <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap" title={fullLoc}>{fullLoc || "-"}</td>
-                                          </tr>
+                                            </Td>
+                                            <Td className="py-2.5 text-gray-700">{m?.phoneNumber || "-"}</Td>
+                                            <Td className="py-2.5 text-gray-700" title={fullLoc}>{fullLoc || "-"}</Td>
+                                          </Tr>
                                         );
                                       })}
-                                    </tbody>
-                                  </table>
-                                </div>
+                                    </TBody>
+                                  </Table>
                                 <div className="border-t border-gray-200">
                                   <Pagination
                                     pagination={{
@@ -1352,29 +1340,25 @@ function AttendancePageInner() {
                               <div className="px-4 py-6 text-gray-600 text-sm">All members have been marked.</div>
                             ) : (
                               <>
-                                <div className="overflow-x-auto">
-                                  <table className="min-w-full">
-                                    <thead className="bg-slate-100">
-                                      <tr className="text-left font-semibold text-gray-500 text-xs">
-                                        <th className="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 whitespace-nowrap">Name</th>
-                                        <th className="px-4 py-2.5 whitespace-nowrap">Phone</th>
-                                        <th className="px-4 py-2.5 whitespace-nowrap">Location</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-200">
+                                <Table>
+                                    <THead>
+                                        <Th className="z-10 py-2.5" sticky>Name</Th>
+                                        <Th className="py-2.5">Phone</Th>
+                                        <Th className="py-2.5">Location</Th>
+          </THead>
+                                    <TBody className="divide-y divide-gray-200">
                                       {unmarkedPaged.map((m) => (
-                                        <tr key={m.id} className="text-sm cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m.id }, { state: { from: "attendance" } }); }}>
-                                          <td className="sticky left-0 z-10 bg-white px-4 py-2.5 text-gray-900 font-semibold whitespace-nowrap" title={m.name}>
+                                        <Tr key={m.id} className="cursor-pointer hover:bg-gray-50" onClick={() => { toPage("member-details", { id: m.id }, { state: { from: "attendance" } }); }}>
+                                          <Td className="py-2.5 text-gray-900 font-semibold" title={m.name} sticky>
                                             <span className="sm:hidden">{truncateMobileName(m.name)}</span>
                                             <span className="hidden sm:inline">{truncateDesktopName(m.name)}</span>
-                                          </td>
-                                          <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{m.phoneNumber || "-"}</td>
-                                          <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap" title={m.location}>{m.location || "-"}</td>
-                                        </tr>
+                                          </Td>
+                                          <Td className="py-2.5 text-gray-700">{m.phoneNumber || "-"}</Td>
+                                          <Td className="py-2.5 text-gray-700" title={m.location}>{m.location || "-"}</Td>
+                                        </Tr>
                                       ))}
-                                    </tbody>
-                                  </table>
-                                </div>
+                                    </TBody>
+                                  </Table>
                                 <div className="border-t border-gray-200">
                                   <Pagination
                                     pagination={{
@@ -1419,32 +1403,32 @@ function AttendancePageInner() {
               <div className="grid grid-cols-2 gap-5">
                 <div>
                   <label className="block font-semibold text-gray-500 text-xs">Service Date</label>
-                  <input
+                  <Input
                     value={indivFormDate}
                     onChange={(e) => setIndivFormDate(e.target.value)}
                     type="date"
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                  />
+                    className="mt-2 md:h-12"
+                   />
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-500 text-xs">Main Speaker</label>
-                  <input
+                  <Input
                     value={indivFormMainSpeaker}
                     onChange={(e) => setIndivFormMainSpeaker(e.target.value)}
                     placeholder="e.g. Pastor John"
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                  />
+                    className="mt-2 md:h-12"
+                   />
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-500 text-xs">Expected Count</label>
-                  <input
+                  <Input
                     value={indivFormExpected}
                     onChange={(e) => setIndivFormExpected(e.target.value)}
                     type="number"
                     min="0"
                     placeholder="e.g. 200"
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
-                  />
+                    className="mt-2 md:h-12"
+                   />
                 </div>
                 <div className="col-span-2">
                   <div className="flex items-center justify-between">
@@ -1453,20 +1437,20 @@ function AttendancePageInner() {
                       <AddLookupValueButton label="+ Add" kind="serviceType" onCreated={async (value) => { await reloadServiceTypes(); setIndivFormServiceType(value); }} />
                     ) : null}
                   </div>
-                  <select
+                  <Select
                     value={indivFormServiceType}
                     onChange={(e) => setIndivFormServiceType(e.target.value)}
-                    className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 md:h-12 text-sm"
+                    className="mt-2 md:h-12"
                   >
                     <option value="">Select service type</option>
                     {serviceTypeOptions.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
               <div className="mt-6 flex items-center justify-end gap-3 border-t border-gray-200 pt-5">
-                <button type="button" onClick={() => { setIndivFormModalOpen(false); setIndivFormError(""); }} disabled={indivFormSaving} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-50 text-sm">Cancel</button>
+                <Button variant="secondary" type="button" onClick={() => { setIndivFormModalOpen(false); setIndivFormError(""); }} disabled={indivFormSaving}>Cancel</Button>
                 <Button type="submit" variant="primary" loading={indivFormSaving} loadingText={indivFormMode === "edit" ? "Updating..." : "Creating..."} className="rounded-lg px-4 py-2 text-sm">
                   {indivFormMode === "edit" ? "Update" : "Create Attendance"}
                 </Button>
@@ -1502,19 +1486,19 @@ function AttendancePageInner() {
                         <div className="font-semibold text-gray-600 text-xs mb-1.5">Shareable Link</div>
                         <div className="flex items-center gap-2">
                           <div className="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-gray-700 text-xs font-mono break-all">{checkInLink}</div>
-                          <button type="button" onClick={handleLinkCopy} className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2.5 font-semibold text-gray-700 hover:bg-gray-50 text-sm">{linkCopied ? "Copied!" : "Copy"}</button>
+                          <Button variant="secondary" type="button" onClick={handleLinkCopy}>{linkCopied ? "Copied!" : "Copy"}</Button>
                         </div>
                       </div>
                       <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-xs">Link is <span className="font-semibold">active</span>. Members can use this link to mark themselves as present.</div>
                       <div className="flex flex-col gap-2 md:flex-row">
-                        <button type="button" onClick={() => guarded(handleLinkGenerate)} disabled={linkLoading} className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm">Generate New Link</button>
-                        <button type="button" onClick={() => guarded(handleLinkRevoke)} disabled={linkLoading} className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm">Revoke Link</button>
+                        <Button variant="secondary" type="button" onClick={() => guarded(handleLinkGenerate)} disabled={linkLoading} className="flex-1">Generate New Link</Button>
+                        <Button variant="dangerSoft" type="button" onClick={() => guarded(handleLinkRevoke)} disabled={linkLoading} className="flex-1">Revoke Link</Button>
                       </div>
                     </>
                   ) : (
                     <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-6 text-center">
                       <div className="text-gray-500 text-sm mb-3">No active check-in link. Generate one to share with members.</div>
-                      <button type="button" onClick={() => guarded(handleLinkGenerate)} disabled={linkLoading} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">Generate Link</button>
+                      <Button variant="primary" type="button" onClick={() => guarded(handleLinkGenerate)} disabled={linkLoading}>Generate Link</Button>
                     </div>
                   )}
                 </div>
@@ -1550,21 +1534,21 @@ function AttendancePageInner() {
                       <div className="flex justify-center rounded-lg border border-gray-200 bg-white p-4">
                         <QRCode value={qrCheckInLink} size={200} />
                       </div>
-                      <button type="button" onClick={handleQrDownload} disabled={qrDownloading} className="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">
+                      <Button variant="primary" type="button" onClick={handleQrDownload} disabled={qrDownloading}>
                         {qrDownloading ? "Preparing…" : "Download PNG"}
-                      </button>
+                      </Button>
                       <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-700 text-xs">
                         QR code is <span className="font-semibold">active</span>. Members who scan it choose their service session and check in with their phone number.
                       </div>
                       <div className="flex flex-col gap-2 md:flex-row">
-                        <button type="button" onClick={() => guarded(handleQrGenerate)} disabled={qrLoading} className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm">Generate New QR Code</button>
-                        <button type="button" onClick={() => guarded(handleQrRevoke)} disabled={qrLoading} className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 text-sm">Revoke QR Code</button>
+                        <Button variant="secondary" type="button" onClick={() => guarded(handleQrGenerate)} disabled={qrLoading} className="flex-1">Generate New QR Code</Button>
+                        <Button variant="dangerSoft" type="button" onClick={() => guarded(handleQrRevoke)} disabled={qrLoading} className="flex-1">Revoke QR Code</Button>
                       </div>
                     </>
                   ) : (
                     <div className="rounded-lg bg-gray-50 border border-gray-200 px-4 py-6 text-center">
                       <div className="text-gray-500 text-sm mb-3">No active check-in QR code. Generate one to share.</div>
-                      <button type="button" onClick={() => guarded(handleQrGenerate)} disabled={qrLoading} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 text-sm">Generate QR Code</button>
+                      <Button variant="primary" type="button" onClick={() => guarded(handleQrGenerate)} disabled={qrLoading}>Generate QR Code</Button>
                     </div>
                   )}
                 </div>
@@ -1576,10 +1560,10 @@ function AttendancePageInner() {
           <SimpleModal open={indivConfirmOpen} title="Confirm Delete" onClose={() => { setIndivConfirmOpen(false); setIndivConfirmId(null); }}>
             <div className="text-gray-700 text-sm">Are you sure you want to delete this attendance record?</div>
             <div className="mt-5 flex items-center justify-end gap-3">
-              <button type="button" onClick={() => { setIndivConfirmOpen(false); setIndivConfirmId(null); }} className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm">Cancel</button>
-              <button type="button" onClick={doDelete} disabled={indivConfirmLoading} className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-50 text-sm">
+              <Button variant="secondary" type="button" onClick={() => { setIndivConfirmOpen(false); setIndivConfirmId(null); }}>Cancel</Button>
+              <Button variant="danger" type="button" onClick={doDelete} disabled={indivConfirmLoading}>
                 {indivConfirmLoading ? "Deleting..." : "Delete"}
-              </button>
+              </Button>
             </div>
           </SimpleModal>
         </>

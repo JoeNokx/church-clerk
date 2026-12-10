@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 
 import PermissionContext from "../../permissions/permission.store.js";
 import ExpensesContext, { ExpensesProvider } from "../expenses.store.js";
@@ -11,9 +11,9 @@ import { kpiTrendText } from "../../../shared/utils/kpiTrendText.js";
 import KpiCard from "../../../shared/components/KpiCard/index.jsx";
 import KpiGrid from "../../../shared/components/KpiGrid/index.jsx";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
 
 function ExpensesPageInner() {
-  const { can } = useContext(PermissionContext) || {};
   const store = useContext(ExpensesContext);
   const churchStore = useContext(ChurchContext);
   const currency = String(churchStore?.activeChurch?.currency || "").trim().toUpperCase() || "GHS";
@@ -23,7 +23,6 @@ function ExpensesPageInner() {
   const [editingExpense, setEditingExpense] = useState(null);
   const [kpi, setKpi] = useState({ thisWeek: 0, thisMonth: 0, lastMonth: 0, thisYear: 0, change: null, diff: null });
 
-  const canCreate = useMemo(() => (typeof can === "function" ? can("expenses", "create") : false), [can]);
 
   const refreshKpi = useCallback(async () => {
     if (!store?.activeChurchId) return;
@@ -78,14 +77,13 @@ function ExpensesPageInner() {
         </div>
 
         <div className="flex items-center gap-3">
-          {<button
+          {<Button variant="primary"
               type="button"
               onClick={() => guarded(openCreate, "expenses", "create")}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-blue-700 text-sm"
             >
               <span className="leading-none text-lg">+</span>
               Add Expense
-            </button>
+            </Button>
           }
         </div>
       </div>

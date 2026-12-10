@@ -25,6 +25,10 @@ import {
   formatDate,
   memberName,
 } from "../constants.js";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 const INP = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500";
 const SEL = "w-full h-11 rounded-lg border border-gray-200 px-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500 bg-white";
@@ -60,16 +64,16 @@ function personName(appt) {
 
 function PersonTag({ appt }) {
   return appt?.member ? (
-    <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Member</span>
+    <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-2xs font-semibold text-blue-700">Member</span>
   ) : (
-    <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">External</span>
+    <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-semibold text-amber-700">External</span>
   );
 }
 
 function StatusBadge({ status }) {
   const cls = STATUS_STYLES[status] || "bg-gray-100 text-gray-600";
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${cls}`}>
+    <span className={`inline-flex rounded-full px-2 py-0.5 text-caption font-semibold capitalize ${cls}`}>
       {labelFor(APPOINTMENT_STATUSES, status)}
     </span>
   );
@@ -199,7 +203,7 @@ function AppointmentFormModal({ open, mode, initialData, onClose, onSaved }) {
           ) : (
             <div>
               <label className={LBL}>Name</label>
-              <input className={INP} value={attendeeName} onChange={(e) => setAttendeeName(e.target.value)} placeholder="Full name of the person" />
+              <Input className={INP} value={attendeeName} onChange={(e) => setAttendeeName(e.target.value)} placeholder="Full name of the person"  />
             </div>
           )}
 
@@ -218,40 +222,40 @@ function AppointmentFormModal({ open, mode, initialData, onClose, onSaved }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={LBL}>Category</label>
-              <select className={SEL} value={form.category} onChange={(e) => set("category", e.target.value)}>
+              <Select className={SEL} value={form.category} onChange={(e) => set("category", e.target.value)}>
                 {APPOINTMENT_CATEGORIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Linked Care Case (optional)</label>
-              <select className={SEL} value={form.linkedCase} onChange={(e) => set("linkedCase", e.target.value)}>
+              <Select className={SEL} value={form.linkedCase} onChange={(e) => set("linkedCase", e.target.value)}>
                 <option value="">None</option>
                 {openCases.map((c) => <option key={c._id} value={c._id}>{c.title}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Date</label>
-              <input type="date" className={INP} value={form.appointmentDate} onChange={(e) => set("appointmentDate", e.target.value)} />
+              <Input type="date" className={INP} value={form.appointmentDate} onChange={(e) => set("appointmentDate", e.target.value)}  />
             </div>
             <div>
               <label className={LBL}>Start Time</label>
-              <input type="time" className={INP} value={form.startTime} onChange={(e) => set("startTime", e.target.value)} />
+              <Input type="time" className={INP} value={form.startTime} onChange={(e) => set("startTime", e.target.value)}  />
             </div>
             <div>
               <label className={LBL}>Duration (minutes)</label>
-              <input type="number" min={5} step={5} className={INP} value={form.durationMinutes} onChange={(e) => set("durationMinutes", e.target.value)} />
+              <Input type="number" min={5} step={5} className={INP} value={form.durationMinutes} onChange={(e) => set("durationMinutes", e.target.value)}  />
             </div>
             <div>
               <label className={LBL}>Location</label>
-              <select className={SEL} value={form.location} onChange={(e) => set("location", e.target.value)}>
+              <Select className={SEL} value={form.location} onChange={(e) => set("location", e.target.value)}>
                 {APPOINTMENT_LOCATIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
 
           <div>
             <label className={LBL}>Location Details (optional)</label>
-            <input className={INP} value={form.locationDetails} onChange={(e) => set("locationDetails", e.target.value)} placeholder="e.g. Room 2, Zoom link, address…" />
+            <Input className={INP} value={form.locationDetails} onChange={(e) => set("locationDetails", e.target.value)} placeholder="e.g. Room 2, Zoom link, address…"  />
           </div>
 
           <div>
@@ -262,9 +266,9 @@ function AppointmentFormModal({ open, mode, initialData, onClose, onSaved }) {
           {mode === "edit" ? (
             <div>
               <label className={LBL}>Status</label>
-              <select className={SEL} value={form.status} onChange={(e) => set("status", e.target.value)}>
+              <Select className={SEL} value={form.status} onChange={(e) => set("status", e.target.value)}>
                 {APPOINTMENT_STATUSES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </Select>
             </div>
           ) : null}
 
@@ -288,10 +292,10 @@ function AppointmentFormModal({ open, mode, initialData, onClose, onSaved }) {
           {error ? <div className="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-sm text-red-700">{error}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={submit} disabled={saving} className="h-11 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+          <Button variant="secondary" size="lg" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" onClick={submit} disabled={saving}>
             {saving ? "Saving…" : mode === "edit" ? "Save Changes" : "Schedule"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -373,7 +377,7 @@ function AppointmentDetailsModal({ open, appointment, onClose }) {
           ) : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Close</button>
+          <Button variant="secondary" size="lg" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -496,10 +500,10 @@ export default function PastoralCareTab({ setHeaderAction }) {
   useEffect(() => {
     if (!setHeaderAction) return;
     setHeaderAction(
-      <button onClick={() => guarded(() => { setEditing(null); setFormMode("create"); setFormOpen(true); }, "memberCare", "create")} className="cck-allow-icons h-9 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 shrink-0">
+      <Button variant="primary" size="sm" onClick={() => guarded(() => { setEditing(null); setFormMode("create"); setFormOpen(true); }, "memberCare", "create")} className="cck-allow-icons">
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         Schedule
-      </button>
+      </Button>
     );
     return () => setHeaderAction(null);
   }, [setHeaderAction]);
@@ -634,21 +638,19 @@ export default function PastoralCareTab({ setHeaderAction }) {
 
         {loading ? (
           <div className="overflow-x-auto animate-pulse">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left font-semibold text-gray-500 text-xs">
-                  {[0, 1, 2, 3, 4, 5, 6].map((i) => <th key={i} className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6"><div className="h-3 w-12 rounded bg-gray-200" /></th>)}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <Table>
+              <THead>
+                  {[0, 1, 2, 3, 4, 5, 6].map((i) => <Th key={i}><div className="h-3 w-12 rounded bg-gray-200" /></Th>)}
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {[0, 1, 2, 3].map((i) => (
-                  <tr key={i} className="text-sm">
-                    <td className="max-md:px-4 py-3 whitespace-nowrap px-4 md:px-6"><div className="h-4 w-24 rounded bg-gray-200" /></td>
-                    {[0, 1, 2, 3, 4].map((j) => <td key={j} className="max-md:px-4 py-3 px-4 md:px-6"><div className="h-4 w-20 rounded bg-gray-200" /></td>)}
-                  </tr>
+                  <Tr key={i}>
+                    <Td className="py-3"><div className="h-4 w-24 rounded bg-gray-200" /></Td>
+                    {[0, 1, 2, 3, 4].map((j) => <Td key={j} className="py-3"><div className="h-4 w-20 rounded bg-gray-200" /></Td>)}
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
         ) : appointments.length === 0 ? (
           <EmptyState
@@ -666,20 +668,17 @@ export default function PastoralCareTab({ setHeaderAction }) {
               : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-slate-100">
-                <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                  <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Person</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Type</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">When</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Location</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Pastor / Counselor</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Status</th>
-                  <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+          <Table>
+              <THead rowClassName="md:max-lg:text-sm">
+                  <Th sticky>Person</Th>
+                  <Th>Type</Th>
+                  <Th>When</Th>
+                  <Th>Location</Th>
+                  <Th>Pastor / Counselor</Th>
+                  <Th>Status</Th>
+                  <Th>Actions</Th>
+          </THead>
+              <TBody className="divide-y divide-gray-200">
                 {appointments.map((appt) => (
                   <AppointmentRow
                     key={appt._id}
@@ -690,9 +689,8 @@ export default function PastoralCareTab({ setHeaderAction }) {
                     onStatusRequest={handleStatusRequest}
                   />
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TBody>
+            </Table>
         )}
 
         <Pagination

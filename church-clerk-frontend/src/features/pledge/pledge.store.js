@@ -98,8 +98,7 @@ export function PledgeProvider({ children }) {
         setPledges([]);
         setPagination(emptyPagination);
       } finally {
-        if (requestId !== fetchRequestIdRef.current) return;
-        setLoading(false);
+        if (requestId === fetchRequestIdRef.current)setLoading(false);
       }
     },
     []

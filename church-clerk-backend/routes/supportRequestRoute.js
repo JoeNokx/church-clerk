@@ -7,7 +7,7 @@ import {
   getMyTickets,
   getMyTicketById,
   confirmResolution
-} from "../controller/supportRequestController.js";
+} from "../controllers/supportRequestController.js";
 
 const router = express.Router();
 

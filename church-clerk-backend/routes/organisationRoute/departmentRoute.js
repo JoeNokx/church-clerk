@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import {getAllDepartments, getSingleDepartment, createDepartment, updateDepartment, deleteDepartment, addMemberToDepartment, searchMembersToAddToDepartment, getDepartmentMembers, updateDepartmentMemberRole, removeMemberFromDepartment, addDepartmentMeeting, updateDepartmentMeeting, deleteDepartmentMeeting, getDepartmentMeetings} from "../../controller/organisationController/departmentController.js"    
+import {getAllDepartments, getSingleDepartment, createDepartment, updateDepartment, deleteDepartment, addMemberToDepartment, searchMembersToAddToDepartment, getDepartmentMembers, updateDepartmentMemberRole, removeMemberFromDepartment, addDepartmentMeeting, updateDepartmentMeeting, deleteDepartmentMeeting, getDepartmentMeetings} from "../../controllers/organisationController/departmentController.js"    
 import {
   createDepartmentIndividualAttendance,
   getAllDepartmentIndividualAttendances,
@@ -10,11 +10,11 @@ import {
   getDepartmentCheckInLinkStatus,
   generateDepartmentCheckInLink,
   revokeDepartmentCheckInLink
-} from "../../controller/organisationController/departmentIndividualAttendanceController.js";
-import { createDepartmentOffering, updateDepartmentOffering, deleteDepartmentOffering, getAllDepartmentOfferings } from "../../controller/organisationController/departmentOfferingController.js";
-import { createOrgContribution, getOrgContributions, updateOrgContribution, deleteOrgContribution } from "../../controller/organisationController/organisationContributionController.js";
-import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../../controller/scopedExpensesController.js";
-import { getOrganisationKPI } from "../../controller/organisationController/groupController.js";
+} from "../../controllers/organisationController/departmentIndividualAttendanceController.js";
+import { createDepartmentOffering, updateDepartmentOffering, deleteDepartmentOffering, getAllDepartmentOfferings } from "../../controllers/organisationController/departmentOfferingController.js";
+import { createOrgContribution, getOrgContributions, updateOrgContribution, deleteOrgContribution } from "../../controllers/organisationController/organisationContributionController.js";
+import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../../controllers/scopedExpensesController.js";
+import { getOrganisationKPI } from "../../controllers/organisationController/groupController.js";
 import { backdatingGuard, conditionalImmutableGuard } from "../../middleware/financialGovernance.js";
 import { uploadReceiptFile } from "../../middleware/uploadReceiptFile.js";
 import { protect } from "../../middleware/authMiddleware.js";

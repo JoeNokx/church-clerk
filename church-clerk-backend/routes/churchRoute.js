@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import { createMyChurch, searchHeadquartersChurches, searchBranchChurches, getMyChurchProfile, updateMyChurchProfile, getMyBranches, getMyBranchesConsolidated, getMyBranchMembers, getMyBranchAttendance, getMyBranchFinances, getMyBranchPerformance, getActiveChurchContext, requestMyChurchSenderId, generateRegistrationToken, revokeRegistrationToken, getMyRegistrationToken, generateQrRegistrationToken, revokeQrRegistrationToken, getMyQrRegistrationToken } from "../controller/churchController.js"
+import { createMyChurch, searchHeadquartersChurches, searchBranchChurches, getMyChurchProfile, updateMyChurchProfile, getMyBranches, getMyBranchesConsolidated, getMyBranchMembers, getMyBranchAttendance, getMyBranchFinances, getMyBranchPerformance, getActiveChurchContext, requestMyChurchSenderId, generateRegistrationToken, revokeRegistrationToken, getMyRegistrationToken, generateQrRegistrationToken, revokeQrRegistrationToken, getMyQrRegistrationToken } from "../controllers/churchController.js"
 import { protect } from "../middleware/authMiddleware.js";
 import { setActiveChurch } from "../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../middleware/readOnlyBranchesMiddleware.js";

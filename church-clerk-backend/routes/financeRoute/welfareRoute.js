@@ -1,9 +1,9 @@
 import express from "express";
 const router = express.Router();
-import { createWelfareContribution, getAllWelfareContribution, updateWelfareContribution, deleteWelfareContribution, searchMembersForWelfare} from "../../controller/financeController/welfareController/welfareContributionController.js";
-import { createWelfareDisbursement, getAllWelfareDisbursement, updateWelfareDisbursement, deleteWelfareDisbursement, downloadWelfareDisbursementReceipt} from "../../controller/financeController/welfareController/welfareDisbursementController.js";
+import { createWelfareContribution, getAllWelfareContribution, updateWelfareContribution, deleteWelfareContribution, searchMembersForWelfare} from "../../controllers/financeController/welfareController/welfareContributionController.js";
+import { createWelfareDisbursement, getAllWelfareDisbursement, updateWelfareDisbursement, deleteWelfareDisbursement, downloadWelfareDisbursementReceipt} from "../../controllers/financeController/welfareController/welfareDisbursementController.js";
 import { uploadReceiptFile } from "../../middleware/uploadReceiptFile.js";
-import getWelfareKPI from "../../controller/financeController/welfareController/welfareKPIController.js"
+import getWelfareKPI from "../../controllers/financeController/welfareController/welfareKPIController.js"
 
 import { protect } from "../../middleware/authMiddleware.js";
 import { setActiveChurch } from "../../middleware/activeChurchMiddleware.js";

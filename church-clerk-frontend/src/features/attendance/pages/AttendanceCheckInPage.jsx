@@ -7,6 +7,8 @@ import {
   submitOrgAttendanceCheckIn
 } from "../services/publicAttendance.api.js";
 import Button from "../../../shared/components/Button/index.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
 
 function formatDate(val) {
   if (!val) return "-";
@@ -182,11 +184,10 @@ export default function AttendanceCheckInPage() {
               <label className="block font-semibold text-gray-600 text-xs mb-1.5">
                 Service Session <span className="text-red-500">*</span>
               </label>
-              <select
+              <Select
                 value={selfSessionId}
                 onChange={(e) => setSelfSessionId(e.target.value)}
                 disabled={!selfSessions.length}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
               >
                 {selfSessions.length === 0 ? <option value="">No service sessions available</option> : null}
                 {selfSessions.map((s) => (
@@ -194,7 +195,7 @@ export default function AttendanceCheckInPage() {
                     {`${formatDay(s?.date)}, ${formatDate(s?.date)} — ${s?.serviceType || "Service"}`}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           ) : null}
 
@@ -202,13 +203,12 @@ export default function AttendanceCheckInPage() {
             <label className="block font-semibold text-gray-600 text-xs mb-1.5">
               Phone Number <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               type="tel"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder="e.g. 0551234567"
-              className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
-            />
+             />
           </div>
 
           <label className="flex items-start gap-2.5 cursor-pointer select-none">

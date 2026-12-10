@@ -10,7 +10,6 @@ import {
   getProspectsByEvent,
   deleteProspect,
   getFollowUpsByEvent,
-  updateFollowUp,
   deleteFollowUp,
 } from "../services/outreach.api.js";
 import { getMembers } from "../../member/services/member.api.js";
@@ -26,6 +25,8 @@ import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import Pagination from "../../../shared/components/Pagination/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody } from "../../../shared/components/Table";
 
 // ─── Constants & Helpers ─────────────────────────────────────────
 const DECISION_LABELS = {
@@ -81,7 +82,7 @@ function Avatar({ name, photo, size = "sm" }) {
 
 
 // ─── Prospect Row ─────────────────────────────────────────────────
-function ProspectRow({ prospect, onEdit, onDelete, onAddFollowUp, onView, canWrite, canDelete }) {
+function ProspectRow({ prospect, onEdit, onDelete, onAddFollowUp, onView }) {
   const guarded = useGuardedAction();
   return (
     <tr className="max-md:text-xs text-gray-700 text-sm">
@@ -132,7 +133,7 @@ const STATUS_OUTCOME_STYLES = {
 };
 
 // ─── Follow-up Row ────────────────────────────────────────────────
-function FollowUpRow({ followUp, onEdit, onDelete, onView, canWrite, canDelete }) {
+function FollowUpRow({ followUp, onEdit, onDelete, onView }) {
   const guarded = useGuardedAction();
   const statusKey = followUp.status || followUp.outcome || "";
   const dateVal = followUp.scheduledDate || followUp.followUpDate;
@@ -293,7 +294,7 @@ export default function OutreachEventDetailPage() {
     if (!event || statusUpdating) return;
     setStatusUpdating(true);
     try { await updateOutreachEvent(eventId, { status: newStatus }); fetchEvent(); }
-    catch { } finally { setStatusUpdating(false); }
+    catch { /* ignore */ } finally { setStatusUpdating(false); }
   };
 
   const handleDeleteConfirm = async () => {
@@ -308,7 +309,7 @@ export default function OutreachEventDetailPage() {
         fetchFollowUps();
       }
       setDeleteModal({ open: false, type: "", id: null, name: "" });
-    } catch { } finally { setDeleting(false); }
+    } catch { /* ignore */ } finally { setDeleting(false); }
   };
 
   const filteredProspects = useMemo(() => {
@@ -461,7 +462,7 @@ export default function OutreachEventDetailPage() {
                 <div key={m._id} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5">
                   <Avatar name={`${m.firstName} ${m.lastName || ""}`} photo={m.photoUrl} size="sm" />
                   <span className="text-xs font-semibold text-gray-700">{m.firstName} {m.lastName || ""}</span>
-                  {String(m._id) === String(event.teamLeader?._id) ? <span className="text-[10px] bg-blue-100 text-blue-700 rounded-full px-1.5 font-semibold">Leader</span> : null}
+                  {String(m._id) === String(event.teamLeader?._id) ? <span className="text-2xs bg-blue-100 text-blue-700 rounded-full px-1.5 font-semibold">Leader</span> : null}
                 </div>
               ))}
             </div>
@@ -533,9 +534,9 @@ export default function OutreachEventDetailPage() {
                 dateTo={prospectDateTo}
                 onDateApply={(from, to) => { setProspectDateFrom(from); setProspectDateTo(to); setProspectsPage(1); }}
               />
-              {(<button onClick={() => guarded(() => setProspectForm({ open: true, mode: "create", data: null }), "outreach", "create")} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+              {(<Button variant="primary" onClick={() => guarded(() => setProspectForm({ open: true, mode: "create", data: null }), "outreach", "create")}>
                   <span className="text-base leading-none">+</span> Record Person
-                </button>)}
+                </Button>)}
             </div>
 
             {prospectsLoading ? (
@@ -552,19 +553,16 @@ export default function OutreachEventDetailPage() {
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Person</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Decision</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Interest</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Demographics</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Follow-ups</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th sticky>Person</Th>
+                      <Th>Decision</Th>
+                      <Th>Interest</Th>
+                      <Th>Demographics</Th>
+                      <Th>Follow-ups</Th>
+                      <Th>Actions</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {paginatedProspects.map((p) => (
                       <ProspectRow
                         key={p._id}
@@ -577,9 +575,8 @@ export default function OutreachEventDetailPage() {
                         canDelete={canDelete}
                       />
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             )}
             <Pagination
               pagination={{
@@ -665,20 +662,17 @@ export default function OutreachEventDetailPage() {
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-slate-100">
-                    <tr className="text-left md:max-lg:text-sm font-semibold text-gray-500 text-xs">
-                      <th className="sticky left-0 z-20 bg-slate-100 max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Prospect</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Scheduled Date</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Method</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Assigned To</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Outcome</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Next Follow-Up</th>
-                      <th className="max-md:px-4 py-2 whitespace-nowrap px-4 md:px-6">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
+              <Table>
+                  <THead rowClassName="md:max-lg:text-sm">
+                      <Th sticky>Prospect</Th>
+                      <Th>Scheduled Date</Th>
+                      <Th>Method</Th>
+                      <Th>Assigned To</Th>
+                      <Th>Outcome</Th>
+                      <Th>Next Follow-Up</Th>
+                      <Th>Actions</Th>
+          </THead>
+                  <TBody className="divide-y divide-gray-200">
                     {paginatedFollowUps.map((f) => (
                       <FollowUpRow
                         key={f._id}
@@ -690,9 +684,8 @@ export default function OutreachEventDetailPage() {
                         canDelete={canDelete}
                       />
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TBody>
+                </Table>
             )}
             <Pagination
               pagination={{

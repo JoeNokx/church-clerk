@@ -15,7 +15,7 @@ const MEDALS = ["text-amber-500", "text-gray-400", "text-amber-700"];
 
 function HqBadge() {
   return (
-    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-[10px]">
+    <span className="ml-2 inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700 text-2xs">
       HQ
     </span>
   );
@@ -246,8 +246,8 @@ function BranchPerformanceTab({ currency }) {
                   <div className="mt-2 space-y-2">
                     {area.items.map(([label, meaning, cls]) => (
                       <div key={label}>
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-[10px] ${cls}`}>{label}</span>
-                        <div className="mt-0.5 text-gray-500 text-[11px] leading-snug">{meaning}</div>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-2xs ${cls}`}>{label}</span>
+                        <div className="mt-0.5 text-gray-500 text-caption leading-snug">{meaning}</div>
                       </div>
                     ))}
                   </div>
@@ -323,12 +323,12 @@ function BranchPerformanceTab({ currency }) {
                           {indicators(b, cur, sundays).map((ind) => (
                             <div key={ind.label} className="rounded-lg border border-gray-200 bg-white p-2.5">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-gray-600 text-[11px]">{ind.label}</span>
-                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-[10px] whitespace-nowrap ${ind.chip[1]}`}>
+                                <span className="font-semibold text-gray-600 text-caption">{ind.label}</span>
+                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-2xs whitespace-nowrap ${ind.chip[1]}`}>
                                   {ind.chip[0]}
                                 </span>
                               </div>
-                              <div className="mt-1 text-gray-500 text-[11px] leading-snug">{ind.detail}</div>
+                              <div className="mt-1 text-gray-500 text-caption leading-snug">{ind.detail}</div>
                             </div>
                           ))}
                         </div>

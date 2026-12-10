@@ -15,7 +15,7 @@ function KpiStatCard({ label, value, valueClassName, subLabel, change }) {
           </span>
         ) : null}
       </div>
-      {subLabel ? <div className="mt-0.5 text-[11px] text-gray-400">{subLabel}</div> : null}
+      {subLabel ? <div className="mt-0.5 text-caption text-gray-400">{subLabel}</div> : null}
     </div>
   );
 }

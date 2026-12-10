@@ -1,6 +1,6 @@
 import Member from "../models/memberModel.js";
 import ServiceIndividualAttendance from "../models/serviceIndividualAttendanceModel.js";
-import Program from "../models/programModel.js";
+import Program from "../models/programModel/programModel.js";
 import GroupModel from "../models/organisationModel/groupModel.js";
 import DepartmentModel from "../models/organisationModel/departmentModel.js";
 import MinistryModel from "../models/organisationModel/ministryModel.js";

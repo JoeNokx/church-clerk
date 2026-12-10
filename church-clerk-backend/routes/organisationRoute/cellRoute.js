@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import {getAllCells, getSingleCell, createCell, updateCell, deleteCell, addMemberToCell, searchMembersToAddToCell, getCellMembers, updateCellMemberRole, removeMemberFromCell, addCellMeeting, updateCellMeeting, deleteCellMeeting, getCellMeetings} from "../../controller/organisationController/cellController.js"
+import {getAllCells, getSingleCell, createCell, updateCell, deleteCell, addMemberToCell, searchMembersToAddToCell, getCellMembers, updateCellMemberRole, removeMemberFromCell, addCellMeeting, updateCellMeeting, deleteCellMeeting, getCellMeetings} from "../../controllers/organisationController/cellController.js"
 import {
   createCellIndividualAttendance,
   getAllCellIndividualAttendances,
@@ -10,11 +10,11 @@ import {
   getCellCheckInLinkStatus,
   generateCellCheckInLink,
   revokeCellCheckInLink
-} from "../../controller/organisationController/cellIndividualAttendanceController.js";
-import { createCellOffering, updateCellOffering, deleteCellOffering, getAllCellOfferings } from "../../controller/organisationController/cellOfferingController.js";
-import { createOrgContribution, getOrgContributions, updateOrgContribution, deleteOrgContribution } from "../../controller/organisationController/organisationContributionController.js";
-import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../../controller/scopedExpensesController.js";
-import { getOrganisationKPI } from "../../controller/organisationController/groupController.js";
+} from "../../controllers/organisationController/cellIndividualAttendanceController.js";
+import { createCellOffering, updateCellOffering, deleteCellOffering, getAllCellOfferings } from "../../controllers/organisationController/cellOfferingController.js";
+import { createOrgContribution, getOrgContributions, updateOrgContribution, deleteOrgContribution } from "../../controllers/organisationController/organisationContributionController.js";
+import { createScopedExpense, getScopedExpenses, updateScopedExpense, deleteScopedExpense, downloadScopedExpenseReceipt } from "../../controllers/scopedExpensesController.js";
+import { getOrganisationKPI } from "../../controllers/organisationController/groupController.js";
 import { backdatingGuard, conditionalImmutableGuard } from "../../middleware/financialGovernance.js";
 import { uploadReceiptFile } from "../../middleware/uploadReceiptFile.js";
 import { protect } from "../../middleware/authMiddleware.js";

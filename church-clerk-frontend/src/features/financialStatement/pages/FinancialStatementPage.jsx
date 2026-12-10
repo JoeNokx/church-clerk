@@ -37,6 +37,9 @@ import {
   Legend
 } from "recharts";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../shared/components/Input";
+import Select from "../../../shared/components/Select";
+import { Table, THead, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function formatCurrency(value, currency) {
   return formatMoney(value, currency);
@@ -89,7 +92,7 @@ function YearInput({ value, onChange }) {
   }, [value]);
 
   return (
-    <input
+    <Input
       type="text"
       inputMode="numeric"
       value={raw}
@@ -101,8 +104,8 @@ function YearInput({ value, onChange }) {
       }}
       maxLength={4}
       placeholder="e.g. 2026"
-      className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-gray-900 text-sm w-24"
-    />
+      className="w-24"
+     />
   );
 }
 
@@ -188,24 +191,22 @@ function BreakdownDetailsModal({ row, params, currency, modulePage, onClose, onO
               {data ? ` • ${Number(data.recordCount || 0)} record${Number(data.recordCount || 0) === 1 ? "" : "s"} • ${money(data.total)}` : ""}
             </div>
           </div>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="rounded-md px-2 py-1 font-semibold text-gray-500 hover:text-gray-900 text-sm shrink-0"
+            className="text-gray-500 hover:text-gray-900"
           >
             ×
-          </button>
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px]">
-                <tbody>
+            <Table className="w-full min-w-[560px]">
+                <TBody className="divide-y-0">
                   <SkeletonTableRows rows={4} widths={["w-20", "w-32", "w-40", "w-16"]} />
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           ) : error ? (
             <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 text-sm">{error}</div>
           ) : records.length === 0 ? (
@@ -213,33 +214,29 @@ function BreakdownDetailsModal({ row, params, currency, modulePage, onClose, onO
               <EmptyState compact illustration="income" title="No records found" description="There are no records making up this line for the selected period." />
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px]">
-                <thead>
-                  <tr className="border-b border-gray-200 text-left">
-                    <th className="px-4 md:px-6 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Date</th>
-                    <th className="px-4 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Record</th>
-                    <th className="px-4 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Details</th>
-                    <th className="px-4 md:px-6 py-3 text-right font-semibold text-gray-500 text-xs uppercase tracking-wide">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Table className="w-full min-w-[560px]">
+                <THead rowClassName="border-b border-gray-200">
+                    <Th className="py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Date</Th>
+                    <Th className="py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Record</Th>
+                    <Th className="py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Details</Th>
+                    <Th className="py-3 text-right font-semibold text-gray-500 text-xs uppercase tracking-wide">Amount</Th>
+          </THead>
+                <TBody className="divide-y-0">
                   {records.map((r, i) => (
-                    <tr key={i} className="border-b border-gray-100 last:border-0">
-                      <td className="px-4 md:px-6 py-3 text-gray-700 text-sm whitespace-nowrap">
+                    <Tr key={i} className="border-b border-gray-100 last:border-0">
+                      <Td className="py-3 text-gray-700 text-sm">
                         {r.date ? new Date(r.date).toLocaleDateString() : "—"}
-                      </td>
-                      <td className="px-4 py-3">
+                      </Td>
+                      <Td className="py-3">
                         <div className="text-gray-900 text-sm">{r.name || "—"}</div>
                         {r.referenceId ? <div className="text-gray-400 text-xs font-mono">{r.referenceId}</div> : null}
-                      </td>
-                      <td className="px-4 py-3 text-gray-500 text-sm">{r.meta || "—"}</td>
-                      <td className="px-4 md:px-6 py-3 text-right font-semibold text-gray-900 text-sm whitespace-nowrap">{money(r.amount)}</td>
-                    </tr>
+                      </Td>
+                      <Td className="py-3 text-gray-500 text-sm">{r.meta || "—"}</Td>
+                      <Td className="py-3 text-right font-semibold text-gray-900 text-sm">{money(r.amount)}</Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           )}
         </div>
 
@@ -266,21 +263,19 @@ function BreakdownDetailsModal({ row, params, currency, modulePage, onClose, onO
           </div>
           <div className="flex items-center gap-2">
             {modulePage ? (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => onOpenModule(modulePage)}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
               >
                 Go to {PAGE_LABELS[modulePage] || "module"}
-              </button>
+              </Button>
             ) : null}
-            <button
+            <Button variant="primary"
               type="button"
               onClick={onClose}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-xs"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -296,7 +291,6 @@ function FinancialStatementContent() {
   const { can } = useContext(PermissionContext) || {};
   const canRead = useMemo(() => (typeof can === "function" ? can("financialStatement", "read") : true), [can]);
   const guarded = useGuardedAction();
-  const canExport = useMemo(() => (typeof can === "function" ? can("financialStatement", "export") : false), [can]);
 
   const now = useMemo(() => new Date(), []);
   const currentYear = now.getFullYear();
@@ -515,10 +509,10 @@ function FinancialStatementContent() {
                 ]}
               >
                 <YearInput value={monthYear} onChange={setMonthYear} />
-                {(<button
+                {(<Button variant="primary"
                     type="button"
                     onClick={() => guarded(() => { setExportError(""); setExportOpen(true); }, "financialStatement", "export")}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm"
+                    className="cck-allow-icons"
                   >
                     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                       <path d="M12 3v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -526,7 +520,7 @@ function FinancialStatementContent() {
                       <path d="M5 21h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     </svg>
                     Export
-                  </button>)}
+                  </Button>)}
               </FilterBar>
             ) : tab === "quarterly" ? (
               <FilterBar
@@ -547,10 +541,10 @@ function FinancialStatementContent() {
                 ]}
               >
                 <YearInput value={quarterYear} onChange={setQuarterYear} />
-                {(<button
+                {(<Button variant="primary"
                     type="button"
                     onClick={() => guarded(() => { setExportError(""); setExportOpen(true); }, "financialStatement", "export")}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm"
+                    className="cck-allow-icons"
                   >
                     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                       <path d="M12 3v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -558,15 +552,15 @@ function FinancialStatementContent() {
                       <path d="M5 21h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     </svg>
                     Export
-                  </button>)}
+                  </Button>)}
               </FilterBar>
             ) : (
               <div className="hidden md:flex items-center gap-2">
                 <YearInput value={annualYear} onChange={setAnnualYear} />
-                {(<button
+                {(<Button variant="primary"
                     type="button"
                     onClick={() => guarded(() => { setExportError(""); setExportOpen(true); }, "financialStatement", "export")}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm"
+                    className="cck-allow-icons"
                   >
                     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                       <path d="M12 3v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -574,7 +568,7 @@ function FinancialStatementContent() {
                       <path d="M5 21h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     </svg>
                     Export
-                  </button>)}
+                  </Button>)}
               </div>
             )}
           </div>
@@ -583,38 +577,38 @@ function FinancialStatementContent() {
           <div className="md:hidden flex items-center gap-2">
             {tab === "monthly" ? (
               <>
-                <select
+                <Select
                   value={String(month)}
                   onChange={(e) => setMonth(Number(e.target.value))}
-                  className="h-10 flex-1 appearance-none rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm outline-none focus:ring-2 focus:ring-blue-100"
+                  className="flex-1 appearance-none"
                 >
                   {MONTH_OPTIONS.map((m) => (
                     <option key={m.value} value={String(m.value)}>{m.label}</option>
                   ))}
-                </select>
+                </Select>
                 <YearInput value={monthYear} onChange={setMonthYear} />
               </>
             ) : tab === "quarterly" ? (
               <>
-                <select
+                <Select
                   value={String(quarter)}
                   onChange={(e) => setQuarter(Number(e.target.value))}
-                  className="h-10 flex-1 appearance-none rounded-lg border border-gray-200 bg-white px-3 text-gray-700 text-sm outline-none focus:ring-2 focus:ring-blue-100"
+                  className="flex-1 appearance-none"
                 >
                   <option value="1">Q1 (Jan - Mar)</option>
                   <option value="2">Q2 (Apr - Jun)</option>
                   <option value="3">Q3 (Jul - Sep)</option>
                   <option value="4">Q4 (Oct - Dec)</option>
-                </select>
+                </Select>
                 <YearInput value={quarterYear} onChange={setQuarterYear} />
               </>
             ) : (
               <YearInput value={annualYear} onChange={setAnnualYear} />
             )}
-            {(<button
+            {(<Button variant="primary"
                 type="button"
                 onClick={() => guarded(() => { setExportError(""); setExportOpen(true); }, "financialStatement", "export")}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 text-sm shrink-0"
+                className="cck-allow-icons"
               >
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                   <path d="M12 3v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -622,7 +616,7 @@ function FinancialStatementContent() {
                   <path d="M5 21h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
                 Export
-              </button>)}
+              </Button>)}
           </div>
         </div>
 
@@ -898,46 +892,45 @@ function FinancialStatementContent() {
                 <div className="mt-1 text-gray-600 text-sm">Choose a format for the current view.</div>
               </div>
 
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setExportOpen(false)}
                 disabled={exporting}
-                className="rounded-md px-2 py-1 font-semibold text-gray-500 hover:text-gray-900 disabled:opacity-50 text-sm"
+                className="text-gray-500 hover:text-gray-900"
               >
                 ×
-              </button>
+              </Button>
             </div>
 
             <div className="mt-4 space-y-3">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => handleExport("pdf")}
                 disabled={exporting}
-                className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-left font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-60 text-sm"
+                className="text-left"
               >
                 Export as PDF
-              </button>
-              <button
+              </Button>
+              <Button variant="secondary"
                 type="button"
                 onClick={() => handleExport("excel")}
                 disabled={exporting}
-                className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-left font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-60 text-sm"
+                className="text-left"
               >
                 Export as Excel
-              </button>
+              </Button>
             </div>
 
             {exportError ? <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 text-sm">{exportError}</div> : null}
 
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setExportOpen(false)}
                 disabled={exporting}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 text-sm"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1176,7 +1169,6 @@ function FinancialStatementPage() {
   const guarded = useGuardedAction();
   const canReadStatement = useMemo(() => (typeof can === "function" ? can("financialStatement", "read") : true), [can]);
   const canReadAnalytics = useMemo(() => (typeof can === "function" ? can("reportsAnalytics", "read") : true), [can]);
-  const canUpdateOpeningBalance = useMemo(() => (typeof can === "function" ? can("offerings", "update") : false), [can]);
 
   const [overviewTab, setOverviewTab] = useState("statement");
   const [obFormOpen, setObFormOpen] = useState(false);

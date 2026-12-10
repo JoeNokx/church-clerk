@@ -1,10 +1,10 @@
 import express from "express";
 const router = express.Router();
-import {createChurchProjects, getAllChurchProjects, updateChurchProjects, deleteChurchProjects, getSingleChurchProjects, getChurchProjectsKPI, getChurchProjectTransactions } from "../../controller/financeController/projectController/churchProjectController.js";
-import  {createProjectContributions, getAllProjectContributions, updateProjectContributions, deleteProjectContributions } from "../../controller/financeController/projectController/projectContribution.js"
-import{ createProjectExpenses, getAllProjectExpenses, updateProjectExpenses, deleteProjectExpenses, downloadProjectExpenseReceipt } from "../../controller/financeController/projectController/projectExpense.js"
+import {createChurchProjects, getAllChurchProjects, updateChurchProjects, deleteChurchProjects, getSingleChurchProjects, getChurchProjectsKPI, getChurchProjectTransactions } from "../../controllers/financeController/projectController/churchProjectController.js";
+import  {createProjectContributions, getAllProjectContributions, updateProjectContributions, deleteProjectContributions } from "../../controllers/financeController/projectController/projectContribution.js"
+import{ createProjectExpenses, getAllProjectExpenses, updateProjectExpenses, deleteProjectExpenses, downloadProjectExpenseReceipt } from "../../controllers/financeController/projectController/projectExpense.js"
 import { uploadReceiptFile } from "../../middleware/uploadReceiptFile.js";
-import getProjectContributionExpensesKPI from "../../controller/financeController/projectController/projectContributionExpensesKPI.js"
+import getProjectContributionExpensesKPI from "../../controllers/financeController/projectController/projectContributionExpensesKPI.js"
 
 
 import { protect } from "../../middleware/authMiddleware.js";

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getSharedReport, downloadSharedReport } from "../services/reportsAnalytics.api.js";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr } from "../../../shared/components/Table";
 
 function formatDateTime(value) {
   if (!value) return "—";
@@ -111,47 +113,43 @@ export default function SharedReportPage() {
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <button
+              <Button variant="primary"
                 type="button"
                 disabled={downloading === "pdf"}
                 onClick={() => download("pdf")}
-                className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-sm"
               >
                 {downloading === "pdf" ? "Downloading…" : "Download PDF"}
-              </button>
-              <button
+              </Button>
+              <Button variant="secondary"
                 type="button"
                 disabled={downloading === "excel"}
                 onClick={() => download("excel")}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 text-sm"
               >
                 {downloading === "excel" ? "Downloading…" : "Download Excel"}
-              </button>
+              </Button>
             </div>
           </div>
 
           <div className="overflow-x-auto">
             {rows.length ? (
-              <table className="min-w-full">
-                <thead className="bg-slate-100">
-                  <tr className="text-left font-semibold text-gray-500 text-xs">
+              <Table>
+                <THead>
                     {cols.map((c) => (
-                      <th key={c.key} className="px-6 py-2 whitespace-nowrap">{c.label}</th>
+                      <Th key={c.key} className="px-6">{c.label}</Th>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
+          </THead>
+                <TBody className="divide-y divide-gray-200">
                   {rows.map((r, idx) => (
-                    <tr key={idx} className="text-gray-700 text-sm">
+                    <Tr key={idx}>
                       {cols.map((c) => (
                         <td key={`${idx}-${c.key}`} className="px-6 py-2 whitespace-nowrap">
                           {String(r?.[c.key] ?? "—")}
                         </td>
                       ))}
-                    </tr>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </Table>
             ) : (
               <div className="p-8 text-center text-gray-500 text-sm">This report has no rows.</div>
             )}

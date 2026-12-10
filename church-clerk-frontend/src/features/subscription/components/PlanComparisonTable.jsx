@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import Button from "../../../shared/components/Button";
+import { Table, Th, TBody, Tr, Td } from "../../../shared/components/Table";
 
 function humanizeFeatureKey(key) {
   const raw = String(key || "").trim();
@@ -136,66 +138,64 @@ function PlanComparisonTable({
           {subtitle ? <div className="mt-1 text-gray-500 text-xs">{subtitle}</div> : null}
         </div>
         {showToggle ? (
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setExpanded(true)}
-            className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
           >
             See more ({hiddenCount})
-          </button>
+          </Button>
         ) : collapsible && expanded ? (
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={() => setExpanded(false)}
-            className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
           >
             See less
-          </button>
+          </Button>
         ) : null}
       </div>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="min-w-[720px] w-full border-separate border-spacing-0">
+        <Table className="min-w-[720px] w-full border-separate border-spacing-0">
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-white pl-3 pr-2 md:px-4 py-3 text-left font-semibold text-gray-600 border-b border-gray-200 text-xs w-24 md:w-40">Feature</th>
+              <Th className="z-10 bg-white pl-3 pr-2 md:px-4 py-3 text-left font-semibold text-gray-600 border-b border-gray-200 text-xs w-24 md:w-40" sticky>Feature</Th>
               {rows.map((p) => (
-                <th key={p?._id || p?.name} className="px-4 py-3 text-left font-semibold text-gray-600 border-b border-gray-200 text-xs">
+                <Th key={p?._id || p?.name} className="py-3 text-left font-semibold text-gray-600 border-b border-gray-200 text-xs">
                   {p?.name || "—"}
-                </th>
+                </Th>
               ))}
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td className="sticky left-0 z-10 bg-white pl-3 pr-2 md:px-4 py-3 font-semibold text-gray-700 border-b border-gray-100 text-xs w-24 md:w-40">Member limit</td>
+          <TBody className="divide-y-0">
+            <Tr>
+              <Td className="pl-3 pr-2 md:px-4 py-3 font-semibold text-gray-700 border-b border-gray-100 text-xs w-24 md:w-40" sticky>Member limit</Td>
               {rows.map((p) => (
                 <td key={`${p?._id || p?.name}-memberLimit`} className="px-4 py-3 text-gray-700 border-b border-gray-100 text-xs">
                   <span className="font-semibold">{renderLimit(p?.memberLimit)}</span>
                 </td>
               ))}
-            </tr>
-            <tr>
-              <td className="sticky left-0 z-10 bg-white pl-3 pr-2 md:px-4 py-3 font-semibold text-gray-700 border-b border-gray-200 text-xs w-24 md:w-40">User limit</td>
+            </Tr>
+            <Tr>
+              <Td className="pl-3 pr-2 md:px-4 py-3 font-semibold text-gray-700 border-b border-gray-200 text-xs w-24 md:w-40" sticky>User limit</Td>
               {rows.map((p) => (
                 <td key={`${p?._id || p?.name}-userLimit`} className="px-4 py-3 text-gray-700 border-b border-gray-200 text-xs">
                   <span className="font-semibold">{renderLimit(p?.userLimit)}</span>
                 </td>
               ))}
-            </tr>
+            </Tr>
 
             {visibleKeys.map((k) => (
-              <tr key={k}>
-                <td className="sticky left-0 z-10 bg-white pl-3 pr-2 md:px-4 py-3 text-gray-700 border-b border-gray-100 text-xs w-24 md:w-40 max-w-[96px] md:max-w-none break-words">{featureLabels[k] || humanizeFeatureKey(k)}</td>
+              <Tr key={k}>
+                <Td className="pl-3 pr-2 md:px-4 py-3 text-gray-700 border-b border-gray-100 text-xs w-24 md:w-40 max-w-[96px] md:max-w-none break-words" sticky>{featureLabels[k] || humanizeFeatureKey(k)}</Td>
                 {rows.map((p) => (
                   <td key={`${p?._id || p?.name}-${k}`} className="px-4 py-3 text-gray-700 border-b border-gray-100 text-xs">
                     {renderBool(Boolean(getFeatureValue(p, k)), `${k} ${getFeatureValue(p, k) ? "enabled" : "disabled"}`)}
                   </td>
                 ))}
-              </tr>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </Table>
       </div>
     </div>
   );

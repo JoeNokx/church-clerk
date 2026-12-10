@@ -130,7 +130,7 @@ function DateRangeFilter({ appliedFrom, appliedTo, onApply }) {
                 type="date"
                 value={draftFrom}
                 onChange={(e) => onDraftFromChange(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 md:px-4 lg:px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 md:px-4 lg:px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
               />
             </div>
 
@@ -141,7 +141,7 @@ function DateRangeFilter({ appliedFrom, appliedTo, onApply }) {
                 value={draftTo}
                 min={draftFrom || undefined}
                 onChange={(e) => onDraftToChange(e.target.value)}
-                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 md:px-4 lg:px-3 text-[14px] text-gray-700 md:h-12 lg:h-11 lg:text-sm"
+                className="mt-2 h-[44px] w-full rounded-[10px] md:rounded-lg border border-gray-200 bg-white px-3 md:px-4 lg:px-3 text-sm text-gray-700 md:h-12 lg:h-11 lg:text-sm"
               />
             </div>
           </div>
@@ -154,7 +154,7 @@ function DateRangeFilter({ appliedFrom, appliedTo, onApply }) {
             <button
               type="button"
               onClick={applyDates}
-              className="h-[44px] rounded-[10px] md:rounded-lg bg-blue-600 px-[16px] md:px-[18px] lg:px-4 text-[14px] font-semibold text-white hover:bg-blue-700 md:h-12 lg:h-11 lg:text-sm"
+              className="h-[44px] rounded-[10px] md:rounded-lg bg-blue-600 px-[16px] md:px-[18px] lg:px-4 text-sm font-semibold text-white hover:bg-blue-700 md:h-12 lg:h-11 lg:text-sm"
             >
               Apply
             </button>

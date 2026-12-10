@@ -11,6 +11,10 @@ import Pagination from "../../../../shared/components/Pagination/index.jsx";
 import FilterBar from "../../../../shared/components/FilterBar/index.jsx";
 import MobileFilterBar from "../../../../shared/components/MobileFilterBar/index.jsx";
 import { useGuardedAction } from "../../../../shared/context/SubscriptionLockContext.jsx";
+import Input from "../../../../shared/components/Input";
+import Select from "../../../../shared/components/Select";
+import Textarea from "../../../../shared/components/Textarea";
+import Button from "../../../../shared/components/Button";
 
 function fmtDate(v) {
   if (!v) return "Not Specified";
@@ -63,25 +67,25 @@ function SearchableChipSelect({ label, placeholder, options, selected, onAdd, on
     <div>
       <label className={LBL}>{label}</label>
       <div ref={containerRef} className="relative">
-        <input
+        <Input
           value={search}
           onChange={(e) => { const v = e.target.value; setSearch(v); setOpen(!!v.trim()); }}
           placeholder={placeholder}
           className={INP}
           autoComplete="off"
-        />
+         />
         {open && filtered.length > 0 ? (
           <div className="absolute z-20 mt-1 w-full bg-white rounded-lg border border-gray-200 shadow-lg max-h-48 overflow-y-auto">
             {filtered.map((o) => (
-              <button
+              <Button variant="ghost"
                 key={o._id}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => { onAdd(o._id); setSearch(""); setOpen(false); }}
-                className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                className="text-left"
               >
                 {getLabel(o)}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
@@ -177,55 +181,55 @@ function EventFormModal({ open, mode, initialData, members, teams, onClose, onSa
         <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
           <div>
             <label className={LBL}>Title <span className="text-red-500">*</span></label>
-            <input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Community Evangelism Drive" className={INP} />
+            <Input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Community Evangelism Drive" className={INP}  />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Start Date <span className="text-red-500">*</span></label>
-              <input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} className={INP} />
+              <Input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} className={INP}  />
             </div>
             <div>
               <label className={LBL}>End Date</label>
-              <input type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} className={INP} />
+              <Input type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} className={INP}  />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Start Time</label>
-              <input type="time" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} className={INP} />
+              <Input type="time" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} className={INP}  />
             </div>
             <div>
               <label className={LBL}>End Time</label>
-              <input type="time" value={form.endTime} onChange={(e) => set("endTime", e.target.value)} className={INP} />
+              <Input type="time" value={form.endTime} onChange={(e) => set("endTime", e.target.value)} className={INP}  />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Type</label>
-              <select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
+              <Select value={form.type} onChange={(e) => set("type", e.target.value)} className={SEL}>
                 {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={LBL}>Status</label>
-              <select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
+              <Select value={form.status} onChange={(e) => set("status", e.target.value)} className={SEL}>
                 <option value="planned">Planned</option>
                 <option value="ongoing">Ongoing</option>
                 <option value="completed">Completed</option>
                 <option value="cancelled">Cancelled</option>
-              </select>
+              </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Location</label>
-              <input value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Community Park, Accra" className={INP} />
+              <Input value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Community Park, Accra" className={INP}  />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={LBL}>Target People Count</label>
-              <input type="number" min="0" value={form.targetCount} onChange={(e) => set("targetCount", e.target.value)} placeholder="e.g. 100" className={INP} />
+              <Input type="number" min="0" value={form.targetCount} onChange={(e) => set("targetCount", e.target.value)} placeholder="e.g. 100" className={INP}  />
             </div>
           </div>
           <SearchableChipSelect
@@ -248,23 +252,23 @@ function EventFormModal({ open, mode, initialData, members, teams, onClose, onSa
           />
           <div>
             <label className={LBL}>Objective</label>
-            <textarea value={form.objective} onChange={(e) => set("objective", e.target.value)} rows={2} placeholder="e.g. Reach 100 people with the gospel" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={form.objective} onChange={(e) => set("objective", e.target.value)} rows={2} placeholder="e.g. Reach 100 people with the gospel" className="text-gray-800 resize-none"  />
           </div>
           <div>
             <label className={LBL}>Description (optional)</label>
-            <textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={2} placeholder="e.g. Door-to-door evangelism in Ablekuma" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={2} placeholder="e.g. Door-to-door evangelism in Ablekuma" className="text-gray-800 resize-none"  />
           </div>
           <div>
             <label className={LBL}>Internal Notes</label>
-            <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} placeholder="e.g. Meet at the church gate by 6am" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-blue-500 resize-none" />
+            <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} placeholder="e.g. Meet at the church gate by 6am" className="text-gray-800 resize-none"  />
           </div>
           {error ? <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div> : null}
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4 shrink-0">
-          <button type="button" onClick={onClose} className="h-11 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg bg-blue-700 px-6 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+          <Button variant="secondary" size="lg" type="button" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" onClick={handleSubmit} disabled={saving} className="px-6">
             {saving ? "Saving…" : mode === "edit" ? "Save Changes" : "Create Outreach"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -334,22 +338,22 @@ function EventCard({ event, onEdit, onDelete, onView }) {
         }
       />
       {event.referenceId ? (
-        <div className="text-[11px] text-gray-400">{event.referenceId}</div>
+        <div className="text-caption text-gray-400">{event.referenceId}</div>
       ) : null}
       <Card.Meta items={metaItems} />
       {venue ? (
-        <div className="flex items-center gap-1 text-[11px] text-gray-400">
+        <div className="flex items-center gap-1 text-caption text-gray-400">
           <svg viewBox="0 0 24 24" fill="none" className="h-3 w-3"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="9" r="2.5" stroke="currentColor" strokeWidth="2" /></svg>
           <span className="truncate">{venue}</span>
         </div>
       ) : null}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5 text-xs">
-          <span className="h-5 w-5 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold">{event.prospectCount || 0}</span>
+          <span className="h-5 w-5 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center text-2xs font-bold">{event.prospectCount || 0}</span>
           <span className="text-gray-500">people</span>
         </div>
         <div className="flex items-center gap-1.5 text-xs">
-          <span className="h-5 w-5 rounded-md bg-green-50 text-green-600 flex items-center justify-center text-[10px] font-bold">{event.decisionCount || 0}</span>
+          <span className="h-5 w-5 rounded-md bg-green-50 text-green-600 flex items-center justify-center text-2xs font-bold">{event.decisionCount || 0}</span>
           <span className="text-gray-500">decisions</span>
         </div>
       </div>
@@ -399,10 +403,10 @@ export default function OutreachesTab({ setHeaderAction }) {
   useEffect(() => {
     if (!setHeaderAction) return;
     setHeaderAction(
-      <button onClick={() => guarded(() => { setEditingEvent(null); setFormMode("create"); setFormOpen(true); }, "outreach", "create")} className="cck-allow-icons h-9 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 shrink-0">
+      <Button variant="primary" size="sm" onClick={() => guarded(() => { setEditingEvent(null); setFormMode("create"); setFormOpen(true); }, "outreach", "create")} className="cck-allow-icons">
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         New Outreach
-      </button>
+      </Button>
     );
     return () => setHeaderAction(null);
   }, [setHeaderAction]);
@@ -420,7 +424,7 @@ export default function OutreachesTab({ setHeaderAction }) {
     if (!deleteTarget) return;
     setDeleting(true);
     try { await deleteOutreachEvent(deleteTarget._id); setDeleteTarget(null); fetchEvents(1); }
-    catch { } finally { setDeleting(false); }
+    catch { /* ignore */ } finally { setDeleting(false); }
   };
 
   return (

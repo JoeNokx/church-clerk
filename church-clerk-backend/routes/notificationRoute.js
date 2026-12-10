@@ -10,7 +10,7 @@ import {
   getMyUnreadCount,
   markNotificationRead,
   markAllNotificationsRead
-} from "../controller/notificationController.js";
+} from "../controllers/notificationController.js";
 
 const router = express.Router();
 

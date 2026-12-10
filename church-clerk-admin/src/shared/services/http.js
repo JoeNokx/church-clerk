@@ -1,5 +1,5 @@
 import axios from "axios";
-import { showError, showSuccess } from "../../utils/toast.js";
+import { showError, showSuccess } from "../../shared/utils/toast.js";
 
 const envBaseURL = import.meta.env.VITE_API_BASE_URL;
 
@@ -50,13 +50,6 @@ api.interceptors.request.use(
   async (config) => {
     config.headers["x-client-app"] = "system-admin";
 
-    const inViewChurchMode = localStorage.getItem("systemAdminViewChurch") === "1";
-    const activeChurch = localStorage.getItem("systemAdminActiveChurch");
-
-    if (inViewChurchMode && activeChurch) {
-      config.headers["x-active-church"] = activeChurch;
-    }
-
     if (typeof FormData !== "undefined" && config?.data instanceof FormData) {
       if (config.headers) {
         delete config.headers["Content-Type"];
@@ -65,14 +58,6 @@ api.interceptors.request.use(
     }
 
     const method = String(config?.method || "get").toLowerCase();
-
-    if (method === "delete") {
-      if (config?.data == null) {
-        config.data = { confirmText: "DELETE" };
-      } else if (typeof config.data === "object" && !(config.data instanceof FormData)) {
-        config.data = { ...config.data, confirmText: "DELETE" };
-      }
-    }
 
     const isStateChanging = ["post", "put", "patch", "delete"].includes(method);
     if (isStateChanging && config?.skipCsrf !== true) {
@@ -129,9 +114,11 @@ api.interceptors.response.use(
     }
 
     if (error.response?.status === 401) {
-      localStorage.removeItem("systemAdminActiveChurch");
-      localStorage.removeItem("systemAdminViewChurch");
-      localStorage.removeItem("adminViewChurch");
+      // Session expired or revoked — send the admin back to login instead
+      // of leaving them on a page full of failing requests.
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/admin/login")) {
+        window.location.href = "/admin/login";
+      }
     }
     return Promise.reject(error);
   }

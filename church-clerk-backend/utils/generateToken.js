@@ -1,9 +1,13 @@
 import jwt from "jsonwebtoken";
 
-const generateToken = (userId, expiresIn) => {
+const generateToken = (userId, expiresIn, tokenVersion) => {
     const effectiveExpires = expiresIn || process.env.JWT_EXPIRES_IN || "1d";
+    const payload = { id: userId };
+    if (tokenVersion !== undefined && tokenVersion !== null) {
+        payload.tv = Number(tokenVersion) || 0;
+    }
     return jwt.sign(
-        { id: userId },                   // payload
+        payload,                          // payload
         process.env.JWT_SECRET,           // secret from .env
         { expiresIn: effectiveExpires }               // token expires in 1 day
     );
@@ -17,10 +21,10 @@ const generateToken = (userId, expiresIn) => {
  * the target church ID, so the backend can identify delegated sessions
  * and scope requests accordingly.
  */
-const generateDelegateToken = (userId, churchId, expiresIn) => {
+const generateDelegateToken = (userId, churchId, expiresIn, tokenVersion) => {
     const effectiveExpires = expiresIn || process.env.DELEGATE_TOKEN_EXPIRES_IN || "2h";
     return jwt.sign(
-        { id: userId, delegate: true, delegateChurch: String(churchId) },
+        { id: userId, delegate: true, delegateChurch: String(churchId), tv: Number(tokenVersion) || 0 },
         process.env.JWT_SECRET,
         { expiresIn: effectiveExpires }
     );

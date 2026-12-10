@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-import {createIncome, getAllIncomes, getSingleIncome, updateIncome, deleteIncome} from "../../../controller/financeController/incomeExpenseController/incomeController.js"
+import {createIncome, getAllIncomes, getSingleIncome, updateIncome, deleteIncome} from "../../../controllers/financeController/incomeExpenseController/incomeController.js"
 import { protect } from "../../../middleware/authMiddleware.js";
 import { setActiveChurch } from "../../../middleware/activeChurchMiddleware.js";
 import { readOnlyBranchGuard } from "../../../middleware/readOnlyBranchesMiddleware.js";

@@ -16,8 +16,10 @@ import Pagination from "../../../shared/components/Pagination/index.jsx";
 import FilterBar from "../../../shared/components/FilterBar/index.jsx";
 import MobileFilterBar from "../../../shared/components/MobileFilterBar/index.jsx";
 import debounce from "../../../shared/utils/debounce.js";
-import { showSuccess, showError } from "../../../utils/toast.js";
+import { showSuccess, showError } from "../../../shared/utils/toast.js";
 import { useGuardedAction } from "../../../shared/context/SubscriptionLockContext.jsx";
+import Button from "../../../shared/components/Button";
+import { Table, THead, Th, TBody, Tr } from "../../../shared/components/Table";
 
 const MODULES = [
   {
@@ -356,10 +358,6 @@ function ReportsAnalyticsPage() {
     () => (typeof can === "function" ? can("reportsAnalytics", "read") : true),
     [can]
   );
-  const canGenerate = useMemo(
-    () => (typeof can === "function" ? can("reportsAnalytics", "generate") : false),
-    [can]
-  );
   const canExport = useMemo(
     () => (typeof can === "function" ? can("reportsAnalytics", "export") : false),
     [can]
@@ -581,13 +579,12 @@ function ReportsAnalyticsPage() {
               <Card.Body>{m.description}</Card.Body>
               <Card.Footer>
                 <div className="flex justify-end">
-                  <button
+                  <Button variant="primary"
                     type="button"
                     onClick={() => guarded(() => setGenModule(m), "reportsAnalytics", "generate")}
-                    className="inline-flex items-center rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50 text-xs"
                   >
                     Generate Report
-                  </button>
+                  </Button>
                 </div>
               </Card.Footer>
             </Card>
@@ -770,38 +767,35 @@ function ReportsAnalyticsPage() {
                   {previewDoc?.moduleLabel || "—"} · {formatPeriod(previewDoc?.dateFrom, previewDoc?.dateTo)} · Generated {formatDateTime(previewDoc?.createdAt)}
                 </div>
               </div>
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm shrink-0"
               >
                 Close
-              </button>
+              </Button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 md:px-5 lg:px-6 py-4">
               {Array.isArray(previewDoc?.rows) && previewDoc.rows.length ? (
                 <div className="rounded-lg border border-gray-200 overflow-x-auto">
-                  <table className="min-w-full">
-                    <thead className="bg-slate-100 sticky top-0">
-                      <tr className="text-left font-semibold text-gray-500 text-xs">
+                  <Table>
+                    <THead className="sticky top-0">
                         {(Array.isArray(previewDoc?.columns) ? previewDoc.columns : []).map((c) => (
-                          <th key={c.key} className="px-4 py-2 whitespace-nowrap">{c.label}</th>
+                          <Th key={c.key}>{c.label}</Th>
                         ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
+          </THead>
+                    <TBody className="divide-y divide-gray-200">
                       {previewDoc.rows.map((r, idx) => (
-                        <tr key={idx} className="text-gray-700 text-xs">
+                        <Tr key={idx} className="text-xs">
                           {(Array.isArray(previewDoc?.columns) ? previewDoc.columns : []).map((c) => (
                             <td key={`${idx}-${c.key}`} className="px-4 py-2 whitespace-nowrap">
                               {String(r?.[c.key] ?? "—")}
                             </td>
                           ))}
-                        </tr>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
+                    </TBody>
+                  </Table>
                 </div>
               ) : (
                 <div className="rounded-lg border border-gray-200 p-4 text-gray-500 text-sm">This report has no rows.</div>
@@ -850,21 +844,19 @@ function ReportsAnalyticsPage() {
               Are you sure you want to delete <span className="font-semibold">{confirmDelete?.name || "this report"}</span>? This action cannot be undone.
             </div>
             <div className="shrink-0 border-t border-gray-200 px-4 md:px-5 lg:px-6 py-4 flex items-center justify-end gap-3">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="rounded-lg border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button variant="danger"
                 type="button"
                 disabled={deletingId === confirmDelete?._id}
                 onClick={confirmDeleteSaved}
-                className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-50 text-sm"
               >
                 {deletingId === confirmDelete?._id ? "Deleting…" : "Delete"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
