@@ -25,7 +25,6 @@ import Button from "../../../shared/components/Button/index.jsx";
 import { SkeletonTableRows } from "../../../shared/components/Skeleton/index.jsx";
 import EmptyState from "../../../shared/components/EmptyState/index.jsx";
 import { truncateMobileName, truncateDesktopName } from "../../../shared/utils/truncateTableText.js";
-import { isDelegateSession } from "../../../shared/utils/delegateSession.js";
 import { showSuccess } from "../../../shared/utils/toast.js";
 import ApprovalsTab from "../../governance/pages/ApprovalsPage.jsx";
 import { getApprovals, getGovernanceFlags, updateGovernanceFlags } from "../../governance/services/governance.api.js";
@@ -183,13 +182,6 @@ function SettingsPage() {
     if (typeof window === "undefined") return true;
     return localStorage.getItem("userIsActive") !== "0";
   }, []);
-
-  // Any system-scope account (no home church) sees the system admin section —
-  // not just the old built-in role names. Delegates stay in church view.
-  const isSystemAdmin = useMemo(() => {
-    if (isDelegateSession()) return false;
-    return !user?.church;
-  }, [user?.church]);
 
   const canSeeApprovals = useMemo(
     () => (typeof can === "function" ? can("financeGovernance", "read") : false),
